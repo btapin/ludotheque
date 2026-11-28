@@ -1,0 +1,79 @@
+# Ludothèque : mise en ligne
+
+Compte une dizaine de minutes. Tout est gratuit : Firebase (base de données et comptes) et GitHub Pages (hébergement).
+
+## Contenu du dossier
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | L'application |
+| `config.js` | Les identifiants de ton projet Firebase : **le seul fichier à modifier** |
+| `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | Installation sur le téléphone (nom, icône, plein écran) |
+| `sw.js` | Fonctionnement hors ligne |
+| `firestore.rules` | Règles de sécurité à copier dans Firebase |
+
+## 1. Créer le projet Firebase
+
+1. Va sur https://console.firebase.google.com et connecte-toi avec un compte Google.
+2. Clique sur **Créer un projet** et nomme-le par exemple `ludotheque`. Tu peux désactiver Google Analytics.
+
+## 2. Créer la base de données
+
+1. Dans le menu de gauche, ouvre **Firestore Database**, puis clique sur **Créer une base de données**.
+2. Choisis un emplacement en Europe (par exemple `europe-west9 (Paris)`), puis le **mode production**.
+3. Ouvre l'onglet **Règles**, remplace tout le contenu par celui du fichier `firestore.rules`, puis clique sur **Publier**.
+
+Avec ces règles, chaque compte ne voit et ne modifie que ses propres données.
+
+## 3. Activer la connexion par e-mail
+
+1. Dans le menu de gauche, ouvre **Authentication** et clique sur **Commencer**.
+2. Dans l'onglet **Méthode de connexion**, choisis **Adresse e-mail/Mot de passe**, active la première option, puis enregistre.
+
+## 4. Relier l'application à Firebase
+
+1. Clique sur la roue crantée en haut à gauche, puis sur **Paramètres du projet**.
+2. En bas, dans **Vos applications**, clique sur l'icône **`</>`** (Web). Donne un nom (`Ludothèque`), ne coche pas « Firebase Hosting », puis valide.
+3. Firebase affiche un bloc `const firebaseConfig = { apiKey: "...", ... }`. Recopie ces valeurs dans `config.js`, à la place des `A_REMPLIR`, puis enregistre le fichier.
+
+La clé `apiKey` n'est pas un secret : elle est faite pour être visible dans une page web. La protection vient des règles de l'étape 2.
+
+## 5. Mettre l'application en ligne avec GitHub Pages
+
+1. Crée un compte sur https://github.com si tu n'en as pas.
+2. Clique sur **+** en haut à droite, puis sur **New repository**. Nomme-le `ludotheque`, laisse-le en **Public** (obligatoire pour que GitHub Pages soit gratuit), puis clique sur **Create repository**.
+3. Sur la page du dépôt, clique sur **uploading an existing file**. Glisse **tous les fichiers** du dossier (pas le dossier lui-même), puis clique sur **Commit changes**.
+4. Va dans **Settings**, puis **Pages**. Dans **Build and deployment**, choisis « Deploy from a branch », la branche `main` et le dossier `/ (root)`, puis clique sur **Save**.
+5. Attends une à deux minutes : l'application est en ligne à l'adresse `https://TON-PSEUDO.github.io/ludotheque/`.
+6. Dans Firebase, ouvre **Authentication**, onglet **Paramètres**, section **Domaines autorisés**, et ajoute `TON-PSEUDO.github.io`.
+
+Le dépôt est public, mais tes données ne s'y trouvent pas : elles sont dans Firebase, protégées par ton compte.
+
+## 6. Installer l'application sur le téléphone
+
+- **iPhone** : ouvre l'adresse dans **Safari**, touche le bouton Partager, puis **Sur l'écran d'accueil**.
+- **Android** : ouvre l'adresse dans **Chrome**, puis menu **⋮** et **Installer l'application** (ou **Ajouter à l'écran d'accueil**).
+
+Au premier lancement, touche **Créer mon compte** avec ton e-mail et un mot de passe. Sur un autre appareil, connecte-toi avec le même compte : tes données y seront aussi.
+
+## 7. Récupérer ce que tu as saisi dans la version Claude (facultatif)
+
+1. Dans l'ancienne version, ouvre la roue crantée et touche **Copier la sauvegarde**.
+2. Dans la nouvelle application, ouvre la roue crantée, colle le texte dans **Restaurer**, puis touche **Importer**.
+
+## Mettre à jour l'application plus tard
+
+1. Remplace les fichiers modifiés dans le dépôt GitHub (**Add file**, puis **Upload files**).
+2. Dans `sw.js`, change la version (`ludo-v1` devient `ludo-v2`, etc.) pour que les téléphones téléchargent la nouvelle version.
+3. Il faut parfois fermer complètement l'application et la rouvrir deux fois pour voir la mise à jour.
+
+## En cas de souci
+
+| Message | Solution |
+|---|---|
+| « Mode local : Firebase n'est pas encore configuré » | `config.js` contient encore des `A_REMPLIR` (étape 4). |
+| « La connexion par e-mail n'est pas activée » | Refais l'étape 3. |
+| « Accès refusé par la base » | Les règles de l'étape 2 n'ont pas été publiées. |
+| L'icône ou le plein écran ne marchent pas | Sur iPhone, l'installation doit se faire depuis Safari. |
+
+Fonctionnement hors ligne : l'application s'ouvre et reste utilisable sans réseau (dans une salle sans 4G, par exemple). Les modifications sont envoyées dès que la connexion revient.
