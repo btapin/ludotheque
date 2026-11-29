@@ -360,14 +360,17 @@ function av(id,cls){const p=person(id),ph=okPhoto(p.photo),c=cls?' '+cls:'';retu
 function drawImg(im,max,square){let w=im.naturalWidth,h=im.naturalHeight,sx=0,sy=0,sw=w,sh=h;if(!w||!h)throw new Error('image');if(square){const m=Math.min(w,h);sx=(w-m)/2;sy=(h-m)/2;sw=sh=m;w=h=m}const k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
 function blobToData(blob,max,square){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{try{res(drawImg(im,max,square))}catch(e){rej(e)}finally{URL.revokeObjectURL(u)}};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('image'))};im.src=u})}
 async function urlToData(src,max){try{const r=await fetch(src,{mode:'cors'});if(!r.ok)throw 0;return await blobToData(await r.blob(),max,false)}catch(e){return src}}
+const GAMEDESC=/board game|card game|tabletop|dice game|party game|deck-building|cooperative game|strategy game|jeu de soci|jeu de plateau|jeu de cartes|jeu de d[ée]s|jeu d.ambiance|jeu coop|jeu de strat|jeu de r[ôo]le/i;
+const normTxt=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 async function wikiImages(q,hint){
- const out=[],seen=new Set();
- const run=async(lang,params)=>{try{const r=await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=600&pilicense=any&${params}`);const j=await r.json();const pages=Object.values(obj(obj(j.query).pages)).sort((a,b)=>num(a.index,0)-num(b.index,0));for(const p of pages){const t=obj(p.thumbnail).source;if(typeof t==='string'&&okPhoto(t)&&!seen.has(t)&&!/\.svg/i.test(t)){seen.add(t);out.push({src:t,title:String(p.title||'')})}}}catch(e){}};
- if(hint)await run('en','redirects=1&titles='+encodeURIComponent(String(hint).slice(0,120)));
- await Promise.all([run('fr','generator=search&gsrlimit=6&gsrsearch='+encodeURIComponent(q+' jeu de société')),run('en','generator=search&gsrlimit=6&gsrsearch='+encodeURIComponent(q+' board game'))]);
- return out.slice(0,9);
+ const out=[],seen=new Set(),qn=normTxt(q).replace(/\(.*?\)/g,'').trim(),words=qn.split(/[^a-z0-9]+/).filter(w=>w.length>1);
+ const titleOk=t=>{const n=normTxt(t);return words.every(w=>n.includes(w))};
+ const run=async(lang,params,trusted)=>{try{const r=await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages|description&piprop=thumbnail&pithumbsize=600&pilicense=any&${params}`);const j=await r.json();const pages=Object.values(obj(obj(j.query).pages)).sort((a,b)=>num(a.index,0)-num(b.index,0));for(const p of pages){const t=obj(p.thumbnail).source;if(typeof t!=='string'||!okPhoto(t)||seen.has(t)||/\.svg/i.test(t))continue;if(!trusted&&!(GAMEDESC.test(String(p.description||''))&&titleOk(p.title)))continue;seen.add(t);out.push({src:t,title:String(p.title||'')})}}catch(e){}};
+ const tasks=[run('fr','generator=search&gsrlimit=10&gsrsearch='+encodeURIComponent(q+' jeu de société')),run('en','generator=search&gsrlimit=10&gsrsearch='+encodeURIComponent(q+' board game'))];
+ if(hint)tasks.unshift(run('en','redirects=1&titles='+encodeURIComponent(String(hint).slice(0,120)),true));
+ await Promise.all(tasks);
+ return out.slice(0,6);
 }
-
 /* ---------- stockage ---------- */
 function localStore(){
  const key='ludo-data-v1';let data={};try{data=JSON.parse(localStorage.getItem(key))||{}}catch(e){}
@@ -640,7 +643,7 @@ async function findPhoto(){
  box.innerHTML='<p class="hint">Recherche de photos…</p>';
  const list=await wikiImages(name,ctx.wiki);if(!$('#phpicks'))return;
  ctx.phc=list;
- box.innerHTML=list.length?`<p class="hint">Touche la bonne photo. Images issues de Wikipédia.</p><div class="picks">${list.map((x,i)=>`<button type="button" class="pick" data-ph="${i}" title="${esc(x.title)}" aria-label="${esc(x.title)}"><img src="${esc(x.src)}" alt="" loading="lazy"></button>`).join('')}</div>`:'<p class="hint">Aucune photo trouvée. Tu peux en prendre une avec « Prendre ou choisir ».</p>';
+ box.innerHTML=list.length?`<p class="hint">Touche la bonne photo. Images issues de Wikipédia.</p><div class="picks">${list.map((x,i)=>`<button type="button" class="pick" data-ph="${i}" title="${esc(x.title)}" aria-label="${esc(x.title)}"><img src="${esc(x.src)}" alt="" loading="lazy"></button>`).join('')}</div>`:`<p class="hint">Aucune photo de ce jeu sur Wikipédia. Cherche la boîte sur Google Images, enregistre l’image dans ta galerie, puis ajoute-la avec « Prendre ou choisir ». Tu peux aussi photographier ta boîte.</p><div><a class="btn alt" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(name+' jeu de société boîte')}" target="_blank" rel="noopener">Ouvrir Google Images</a></div>`;
 }
 function applyCand(c){
  const f=$('#gf');if(!f)return;const set=(n,v)=>{if(v!==''&&v!==null&&v!==undefined)f.elements[n].value=v};
