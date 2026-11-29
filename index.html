@@ -72,7 +72,7 @@ label.f>input,label.f>textarea{color:var(--ink)}
 .chip.rm{min-height:36px;font-size:14px;padding:0 10px 0 14px;background:var(--accs);border-color:transparent}
 .chip.pick{padding-left:5px}
 .seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
-.seg button{all:unset;cursor:pointer;flex:1;text-align:center;min-height:40px;display:grid;place-items:center;border-radius:11px;font-weight:700;font-size:14px;color:var(--sub);padding:0 8px}
+.seg button{all:unset;cursor:pointer;flex:1;text-align:center;min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:11px;font-weight:700;font-size:14px;color:var(--sub);padding:0 8px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .stp{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .stp button{all:unset;cursor:pointer;height:50px;display:grid;place-items:center;font-size:24px;color:var(--sub)}
@@ -223,6 +223,29 @@ details code{font-size:12px;overflow-wrap:anywhere}
 table.tb{width:100%;border-collapse:collapse;font-size:14px}
 .tb td,.tb th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
 .tb th{color:var(--sub);font-weight:700}.tb .n{text-align:right}
+/* accueil et assistant */
+.hplay{background:light-dark(#16161a,#232a44);color:#fff;border-radius:22px;padding:22px;display:grid;gap:14px}
+.hplay h2{font-size:24px;font-weight:800}.hplay p{margin:0;color:#c9c9d1;line-height:1.45}
+.hpa{display:flex;gap:10px}
+.btn.play{flex:1;min-height:56px;background:#8eaaff;color:#0f1430;font-size:18px;font-weight:800}
+.btn.hp2{background:rgba(255,255,255,.12);color:#fff}
+.shd{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 10px}
+.shd h2{font-size:19px;font-weight:800}.shd .link{font-size:14px}
+.tiles.home .tile{background:var(--card);border:1px solid var(--line)}
+.tile.name b{font-size:17px;line-height:1.3}
+.dcard{all:unset;cursor:pointer;width:122px;flex:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;display:grid;gap:6px;box-sizing:border-box;align-content:start}
+.dcard .th{width:100%;height:86px;border-radius:10px}.dcard b{font-size:14px;font-weight:800;line-height:1.25}
+.wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.wgrid .chip{justify-content:center;border-radius:12px}
+.shero{background:var(--card);border:2px solid var(--ink);border-radius:20px;overflow:hidden}
+.sph{height:170px;background:var(--soft);display:grid;place-items:center;position:relative}
+.sph img{width:100%;height:100%;object-fit:cover}.sph span{font-size:46px;font-weight:800}
+.sph em{position:absolute;top:12px;left:12px;font-style:normal;background:var(--ink);color:var(--on);font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px}
+.sbody{padding:14px 16px 16px;display:grid;gap:10px}.sbody h3{font-size:22px;font-weight:800}
+.sbody .hpa .btn:first-child{flex:1}
+.why{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--accs);color:var(--acc)}
+.seg .cnt{font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--line);color:var(--ink);margin-left:6px}
+.seg button[aria-pressed=true] .cnt{background:var(--ink);color:var(--on)}
+.ghead{display:flex;align-items:center;gap:10px;margin:18px 0 8px}.ghead h2{flex:1;font-size:17px;font-weight:800}
 /* navigation */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + var(--safe-b))}
 nav.tabs a{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;border-radius:14px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:800}
@@ -240,6 +263,9 @@ body.locked nav.tabs,body.locked .fab{display:none}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+ <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></symbol>
  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.6 5.2"/></symbol>
  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></symbol>
@@ -266,6 +292,7 @@ body.locked nav.tabs,body.locked .fab{display:none}
 </svg>
 <div class="wrap"><p class="note" id="note" hidden></p><main id="main"></main></div>
 <nav class="tabs" aria-label="Sections">
+ <a href="#accueil"><svg class="ico"><use href="#i-home"/></svg>Accueil</a>
  <a href="#jeux"><svg class="ico"><use href="#i-box"/></svg>Jeux</a>
  <a href="#parties"><svg class="ico"><use href="#i-cards"/></svg>Parties</a>
  <a href="#amis"><svg class="ico"><use href="#i-users"/></svg>Joueurs</a>
@@ -278,7 +305,7 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <script type="module" src="fb.js"></script>
 <script>
 {
-const APPV='v7';
+const APPV='v8';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -292,9 +319,9 @@ const CX=['','Très simple','Simple','Moyen','Exigeant','Expert'];
 const SHM={categories:'Par catégories',rounds:'Par manches',total:'Score unique'};
 const MONO=[['#fde3da','#8a2d12'],['#dcf1e8','#0b5a43'],['#e7e5fc','#3a3192'],['#fbedd0','#7a4a05'],['#dfeafa','#0f4a86'],['#f9e1ea','#8a2550'],['#e9f1dc','#3b5f10'],['#ece9e4','#4a4844']];
 const S={games:[],plays:[],friends:[],config:[]};
-const UI={tab:'jeux',q:'',np:'',dur:'',age:'',cx:'',own:'',sort:'name',types:[],never:false,pg:'',pp:'',period:'all',stab:'over',duelA:'',duelB:'',nf:'',sg:'',sp:['me']};
-try{const k=JSON.parse(localStorage.getItem('ludo-ui')||'{}');for(const x of ['sort','period','stab'])if(typeof k[x]==='string')UI[x]=k[x]}catch(e){}
-const keepUI=()=>{try{localStorage.setItem('ludo-ui',JSON.stringify({sort:UI.sort,period:UI.period,stab:UI.stab}))}catch(e){}};
+const UI={tab:'jeux',q:'',np:'',dur:'',age:'',cx:'',own:'',sort:'name',gtab:'mine',types:[],never:false,pg:'',pp:'',period:'all',stab:'over',duelA:'',duelB:'',nf:'',sg:'',sp:['me']};
+try{const k=JSON.parse(localStorage.getItem('ludo-ui')||'{}');for(const x of ['sort','period','stab','gtab'])if(typeof k[x]==='string')UI[x]=k[x]}catch(e){}
+const keepUI=()=>{try{localStorage.setItem('ludo-ui',JSON.stringify({sort:UI.sort,period:UI.period,stab:UI.stab,gtab:UI.gtab}))}catch(e){}};
 let store=null,ask=null,ctx={},SH=null,aiCtl=null,pkCb=null,pkOpts=[];
 const dlg=$('#dlg'),pkd=$('#pk'),main=$('#main');
 
@@ -430,7 +457,8 @@ function render(force){
  if(UI.tab==='feuille'&&SH&&main.dataset.sheet===SH.id&&!force)return;
  main.dataset.sheet='';
  const a=document.activeElement,aid=a&&main.contains(a)?a.id:'',pos=a&&a.selectionStart;
- ({jeux:renderGames,parties:renderPlays,amis:renderFriends,stats:renderStats,feuille:renderSheet}[UI.tab]||renderGames)();
+ ({accueil:renderHome,jeux:renderGames,parties:renderPlays,amis:renderFriends,stats:renderStats,feuille:renderSheet}[UI.tab]||renderHome)();
+ if(dlg.open&&ctx.kind==='wiz'&&ctx.step===1)renderWiz();
  if(aid){const e=document.getElementById(aid);if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch(_){}}}
  if(dlg.open&&ctx.kind==='filters')refreshFilters();
 }
@@ -441,40 +469,47 @@ const npOk=(g,np)=>!np||(np==='6'?num(g.maxPlayers,0)>=6:(num(g.minPlayers,1)<=+
 function ownMatch(g,v){const o=owners(g);if(!v)return true;if(v==='mine')return o.includes('me');if(v==='friends')return !o.includes('me');if(v.startsWith('p:'))return o.includes(v.slice(2));if(v.startsWith('c:')){const [a,b]=v.slice(2).split('|');return o.includes(a)&&o.includes(b)}return true}
 function ownOpts(){const set=new Set();S.games.forEach(g=>owners(g).forEach(o=>set.add(o)));return [['','Tous les jeux'],['mine','Mes jeux'],['friends','Jeux des amis'],...couples().map(([a,b])=>['c:'+a+'|'+b,pName(a)+' et '+pName(b)]),...[...set].filter(o=>o!=='me'&&(fr(o))).map(o=>['p:'+o,'Chez '+pName(o)])]}
 const FDEF=()=>[
- ['own','Collection',ownOpts()],
  ['dur','Temps disponible',[['','Peu importe'],['15','15 min'],['30','30 min'],['45','45 min'],['60','1 h'],['90','1 h 30'],['120','2 h'],['180','3 h']]],
  ['age','Âge du plus jeune joueur',[['','Tous âges'],...[3,5,6,8,10,12,14].map(a=>[String(a),a+' ans'])]],
  ['cx','Complexité',[['','Toutes'],...range(1,5).map(i=>[String(i),CX[i]])]],
  ['sort','Trier par',[['name','Nom'],['most','Plus joués'],['recent','Joués récemment'],['short','Plus courts'],['added','Ajoutés récemment']]]];
 function filtered(){
  const gs=gStats(),dur=num(UI.dur),age=num(UI.age),cx=num(UI.cx),q=normTxt(UI.q.trim());
- const list=S.games.filter(g=>(!q||normTxt(g.name).includes(q))&&npOk(g,UI.np)&&ownMatch(g,UI.own)&&(!dur||(num(g.duration)&&num(g.duration)<=dur))&&(!age||num(g.minAge)<=age)&&(!cx||Math.round(num(g.complexity))===cx)&&(!UI.types.length||UI.types.every(t=>arr(g.types).includes(t)))&&(!UI.never||!gs[g.id]));
+ const list=S.games.filter(g=>(!q||normTxt(g.name).includes(q))&&npOk(g,UI.np)&&(UI.gtab==='others'?!owners(g).includes('me'):owners(g).includes('me'))&&(!dur||(num(g.duration)&&num(g.duration)<=dur))&&(!age||num(g.minAge)<=age)&&(!cx||Math.round(num(g.complexity))===cx)&&(!UI.types.length||UI.types.every(t=>arr(g.types).includes(t)))&&(!UI.never||!gs[g.id]));
  const st=g=>gs[g.id]||{n:0,last:''};
  const sorts={name:byName,most:(a,b)=>st(b).n-st(a).n||byName(a,b),recent:(a,b)=>st(b).last.localeCompare(st(a).last)||byName(a,b),short:(a,b)=>num(a.duration,9999)-num(b.duration,9999),added:(a,b)=>num(b.createdAt)-num(a.createdAt)};
  list.sort(sorts[UI.sort]||byName);
  return {list,gs};
 }
-const activeCount=()=>['own','dur','age','cx'].filter(k=>UI[k]).length+UI.types.length+(UI.never?1:0);
+const activeCount=()=>['dur','age','cx'].filter(k=>UI[k]).length+UI.types.length+(UI.never?1:0);
 function activeChips(){
  const out=[],d=FDEF();
  for(const [k,,opts] of d){if(k==='sort'||!UI[k])continue;const o=opts.find(x=>x[0]===UI[k]);if(o)out.push([k,(k==='dur'?'Max ':'')+o[1]])}
  UI.types.forEach(t=>out.push(['t:'+t,t]));if(UI.never)out.push(['never','Jamais joués']);
  return out.length?`<div class="hs" style="margin-top:12px">${out.map(([k,l])=>`<button class="chip rm" data-rmf="${esc(k)}">${esc(l)}${ICON('x')}</button>`).join('')}</div>`:'';
 }
-function gameRow(g,s){const o=owners(g);return `<button class="li" data-g="${esc(g.id)}">${thumb(g)}<span class="lt"><b class="t1">${esc(g.name)}</b><span class="meta"><span>${ICON('users')}${esc(playersTxt(g))}</span>${num(g.duration)?`<span>${ICON('clock')}${durTxt(g.duration)}</span>`:''}${num(g.minAge)?`<span>${num(g.minAge)} ans+</span>`:''}</span><span class="t3">${s?`Joué ${s.n} fois · ${esc(fmtRel(s.last))}`:'Jamais joué'}${mineOnly(o)?'':' · '+esc(ownTxt(o))}</span></span>${ICON('chev')}</button>`}
+function gameRow(g,s,noOwn){const o=owners(g);return `<button class="li" data-g="${esc(g.id)}">${thumb(g)}<span class="lt"><b class="t1">${esc(g.name)}</b><span class="meta"><span>${ICON('users')}${esc(playersTxt(g))}</span>${num(g.duration)?`<span>${ICON('clock')}${durTxt(g.duration)}</span>`:''}${num(g.minAge)?`<span>${num(g.minAge)} ans+</span>`:''}</span><span class="t3">${s?`Joué ${s.n} fois · ${esc(fmtRel(s.last))}`:'Jamais joué'}${mineOnly(o)||noOwn?'':' · '+esc(ownTxt(o))}</span></span>${ICON('chev')}</button>`}
 function renderGames(){
- if(!S.games.length){main.innerHTML=appbar('Mes jeux')+empty('Commence ta ludothèque','Tape le nom d’un jeu : ses infos et la photo de la boîte peuvent être retrouvées automatiquement. Tu peux aussi ajouter les jeux de tes amis.',`<button class="btn" data-act="newGame">${ICON('plus')}Ajouter un jeu</button>`);return}
- const {list,gs}=filtered(),n=activeCount(),total=S.games.length;
- const mine=S.games.filter(g=>owners(g).includes('me')).length;
- main.innerHTML=appbar('Mes jeux',`${jeux(mine)} dans ta collection${total>mine?` · ${total-mine} chez des amis`:''}`)+`<div class="tools">
+ const head=appbar('Jeux');
+ if(!S.games.length){main.innerHTML=head+empty('Commence ta ludothèque','Tape le nom d’un jeu : ses infos et la photo de la boîte peuvent être retrouvées automatiquement. Tu peux aussi ajouter les jeux de tes amis.',`<button class="btn" data-act="newGame">${ICON('plus')}Ajouter un jeu</button>`);return}
+ const mineN=S.games.filter(g=>owners(g).includes('me')).length,othN=S.games.length-mineN,oth=UI.gtab==='others';
+ const {list,gs}=filtered(),n=activeCount(),total=oth?othN:mineN;
+ const tabs=`<div class="seg" style="margin-bottom:14px">${[['mine','Mes jeux',mineN],['others','Autres jeux',othN]].map(([k,t,c])=>`<button type="button" data-gtab="${k}" aria-pressed="${UI.gtab===k}">${t}<span class="cnt">${c}</span></button>`).join('')}</div>`;
+ const fab=oth?`<button class="fab" data-act="newFriendGame">${ICON('plus')}Ajouter le jeu d’un ami</button>`:`<button class="fab" data-act="newGame">${ICON('plus')}Ajouter un jeu</button>`;
+ if(!total){main.innerHTML=head+tabs+(oth?empty('Aucun jeu d’ami pour l’instant','Ajoute les jeux de tes amis pour pouvoir les noter dans tes parties et tes statistiques.',`<button class="btn" data-act="newFriendGame">${ICON('plus')}Ajouter le jeu d’un ami</button>`):empty('Ta collection est vide','Ajoute tes propres jeux ici.',`<button class="btn" data-act="newGame">${ICON('plus')}Ajouter un jeu</button>`));return}
+ let body;
+ if(!list.length)body=empty('Aucun jeu ne correspond','Élargis un critère pour retrouver tes jeux.','<button class="btn sec" data-act="reset">Tout afficher</button>');
+ else if(oth){const grp={};list.forEach(g=>{const o=owners(g),k=o.slice().sort().join('|');(grp[k]=grp[k]||{o,games:[]}).games.push(g)});body=Object.values(grp).sort((a,b)=>ownTxt(a.o).localeCompare(ownTxt(b.o),'fr')).map(x=>`<div class="ghead">${avStack(x.o)}<h2>${esc(ownTxt(x.o))}</h2><span class="t3">${jeux(x.games.length)}</span></div><div class="list">${x.games.map(g=>gameRow(g,gs[g.id],true)).join('')}</div>`).join('')}
+ else body=`<div class="list">${list.map(g=>gameRow(g,gs[g.id])).join('')}</div>`;
+ const shared=oth?0:S.games.filter(g=>owners(g).includes('me')&&owners(g).length>1).length;
+ main.innerHTML=head+tabs+`<div class="tools">
   <div class="srow"><label class="search">${ICON('search')}<input id="q" type="search" placeholder="Rechercher un jeu" value="${esc(UI.q)}" autocomplete="off" aria-label="Rechercher un jeu"></label><button class="btn sec" data-act="filters">${ICON('filter')}Filtres${n?` <span class="badge">${n}</span>`:''}</button></div>
   <div class="lbl">Ce soir, on est…</div>
   <div class="hs">${NPS.map(([v,t])=>`<button class="chip" data-np="${v}" aria-pressed="${UI.np===v}">${t}</button>`).join('')}</div>
   ${activeChips()}
  </div>
- <div class="count"><span>${list.length===total?jeux(total):`${list.length} jeu${list.length>1?'x':''} sur ${total}`}</span>${n||UI.np||UI.q?'<button class="link" data-act="reset">Tout afficher</button>':''}</div>
- ${list.length?`<div class="list">${list.map(g=>gameRow(g,gs[g.id])).join('')}</div>`:empty('Aucun jeu ne correspond','Élargis un critère pour retrouver tes jeux.','<button class="btn sec" data-act="reset">Tout afficher</button>')}
- <button class="fab" data-act="newGame">${ICON('plus')}Ajouter un jeu</button>`;
+ <div class="count"><span>${list.length===total?jeux(total):`${list.length} jeu${list.length>1?'x':''} sur ${total}`}${shared?` · dont ${shared} partagé${shared>1?'s':''}`:''}${oth?' · rangés par propriétaire':''}</span>${n||UI.np||UI.q?'<button class="link" data-act="reset">Tout afficher</button>':''}</div>
+ ${body}${fab}`;
 }
 function filtersBody(){
  const used=new Set(S.games.flatMap(g=>arr(g.types)));
@@ -518,6 +553,88 @@ function renderFriends(){
  <div class="list">${row('me')}${others.map(f=>row(f.id)).join('')}</div>
  ${S.friends.length?'':'<p class="hint" style="margin-top:14px">Ajoute les amis avec qui tu joues pour suivre leurs victoires, vos duels et les jeux qu’ils possèdent.</p>'}`;
 }
+
+/* ---------- accueil ---------- */
+function draftBanner(){const d=SH||draft();return d?`<button class="banner" data-act="openSheet">${thumb(gById(d.gameId)||{name:'?'},'sm')}<span class="lt"><b class="t1">Partie en cours · ${esc(gName(d.gameId))}</b><span class="t3" style="color:var(--sub)">${plural(arr(d.players).length,'joueur')} · touche pour reprendre la feuille</span></span><b style="color:var(--acc);font-size:14px">Reprendre</b></button>`:''}
+function renderHome(){
+ const now=new Date(),h=now.getHours(),mk=iso(now).slice(0,7),pd=new Date(now.getFullYear(),now.getMonth()-1,1),pk=iso(pd).slice(0,7);
+ const name=myName()==='Moi'?'':' '+myName();
+ const head=`<header class="appbar"><div style="flex:1;min-width:0"><div class="sub" style="margin:0 0 3px">${esc(now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()))}</div><h1>${h>=18||h<5?'Bonsoir':'Bonjour'}${esc(name)} !</h1></div><button class="mebtn" data-act="settings" aria-label="Réglages et profil">${av('me','md')}</button></header>`;
+ if(!S.games.length){main.innerHTML=head+`<section class="hplay"><h2>Bienvenue dans ta ludothèque</h2><p>Commence par ajouter tes jeux : leurs infos et la photo de la boîte peuvent être retrouvées automatiquement.</p><div class="hpa"><button class="btn play" data-act="newGame">${ICON('plus')}Ajouter un jeu</button></div></section>`;return}
+ const P=S.plays.filter(p=>String(p.date).startsWith(mk)),prev=S.plays.filter(p=>String(p.date).startsWith(pk)).length;
+ const mins=P.reduce((s,p)=>s+num(p.duration),0),ps=pStats(P),me=ps.me;
+ const gc={};P.forEach(p=>gc[p.gameId]=(gc[p.gameId]||0)+1);const top=Object.entries(gc).sort((a,b)=>b[1]-a[1])[0];
+ const diff=P.length-prev,pm=pd.toLocaleDateString('fr-FR',{month:'long'});
+ const tiles=`<div class="tiles home">${tile('Parties jouées',P.length,diff>0?`+${diff} par rapport à ${pm}`:diff<0?`${diff} par rapport à ${pm}`:prev?`autant qu’en ${pm}`:'')}${tile('Temps de jeu',mins?durTxt(mins):'–',P.length&&mins?`soit ${Math.round(mins/P.length)} min par partie`:'')}${tile('Tes victoires',me?me.wc:0,me&&me.nc?`${pct(me.wc,me.nc)} des parties`:'')}${tile('Jeu du mois',top?esc(gName(top[0])):'–',top?`joué ${top[1]} fois`:'','name')}</div>`;
+ const last=S.plays.slice().sort(byDate).slice(0,3);
+ const gs=gStats(),cut=iso(new Date(Date.now()-120*864e5));
+ const dusty=S.games.filter(g=>owners(g).includes('me')&&(!gs[g.id]||gs[g.id].last<cut)).sort((a,b)=>(gs[a.id]?gs[a.id].last:'').localeCompare(gs[b.id]?gs[b.id].last:'')||byName(a,b)).slice(0,10);
+ const rank=Object.entries(ps).filter(([,s])=>s.nc).sort((a,b)=>b[1].wc/b[1].nc-a[1].wc/a[1].nc||b[1].wc-a[1].wc).slice(0,3);
+ main.innerHTML=head+`<div class="stack">
+ <section class="hplay"><h2>Envie de jouer ${h>=17||h<5?'ce soir':'aujourd’hui'} ?</h2><p>Dis qui est là et combien de temps vous avez : l’appli te propose les jeux qui collent.</p><div class="hpa"><button class="btn play" data-act="play"><svg class="ico" style="width:22px;height:22px" aria-hidden="true"><use href="#i-play"/></svg>Jouer</button><button class="btn hp2" data-act="openSheet">${ICON('grid')}Feuille</button></div></section>
+ ${draftBanner()}
+ <div><div class="shd"><h2>Ce mois-ci</h2><a class="link" href="#stats">Toutes les stats</a></div>${tiles}</div>
+ <div><div class="shd"><h2>Dernières parties</h2>${last.length?'<a class="link" href="#parties">Tout voir</a>':''}</div>${last.length?`<div class="list">${last.map(playRow).join('')}</div>`:'<p class="hint">Tes parties apparaîtront ici. Touche « Jouer » pour lancer la première.</p>'}</div>
+ ${dusty.length?`<div><div class="shd" style="display:block"><h2>À ressortir de l’étagère</h2><p class="hint" style="margin-top:2px">Tes jeux jamais joués ou oubliés depuis plus de 4 mois.</p></div><div class="hs">${dusty.map(g=>`<button class="dcard" data-g="${esc(g.id)}">${thumb(g)}<b>${esc(g.name)}</b><span class="t3">${gs[g.id]?'Dernière partie '+esc(fmtRel(gs[g.id].last)):'Jamais joué'}</span></button>`).join('')}</div></div>`:''}
+ ${rank.length?`<div><div class="shd"><h2>Classement du mois</h2></div><div class="list" style="padding:0 14px">${rank.map(([id,s],i)=>`<button class="li" data-f="${esc(id)}" style="padding:10px 0"><span class="rank${i===0?' r1':''}">${i+1}</span>${av(id,'md')}<span class="lt"><b class="t1" style="font-size:16px">${esc(id==='me'?'Toi':pName(id))}</b><span class="t3">${plural(s.wc,'victoire')} sur ${plural(s.nc,'partie')}</span></span><span class="pctv">${pct(s.wc,s.nc)}</span></button>`).join('')}</div></div>`:''}
+ </div>`;
+}
+
+/* ---------- assistant « Jouer » ---------- */
+const WTIMES=[['15','15 min'],['30','30 min'],['45','45 min'],['60','1 h'],['120','2 h'],['any','Sans limite']];
+const WWEIGHT={light:[1,2],mid:[3,3],heavy:[4,5]};
+function placeOpts(){const out=[['me','Chez moi']],seen=new Set([partnerOf('me')]);couples().forEach(([a,b])=>{if(a!=='me'&&b!=='me'){out.push(['c:'+a+'|'+b,`Chez ${pName(a)} et ${pName(b)}`]);seen.add(a);seen.add(b)}});const set=new Set();S.games.forEach(g=>owners(g).forEach(o=>{if(o!=='me'&&!seen.has(o)&&fr(o))set.add(o)}));[...set].sort((a,b)=>pName(a).localeCompare(pName(b),'fr')).forEach(o=>out.push(['p:'+o,'Chez '+pName(o)]));out.push(['all','Tous les jeux']);return out}
+function placeMatch(g,v){const o=owners(g);if(v==='all')return true;if(v==='me'){const p=partnerOf('me');return o.includes('me')||(!!p&&o.includes(p))}if(v.startsWith('c:')){const [a,b]=v.slice(2).split('|');return o.includes(a)||o.includes(b)}if(v.startsWith('p:'))return o.includes(v.slice(2));return true}
+function wizMoods(){const c={};S.games.forEach(g=>arr(g.types).forEach(t=>c[t]=(c[t]||0)+1));const l=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);if(S.games.some(g=>num(g.maxPlayers)===2))l.push('Duel');return l}
+function suggest(){
+ const n=ctx.who.length,t=num(ctx.time),gs=gStats(),now=Date.now(),out=[];
+ for(const g of S.games){
+  if(!placeMatch(g,ctx.place))continue;
+  const mn=num(g.minPlayers,1),mx=num(g.maxPlayers,99);if(n<mn||n>mx)continue;
+  const d=num(g.duration);if(t&&d&&d>t)continue;
+  const cx=Math.round(num(g.complexity)),w=WWEIGHT[ctx.weight];if(w&&cx&&(cx<w[0]||cx>w[1]))continue;
+  const types=arr(g.types),mm=ctx.moods.filter(m=>types.includes(m)||(m==='Duel'&&mx===2));if(ctx.moods.length&&!mm.length)continue;
+  let score=0;const why=[],s=gs[g.id];
+  if(ctx.fresh){if(!s){score+=4;why.push('Jamais joué')}else{const days=(now-dt(s.last))/864e5;if(days>60){score+=Math.min(4,days/60);why.push('Dernière partie '+fmtRel(s.last))}}}
+  else if(s){score+=Math.min(3,s.n/3);if(s.n>2)why.push(`Joué ${s.n} fois`)}
+  if((n>mn&&n<mx)||mn===mx){score+=1;why.push(`Idéal à ${n}`)}
+  if(t&&d){score+=1-(t-d)/t*.5;why.push('Tient en '+durTxt(d))}
+  score+=mm.length*2;mm.forEach(m=>why.push(m));
+  const ps=S.plays.filter(p=>p.gameId===g.id&&p.mode!=='coop').sort(byDate);
+  if(ps.length>1){const w0=winners(ps[0]);if(w0.length===1&&ctx.who.includes(w0[0])){let k=0;for(const p of ps){const w=winners(p);if(w.length===1&&w[0]===w0[0])k++;else break}if(k>=2){score+=1.5;why.push(`${w0[0]==='me'?'Tu l’as':pName(w0[0])+' l’a'} gagné ${k} fois de suite : revanche ?`)}}}
+  out.push({g,score,why});
+ }
+ return out.sort((a,b)=>b.score-a.score||byName(a.g,b.g));
+}
+const wchips=(k,opts,isOn)=>opts.map(([v,t])=>`<button type="button" class="chip" data-${k}="${esc(v)}" aria-pressed="${isOn(v)}">${esc(t)}</button>`).join('');
+function renderWiz(){
+ const st=dlg.open?dlg.scrollTop:0;
+ if(ctx.step===1){
+  const n=suggest().length,np=ctx.who.length;
+  openDlg('Qu’est-ce qu’on joue ?',`<div class="db"><p class="hint" style="margin-top:-8px">Étape 1 sur 2 · la soirée</p>
+  ${card('Qui joue ?','',`<div class="chips">${peopleIds().map(id=>`<button type="button" class="chip pick" data-wwho="${esc(id)}" aria-pressed="${ctx.who.includes(id)}">${av(id,'sm')}${esc(id==='me'?'Toi':pName(id))}</button>`).join('')}</div><p class="hint">${plural(np,'joueur')}</p>`)}
+  ${card('Où jouez-vous ?','On ne propose que les jeux disponibles sur place.',`<div class="chips">${wchips('wplace',placeOpts(),v=>ctx.place===v)}</div>`)}
+  ${card('Combien de temps avez-vous ?','',`<div class="wgrid">${wchips('wtime',WTIMES,v=>ctx.time===v)}</div>`)}
+  ${card('Envie de quoi ?','Facultatif, plusieurs choix possibles.',`<div class="chips">${wchips('wmood',wizMoods().map(m=>[m,m]),v=>ctx.moods.includes(v))}</div>${seg('wweight',[['any','Tous'],['light','Léger'],['mid','Moyen'],['heavy','Costaud']],ctx.weight)}`)}
+  <section class="card">${switchRow('fresh',ctx.fresh,'Mettre en avant les jeux peu joués')}</section>
+  </div>`,`<button class="btn" data-act="wizNext">${n?`Voir ${n>1?'les '+n+' jeux possibles':'le jeu possible'}`:'Aucun jeu ne correspond'}</button>`);
+ }else{
+  const res=suggest(),n=res.length;
+  if(ctx.pickIdx>=n)ctx.pickIdx=0;
+  const summary=[joinFr(ctx.who.map(i=>i==='me'?'Toi':pName(i))),(placeOpts().find(o=>o[0]===ctx.place)||['',''])[1],ctx.time!=='any'?(WTIMES.find(o=>o[0]===ctx.time)||['',''])[1]+' max':''].filter(Boolean);
+  const top=res[ctx.pickIdx];
+  const hero=top?(()=>{const g=top.g,ph=okPhoto(g.photo),m=MONO[hsh(g.name)%MONO.length];return `<article class="shero"><div class="sph" ${ph?'':`style="background:${m[0]};color:${m[1]}"`}>${ph?`<img src="${esc(ph)}" alt="">`:`<span>${esc(initials(g.name))}</span>`}<em>${ctx.random?'Le hasard a choisi':'Notre conseil'}</em></div><div class="sbody"><div><h3>${esc(g.name)}</h3><p class="hint">${esc(playersTxt(g))} joueurs${num(g.duration)?' · '+durTxt(g.duration):''}${arr(g.types).length?' · '+esc(arr(g.types).slice(0,2).join(', ')):''}</p></div>${top.why.length?`<div class="tags">${top.why.slice(0,4).map(w=>`<span class="why">${esc(w)}</span>`).join('')}</div>`:''}<div class="hpa"><button class="btn" data-wplay="${esc(g.id)}"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>Lancer la partie</button><button class="btn sec" data-g="${esc(g.id)}">Fiche</button></div></div></article>`})():'';
+  const others=res.filter((_,i)=>i!==ctx.pickIdx).slice(0,6);
+  openDlg(n?`${n>1?n+' jeux':'1 jeu'} pour ${new Date().getHours()>=17?'ce soir':'jouer'}`:'Aucun jeu ne correspond',`<div class="db">
+  <div class="row" style="gap:6px">${summary.map(s=>`<span class="tag">${esc(s)}</span>`).join('')}<button class="link" data-act="wizBack" style="font-size:14px">Modifier</button></div>
+  ${n?hero:empty('Rien pour ces critères','Ajoute un joueur de moins, plus de temps ou un autre lieu.','<button class="btn sec" data-act="wizBack">Modifier les options</button>')}
+  ${others.length?`<h3 style="font-size:16px;font-weight:800;color:var(--sub);margin:4px 0 0">Aussi possible</h3><div class="list">${others.map(r=>`<div class="li" style="cursor:default">${thumb(r.g)}<span class="lt"><b class="t1">${esc(r.g.name)}</b><span class="meta"><span>${esc(playersTxt(r.g))} joueurs${num(r.g.duration)?' · '+durTxt(r.g.duration):''}</span></span>${r.why.length?`<span class="t3" style="color:var(--acc)">${esc(r.why.slice(0,2).join(' · '))}</span>`:''}</span><button class="iconbtn" data-wplay="${esc(r.g.id)}" aria-label="Lancer ${esc(r.g.name)}" style="background:var(--soft);color:var(--ink)"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button></div>`).join('')}</div>`:''}
+  </div>`,n>1?`<button class="btn sec" data-act="wizRandom"><svg class="ico" aria-hidden="true"><use href="#i-dice"/></svg>Laisser le hasard choisir</button>`:'',`<button class="iconbtn" data-act="wizBack" aria-label="Retour aux options">${ICON('left')}</button>`);
+ }
+ dlg.scrollTop=st;
+}
+function playWizard(){if(!S.games.length){location.hash='jeux';return toast('Ajoute d’abord un jeu')}ctx={kind:'wiz',step:1,who:['me'],place:'me',time:'any',moods:[],weight:'any',fresh:true,pickIdx:0,random:false};renderWiz();dlg.scrollTop=0}
+function launchGame(id){if(SH||draft()){closeDlg();toast('Une feuille est déjà en cours : termine-la d’abord');location.hash='feuille';return}UI.sg=id;UI.sp=[...ctx.who];closeDlg();startSheet();location.hash='feuille'}
 
 /* ---------- statistiques ---------- */
 const STABS=[['over','Résumé'],['games','Jeux'],['people','Joueurs'],['records','Records']];
@@ -736,11 +853,11 @@ function ownerZone(){
  return `${cp.length?`<div class="chips">${cp.map(([a,b])=>`<button type="button" class="chip pick" data-ownc="${esc(a+'|'+b)}" aria-pressed="${ctx.owners.includes(a)&&ctx.owners.includes(b)}">${avStack([a,b])}${esc(pName(a))} et ${esc(pName(b))}</button>`).join('')}</div>`:''}<div class="chips">${peopleIds().map(id=>`<button type="button" class="chip pick" data-own="${esc(id)}" aria-pressed="${ctx.owners.includes(id)}">${av(id,'sm')}${esc(id==='me'?'Moi':pName(id))}</button>`).join('')}</div>`;
 }
 const refreshOwners=()=>{const z=$('#ownz');if(z)z.innerHTML=ownerZone()};
-function gameForm(g){
+function gameForm(g,preset){
  const isNew=!g;g=g||{minPlayers:'',maxPlayers:'',duration:'',minAge:'',complexity:0,types:[]};
  const sh=sheetOf(g);
  const types=[...new Set([...TYPES,...S.games.flatMap(x=>arr(x.types)),...arr(g.types)])];
- ctx={kind:'game',id:g.id,cx:Math.round(num(g.complexity)),sheetMode:isNew&&!g.sheet?'rounds':sh.mode,photo:okPhoto(g.photo),wiki:'',owners:isNew?['me']:owners(g),lowerWins:sh.lowerWins};
+ ctx={kind:'game',id:g.id,cx:Math.round(num(g.complexity)),sheetMode:isNew&&!g.sheet?'rounds':sh.mode,photo:okPhoto(g.photo),wiki:'',owners:isNew?((preset&&preset.owners)||['me']):owners(g),lowerWins:sh.lowerWins};
  openDlg(isNew?'Nouveau jeu':'Modifier le jeu',`<form id="gf" class="db">
   ${card('Le jeu','',`<label class="f">Nom du jeu<input name="name" id="gname" required maxlength="80" value="${esc(g.name||'')}" autocomplete="off" placeholder="Azul, Les Aventuriers du Rail…"></label>${ask?`<button type="button" class="btn acc" data-act="aiFill">${ICON('spark')}Remplir automatiquement</button>`:''}<div id="ai" class="ai"></div>`)}
   ${card('Photo','',`<div id="gph">${gPhotoZone()}</div><div id="phpicks" class="ai"></div>`)}
@@ -760,6 +877,7 @@ async function saveGame(f){
  const types=[...dlg.querySelectorAll('#gtypes [aria-pressed=true]')].map(x=>x.dataset.tg);
  const rows=String(fd.get('sheetRows')||'').split('\n').map(s=>s.trim().slice(0,40)).filter(Boolean).slice(0,40);
  const own=ctx.owners.filter(o=>o==='me'||fr(o));
+ if(!own.length)return toast('Indique à qui appartient le jeu');
  const d={photo:okPhoto(ctx.photo),name:name.slice(0,80),owners:own.length?own:['me'],minPlayers:a||b||1,maxPlayers:b||a||1,duration:num(fd.get('duration')),minAge:num(fd.get('minAge')),complexity:ctx.cx||0,types,year:num(fd.get('year')),designer:String(fd.get('designer')||'').slice(0,120),publisher:String(fd.get('publisher')||'').slice(0,120),description:String(fd.get('description')||'').slice(0,800),notes:String(fd.get('notes')||'').slice(0,1000),sheet:{mode:ctx.sheetMode,rows:ctx.sheetMode==='categories'?rows:[],lowerWins:!!ctx.lowerWins},createdAt:old?num(old.createdAt):Date.now()};
  if(await save('games',id,d)){closeDlg();toast(old?'Jeu modifié':'Jeu ajouté');if(UI.tab==='feuille')render(true)}
 }
@@ -872,7 +990,7 @@ function arm(btn,label){if(btn.dataset.armed)return true;btn.dataset.armed='1';c
 
 /* ---------- événements ---------- */
 document.addEventListener('click',async e=>{
- const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand]');
+ const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay]');
  if(!t)return;const d=t.dataset;
  if(d.opt!==undefined){const o=pkOpts[+d.opt];closePk();if(o&&pkCb)pkCb(o.v);return}
  if(d.g){closePk();return gameDetail(d.g)}
@@ -891,7 +1009,14 @@ document.addEventListener('click',async e=>{
  if(d.own){ctx.owners=ctx.owners.includes(d.own)?ctx.owners.filter(x=>x!==d.own):[...ctx.owners,d.own];return refreshOwners()}
  if(d.ownc){const [a,b]=d.ownc.split('|');const on=ctx.owners.includes(a)&&ctx.owners.includes(b);ctx.owners=on?ctx.owners.filter(x=>x!==a&&x!==b):[...new Set([...ctx.owners,a,b])];return refreshOwners()}
  if(d.stp){const box=t.closest('.stp'),inp=box.querySelector('input'),st=num(box.dataset.step,1);inp.value=Math.max(0,num(inp.value)+Number(d.stp)*st)||'';return}
- if(d.sw){setSwitch(d.sw,!ctx[d.sw]);return}
+ if(d.sw){setSwitch(d.sw,!ctx[d.sw]);if(ctx.kind==='wiz')renderWiz();return}
+ if(d.gtab){UI.gtab=d.gtab;UI.q='';keepUI();return render()}
+ if(d.wwho){ctx.who=ctx.who.includes(d.wwho)?ctx.who.filter(x=>x!==d.wwho):[...ctx.who,d.wwho];return renderWiz()}
+ if(d.wplace){ctx.place=d.wplace;return renderWiz()}
+ if(d.wtime){ctx.time=d.wtime;return renderWiz()}
+ if(d.wmood){ctx.moods=ctx.moods.includes(d.wmood)?ctx.moods.filter(x=>x!==d.wmood):[...ctx.moods,d.wmood];return renderWiz()}
+ if(d.wweight){ctx.weight=d.wweight;return renderWiz()}
+ if(d.wplay)return launchGame(d.wplay);
  if(d.cand){const c=(ctx.cands||[])[+d.cand];return c&&applyCand(c)}
  if(d.ph!==undefined){const x=(ctx.phc||[])[+d.ph];if(!x)return;t.parentNode.querySelectorAll('.phpick').forEach(b=>b.style.borderColor='');t.style.borderColor='var(--acc)';ctx.photo=x.src;refreshGPhoto();const v=await urlToData(x.src,640);if(ctx.photo===x.src){ctx.photo=okPhoto(v)||x.src;refreshGPhoto()}return}
  if(d.other!==undefined){const o=(ctx.others||[])[+d.other];if(o){const n=str(o.name,80)+(num(o.year)?' ('+num(o.year)+')':'');$('#gname').value=str(o.name,80);ctx.photo='';ctx.phc=[];ctx.wiki='';refreshGPhoto();findPhoto();aiFill(null,n)}return}
@@ -910,6 +1035,11 @@ document.addEventListener('click',async e=>{
   case 'settings':return settings();
   case 'filters':return filtersSheet();
   case 'newGame':return gameForm();
+  case 'newFriendGame':return gameForm(null,{owners:[]});
+  case 'play':return playWizard();
+  case 'wizNext':ctx.step=2;ctx.pickIdx=0;ctx.random=false;renderWiz();dlg.scrollTop=0;return;
+  case 'wizBack':ctx.step=1;renderWiz();dlg.scrollTop=0;return;
+  case 'wizRandom':{const n=suggest().length;if(n>1){let i;do{i=Math.floor(Math.random()*n)}while(i===ctx.pickIdx);ctx.pickIdx=i;ctx.random=true;renderWiz();dlg.scrollTop=0}return}
   case 'editGame':return gameForm(gById(d.id||ctx.id));
   case 'aiFill':return aiFill(t);
   case 'newPlay':if(!S.games.length){closeDlg();location.hash='jeux';return toast('Ajoute d’abord un jeu')}return playForm(null,d.game);
@@ -972,7 +1102,7 @@ document.addEventListener('submit',async e=>{
 dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg()});
 pkd.addEventListener('click',e=>{if(e.target===pkd)closePk()});
 dlg.addEventListener('close',()=>{if(aiCtl){aiCtl.abort();aiCtl=null}if(ctx.kind==='filters')ctx={}});
-const route=()=>{const h=location.hash.slice(1);UI.tab=['jeux','parties','amis','stats','feuille'].includes(h)?h:'jeux';closePk();if(dlg.open&&ctx.kind!=='play')closeDlg();render(true)};
+const route=()=>{const h=location.hash.slice(1);UI.tab=['accueil','jeux','parties','amis','stats','feuille'].includes(h)?h:'accueil';closePk();if(dlg.open&&ctx.kind!=='play')closeDlg();render(true)};
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 
 /* ---------- démarrage ---------- */
