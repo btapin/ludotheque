@@ -29,16 +29,27 @@ async function boot() {
     db = FS.getFirestore(app);
   }
 
-  let model = null;
-  async function getModel() {
-    if (model) return model;
+  const models = {};
+  async function getModel(name) {
+    if (models[name]) return models[name];
     const AI = await import(B + 'firebase-ai.js');
     const ai = AI.getAI(app, { backend: new AI.GoogleAIBackend() });
-    model = AI.getGenerativeModel(ai, {
-      model: CFG.aiModel || 'gemini-3.8-flash',
+    return (models[name] = AI.getGenerativeModel(ai, {
+      model: name,
       generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
-    });
-    return model;
+    }));
+  }
+  // Modèles essayés dans l'ordre si le précédent est indisponible ou sans quota gratuit.
+  const MODELS = [...new Set([CFG.aiModel, 'gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'].filter(Boolean))];
+  function classify(e) {
+    const msg = String((e && (e.message || e.code)) || e);
+    const st = Number(e && e.customErrorData && e.customErrorData.status) || Number((msg.match(/\[(\d{3})\b/) || [])[1]) || 0;
+    if (/app.?check|attestation/i.test(msg)) return 'app_check';
+    if (st === 404 || /not found|is not supported|unknown model|no longer available/i.test(msg)) return 'model';
+    if (st === 429 || /RESOURCE_EXHAUSTED|quota|too many requests/i.test(msg)) return /limit:\s*0\b|limit of 0/i.test(msg) ? 'model' : 'rate_limited';
+    if (st === 403 || /has not been used|is disabled|SERVICE_DISABLED|api-not-enabled|PERMISSION_DENIED/i.test(msg)) return 'not_enabled';
+    if (/network|failed to fetch/i.test(msg)) return 'offline';
+    return 'upstream_error';
   }
 
   return {
@@ -60,26 +71,28 @@ async function boot() {
     aiEnabled: CFG.ai !== false,
     async askJSON(prompt, opts = {}) {
       if (!navigator.onLine) throw { code: 'offline' };
-      let res;
-      try {
-        const m = await getModel();
-        res = await m.generateContent(prompt, opts.signal ? { signal: opts.signal } : undefined);
-      } catch (e) {
+      let last = null;
+      for (const name of MODELS) {
+        let res;
+        try {
+          const m = await getModel(name);
+          res = await m.generateContent(prompt, opts.signal ? { signal: opts.signal } : undefined);
+        } catch (e) {
+          if (opts.signal && opts.signal.aborted) throw { code: 'cancelled' };
+          console.warn('AI', name, e);
+          const code = classify(e);
+          last = { code, message: String((e && e.message) || e).slice(0, 300), model: name };
+          if (code === 'model') continue; // modèle indisponible : on essaie le suivant
+          throw last;
+        }
         if (opts.signal && opts.signal.aborted) throw { code: 'cancelled' };
-        const msg = String((e && (e.message || e.code)) || e);
-        console.warn('AI', e);
-        if (/429|quota|exhausted|rate/i.test(msg)) throw { code: 'rate_limited', message: msg };
-        if (/app.?check|attestation/i.test(msg)) throw { code: 'app_check', message: msg };
-        if (/403|not been used|disabled|PERMISSION|api-not-enabled|SERVICE_DISABLED|not.?enabled/i.test(msg)) throw { code: 'not_enabled', message: msg };
-        if (/404|not found|model/i.test(msg)) throw { code: 'model', message: msg };
-        throw { code: 'upstream_error', message: msg };
+        const t = res.response.text();
+        try { return JSON.parse(t); } catch (_) {}
+        const a = t.indexOf('['), b = t.lastIndexOf(']');
+        if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (_) {} }
+        throw { code: 'invalid_json', text: t };
       }
-      if (opts.signal && opts.signal.aborted) throw { code: 'cancelled' };
-      const t = res.response.text();
-      try { return JSON.parse(t); } catch (_) {}
-      const a = t.indexOf('['), b = t.lastIndexOf(']');
-      if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (_) {} }
-      throw { code: 'invalid_json', text: t };
+      throw last || { code: 'upstream_error' };
     },
   };
 }

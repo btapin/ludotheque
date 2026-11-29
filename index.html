@@ -103,7 +103,29 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0;margin-bottom:
 .pl{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:2px 9px 2px 3px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
 .pl.win{border-color:var(--ink);font-weight:700}
 .av{--c:#5b6474;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:10px;font-weight:700;background:var(--c);flex:none}
-.av.lg{width:44px;height:44px;font-size:16px}
+.av{overflow:hidden}.av svg,.av img{width:100%;height:100%;display:block;object-fit:cover}
+.av.lg{width:48px;height:48px;font-size:16px}.av.xl{width:104px;height:104px;font-size:34px}
+.gc{overflow:hidden}
+.gph{aspect-ratio:16/10;max-height:200px;margin:-16px -16px 2px;background:var(--soft);display:grid;place-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+.gph img{width:100%;height:100%;object-fit:cover}.gph span{font-size:26px;font-weight:600;color:var(--line)}
+.hero{border-radius:12px;overflow:hidden;background:var(--soft);display:grid;place-items:center;max-height:320px}.hero img{max-width:100%;max-height:320px;object-fit:contain;display:block}
+.phrow{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center}
+.phbox{width:104px;height:104px;border-radius:12px;background:var(--soft);overflow:hidden;display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center}
+.phbox img{width:100%;height:100%;object-fit:cover}
+.filebtn{position:relative;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;padding:0}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.pick{all:unset;cursor:pointer;border:2px solid transparent;border-radius:10px;overflow:hidden;background:var(--soft);aspect-ratio:1}
+.pick img{width:100%;height:100%;object-fit:cover;display:block}.pick:focus-visible{outline:2px solid var(--acc)}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:10px}
+.avopt{all:unset;cursor:pointer;aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid transparent}
+.avopt:hover{border-color:var(--mute)}.avopt:focus-visible{outline:2px solid var(--acc)}.avopt svg{width:100%;height:100%;display:block}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;border:1px solid var(--line);border-radius:10px}
+.step button{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;font-size:22px;color:var(--mute)}.step button:hover{color:var(--ink)}
+.step i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+.step span{text-align:center;font-size:12px;color:var(--mute);line-height:1.25}.step b{display:block;font-size:14px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avhead{display:flex;gap:16px;align-items:center}.avhead label{flex:1}
+details code{font-size:12px;overflow-wrap:anywhere}
 .prows{display:grid;gap:8px}
 .prow{display:grid;grid-template-columns:auto minmax(0,1fr) 96px 44px;gap:10px;align-items:center}
 .prow>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
@@ -187,6 +209,7 @@ dialog::backdrop{background:rgba(10,10,14,.4)}
 @media(max-width:600px){
  dialog{width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0;margin:0;border:0}
  .prow{grid-template-columns:auto minmax(0,1fr) 80px 44px}
+ .df{padding:12px 14px;gap:8px}.df .btn{padding:0 13px}
  .br{grid-template-columns:minmax(0,7em) 1fr 2.4em}
  .cols{gap:3px}.cols small{font-size:11px}
  table{font-size:14px}
@@ -269,7 +292,6 @@ const pct=(a,b)=>b?Math.round(a/b*100)+' %':'–';
 const plural=(n,w,p)=>n+' '+(n>1?(p||w+'s'):w);
 const jeux=n=>plural(n,'jeu','jeux');
 const ICON=n=>`<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const av=id=>`<span class="av" style="--c:${pCol(id)}">${esc(initials(pName(id)))}</span>`;
 const players=p=>arr(p.players);
 const winners=p=>arr(p.winners);
 const sheetOf=g=>{const s=obj(g&&g.sheet);return{mode:SHM[s.mode]?s.mode:'rounds',rows:arr(s.rows).slice(0,40),lowerWins:!!s.lowerWins}};
@@ -285,6 +307,67 @@ const fmtN=n=>Number.isInteger(n)?String(n):String(Math.round(n*100)/100).replac
 function gStats(){const m={};for(const p of S.plays){const s=m[p.gameId]||(m[p.gameId]={n:0,last:''});s.n++;if(String(p.date)>s.last)s.last=String(p.date)}return m}
 function pStats(list){const m={};for(const p of list){const ws=winners(p),coop=p.mode==='coop';for(const id of players(p)){const s=m[id]||(m[id]={n:0,nc:0,wc:0,g:{},last:''});s.n++;if(!coop){s.nc++;if(ws.includes(id))s.wc++}s.g[p.gameId]=(s.g[p.gameId]||0)+1;if(String(p.date)>s.last)s.last=String(p.date)}}return m}
 const topKey=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0];
+
+/* ---------- personnages illustrés et photos ---------- */
+const hsh=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+const SKIN=['#fbe0cf','#f3c9a8','#e8b38a','#d19a6a','#b07a4f','#8a5a36','#5e3b22'];
+const HAIRC=['#1f1a19','#3b2619','#6b4226','#9a5a2c','#c98d4a','#e2c27a','#efe3c8','#b8461f','#8e8e93','#e9e9ea','#3f63c9','#d9679b','#2f8f63','#7a4fc4'];
+const SHIRT=['#2b59c3','#d1493b','#23895f','#c48a00','#7b4bc4','#14869a','#2d2d35','#e8e4dc','#d86a1e','#c43f7f'];
+const BGS=['#e8eefc','#fde8e4','#e3f4ea','#fff2d6','#efe7fb','#e0f3f6','#ececee','#fbe6f0','#fdebd9','#e6efe0'];
+const AVO={s:['Peau',SKIN.length],h:['Coiffure',12],hc:['Cheveux',HAIRC.length],e:['Yeux',5],m:['Bouche',5],f:['Barbe',5],a:['Accessoire',8],sc:['Haut',SHIRT.length],bg:['Fond',BGS.length]};
+const AVN={h:['Chauve','Court','Rasé','Raie','Bouclé','Long','Carré','Chignon','Queue','Crête','Afro','Frange'],e:['Points','Rieurs','Clin d’œil','Grands','Sereins'],m:['Sourire','Rire','Neutre','Surpris','Malicieux'],f:['Aucune','Barbe','Moustache','Courte','Bouc'],a:['Aucun','Lunettes rondes','Lunettes carrées','Lunettes de soleil','Casquette','Bonnet','Casque audio','Boucles d’oreilles']};
+function avNorm(a){a=obj(a);const o={};for(const k in AVO){const n=Math.floor(num(a[k],0)),L=AVO[k][1];o[k]=((n%L)+L)%L}return o}
+function avRand(seed){let x=(seed===undefined?Math.random()*2147483647:seed)|0;const r=()=>{x=(Math.imul(x,1103515245)+12345)&0x7fffffff;return x/0x7fffffff};const o={};for(const k in AVO)o[k]=Math.floor(r()*AVO[k][1]);if(r()<.65)o.f=0;if(r()<.5)o.a=0;if(o.h===0&&r()<.7)o.h=1;return o}
+const AVC=new Map();
+function avSVG(a){
+ a=avNorm(a);const key=Object.values(a).join('.');if(AVC.has(key))return AVC.get(key);
+ const sk=SKIN[a.s],hc=HAIRC[a.hc],sh=SHIRT[a.sc],bg=BGS[a.bg],ink='#2a2330',dk='rgba(0,0,0,.13)',acc=SHIRT[(a.sc+3)%SHIRT.length];
+ const P=(d,f,x='')=>`<path d="${d}" fill="${f}"${x}/>`,L=(d,c=ink,w=2.2)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+ const court=P('M31 44C30 27 39 21 50 21s20 6 19 23c-3-8-9-12-19-12s-16 4-19 12z',hc);
+ let back='',front='';
+ switch(a.h){
+  case 1:front=court;break;
+  case 2:front=P('M32 40C32 28 40 23 50 23s18 5 18 17c-4-6-10-8-18-8s-14 2-18 8z',hc,' opacity=".75"');break;
+  case 3:front=P('M30 46C28 27 40 20 52 21c11 1 18 9 17 25-2-9-8-14-16-14-4 5-12 9-23 14z',hc);break;
+  case 4:front=[[32,40],[34,31],[40,25],[47,22],[54,22],[61,25],[66,31],[68,40],[44,29],[56,29]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="${hc}"/>`).join('');break;
+  case 5:back=P('M29 44C27 25 39 18 50 18s23 7 21 26l3 34c-8 5-40 5-48 0z',hc);front=P('M31 43C31 28 40 22 50 22s19 6 19 21c-6-8-14-11-22-10-6 1-12 5-16 10z',hc);break;
+  case 6:back=P('M28 44C27 25 39 18 50 18s23 7 22 26l1 20c-6 3-40 3-46 0z',hc);front=P('M31 40C32 27 40 22 50 22s18 5 19 18c-12-4-26-4-38 0z',hc);break;
+  case 7:back=`<circle cx="50" cy="17" r="9" fill="${hc}"/>`;front=court;break;
+  case 8:back=P('M64 28c11 5 14 24 8 38-3-12-7-20-12-26z',hc);front=court;break;
+  case 9:front=P('M31 44C30 27 39 21 50 21s20 6 19 23c-3-8-9-12-19-12s-16 4-19 12z',hc,' opacity=".22"')+P('M44 31C44 19 47 12 50 9s6 9 6 22c-4-2-8-2-12 0z',hc);break;
+  case 10:back=`<circle cx="50" cy="37" r="27" fill="${hc}"/>`;front=P('M31 42C31 30 40 25 50 25s19 5 19 17c-5-6-12-8-19-8s-14 2-19 8z',hc);break;
+  case 11:back=P('M29 46C27 26 39 19 50 19s23 7 21 27l1 12c-6 2-38 2-44 0z',hc);front=P('M31 40C31 27 40 21 50 21s19 6 19 19l-1 1H32z',hc);break;
+ }
+ const eyes=[`<circle cx="43" cy="46" r="2.6" fill="${ink}"/><circle cx="57" cy="46" r="2.6" fill="${ink}"/>`,L('M40 47q3-3.5 6 0')+L('M54 47q3-3.5 6 0'),`<circle cx="43" cy="46" r="2.6" fill="${ink}"/>`+L('M54 46.5q3 2 6 0'),`<ellipse cx="43" cy="46" rx="4" ry="4.5" fill="#fff"/><ellipse cx="57" cy="46" rx="4" ry="4.5" fill="#fff"/><circle cx="43.6" cy="46.6" r="2.3" fill="${ink}"/><circle cx="57.6" cy="46.6" r="2.3" fill="${ink}"/>`,L('M40 46q3 2.5 6 0')+L('M54 46q3 2.5 6 0')][a.e];
+ const mouth=[L('M44 56q6 5 12 0'),P('M43 55h14q-1 8-7 8t-7-8z','#5a2230'),L('M45 58h10'),`<ellipse cx="50" cy="58" rx="3" ry="3.6" fill="#5a2230"/>`,L('M44 57q6 3 12-2')][a.m];
+ const beardP='M31 46c0 14 6 26 19 26s19-12 19-26c-3 6-6 9-10 9-3-3-6-4-9-4s-6 1-9 4c-4 0-7-3-10-9z',must='M43 54c3-2 5-2 7 0 2-2 4-2 7 0-2 3-5 3-7 1-2 2-5 2-7-1z';
+ const fh=['',P(beardP,hc),P(must,hc),P(beardP,hc,' opacity=".3"'),P('M45 61c2 5 8 5 10 0-3 1-7 1-10 0z',hc)+P(must,hc,' opacity=".85"')][a.f];
+ const glass=c=>`<circle cx="43" cy="46" r="5.6" fill="${c}" stroke="${ink}" stroke-width="1.8"/><circle cx="57" cy="46" r="5.6" fill="${c}" stroke="${ink}" stroke-width="1.8"/>`+L('M48.6 46h2.8',ink,1.8);
+ const rect=c=>`<rect x="37" y="41.5" width="12" height="9" rx="2" fill="${c}" stroke="${ink}" stroke-width="1.8"/><rect x="51" y="41.5" width="12" height="9" rx="2" fill="${c}" stroke="${ink}" stroke-width="1.8"/>`+L('M49 46h2',ink,1.8);
+ const acs=['',glass('rgba(255,255,255,.15)'),rect('rgba(255,255,255,.15)'),rect('#1f1a19'),
+  P('M29 37C30 22 40 17 50 17s20 5 21 20z',acc)+P('M52 35c12 0 22 2 28 5-8 2-20 1-28-1z',acc,' opacity=".85"'),
+  P('M29 39C29 21 40 14 50 14s21 7 21 25z',acc)+P('M28 34h44v7H28z',acc)+P('M28 34h44v7H28z','rgba(0,0,0,.15)')+`<circle cx="50" cy="12" r="4.5" fill="${acc}"/>`,
+  L('M28 46C28 24 38 17 50 17s22 7 22 29','#2d2d35',3.5)+`<rect x="24" y="40" width="8" height="13" rx="3" fill="#2d2d35"/><rect x="68" y="40" width="8" height="13" rx="3" fill="#2d2d35"/>`,
+  `<circle cx="31" cy="53" r="2.2" fill="#e2b13c"/><circle cx="69" cy="53" r="2.2" fill="#e2b13c"/>`][a.a];
+ const svg=`<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>${back}${P('M16 104C16 80 32 72 50 72s34 8 34 32z',sh)}${P('M43 60h14v14c-4 3-10 3-14 0z',sk)}${P('M43 63h14v4c-4 2-10 2-14 0z',dk)}<circle cx="31" cy="47" r="4.5" fill="${sk}"/><circle cx="69" cy="47" r="4.5" fill="${sk}"/><ellipse cx="50" cy="45" rx="19" ry="21" fill="${sk}"/><circle cx="38.5" cy="53" r="3.2" fill="#ff6b6b" opacity=".16"/><circle cx="61.5" cy="53" r="3.2" fill="#ff6b6b" opacity=".16"/>${fh}${eyes}${a.h===0?'':L('M39 39.5q4-2.5 8 0',hc,2.2)+L('M53 39.5q4-2.5 8 0',hc,2.2)}${L('M50 48q-2 4 0 6',dk,1.8)}${mouth}${front}${acs}</svg>`;
+ AVC.set(key,svg);return svg;
+}
+const okPhoto=v=>typeof v==='string'&&((v.startsWith('data:image/')&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<900000)||/^https:\/\/upload\.wikimedia\.org\/[^"'<>\s]+$/.test(v))?v:'';
+const prof=()=>obj(S.config.find(c=>c.id==='profile'));
+const person=id=>id==='me'?prof():(fr(id)||{});
+const avOf=id=>{const p=person(id);return p.avatar&&typeof p.avatar==='object'?p.avatar:avRand(hsh(id))};
+function av(id,cls){const p=person(id),ph=okPhoto(p.photo),c=cls?' '+cls:'';return ph?`<span class="av${c}"><img src="${esc(ph)}" alt="" loading="lazy"></span>`:`<span class="av${c}">${avSVG(avOf(id))}</span>`}
+function drawImg(im,max,square){let w=im.naturalWidth,h=im.naturalHeight,sx=0,sy=0,sw=w,sh=h;if(!w||!h)throw new Error('image');if(square){const m=Math.min(w,h);sx=(w-m)/2;sy=(h-m)/2;sw=sh=m;w=h=m}const k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
+function blobToData(blob,max,square){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{try{res(drawImg(im,max,square))}catch(e){rej(e)}finally{URL.revokeObjectURL(u)}};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('image'))};im.src=u})}
+async function urlToData(src,max){try{const r=await fetch(src,{mode:'cors'});if(!r.ok)throw 0;return await blobToData(await r.blob(),max,false)}catch(e){return src}}
+async function wikiImages(q,hint){
+ const out=[],seen=new Set();
+ const run=async(lang,params)=>{try{const r=await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=600&pilicense=any&${params}`);const j=await r.json();const pages=Object.values(obj(obj(j.query).pages)).sort((a,b)=>num(a.index,0)-num(b.index,0));for(const p of pages){const t=obj(p.thumbnail).source;if(typeof t==='string'&&okPhoto(t)&&!seen.has(t)&&!/\.svg/i.test(t)){seen.add(t);out.push({src:t,title:String(p.title||'')})}}}catch(e){}};
+ if(hint)await run('en','redirects=1&titles='+encodeURIComponent(String(hint).slice(0,120)));
+ await run('fr','generator=search&gsrlimit=6&gsrsearch='+encodeURIComponent(q+' jeu de société'));
+ if(out.length<6)await run('en','generator=search&gsrlimit=6&gsrsearch='+encodeURIComponent(q+' board game'));
+ return out.slice(0,9);
+}
 
 /* ---------- stockage ---------- */
 function localStore(){
@@ -313,8 +396,8 @@ function render(force){
 const empty=(t,p,btn)=>`<div class="empty"><h2>${t}</h2><p>${p}</p>${btn||''}</div>`;
 
 function card(g,s){
- const o=owner(g),cx=Math.round(num(g.complexity));
- return `<button class="gc" data-g="${esc(g.id)}"><span class="gt"><b>${esc(g.name)}</b>${num(g.year)?`<span class="yr">${num(g.year)}</span>`:''}</span>
+ const o=owner(g),cx=Math.round(num(g.complexity)),ph=okPhoto(g.photo);
+ return `<button class="gc" data-g="${esc(g.id)}"><span class="gph">${ph?`<img src="${esc(ph)}" alt="" loading="lazy">`:`<span>${esc(initials(g.name))}</span>`}</span><span class="gt"><b>${esc(g.name)}</b>${num(g.year)?`<span class="yr">${num(g.year)}</span>`:''}</span>
  <span class="meta"><span>${ICON('users')}${esc(playersTxt(g))}</span>${num(g.duration)?`<span>${ICON('clock')}${durTxt(g.duration)}</span>`:''}${num(g.minAge)?`<span>${ICON('age')}${num(g.minAge)}+</span>`:''}${cx?`<span>${ICON('weight')}${CX[cx]}</span>`:''}</span>
  ${arr(g.types).length?`<span class="tl">${arr(g.types).slice(0,4).map(esc).join(' · ')}</span>`:''}
  <span class="gf">${o==='me'?'<span class="own mine">Ma collection</span>':`<span class="own">${av(o)}Chez ${esc(pName(o))}</span>`}<span>${s?plural(s.n,'partie'):'Jamais joué'}</span></span></button>`;
@@ -423,7 +506,7 @@ function finishSheet(){
 
 function renderFriends(){
  const st=pStats(S.plays),gcount={};S.games.forEach(g=>{const o=owner(g);gcount[o]=(gcount[o]||0)+1});
- const fc=id=>{const s=st[id];const fav=s&&topKey(s.g);return `<button class="fc" data-f="${esc(id)}"><span class="av lg" style="--c:${pCol(id)}">${esc(initials(pName(id)))}</span><span><b>${esc(pName(id))}${id==='me'?' <span class="sub">(toi)</span>':''}</b>${s?`<p>${plural(s.n,'partie')} · ${plural(s.wc,'victoire')}${s.nc?` · ${pct(s.wc,s.nc)}`:''}</p>${fav?`<p>Le plus joué : ${esc(gName(fav[0]))}</p>`:''}`:'<p>Pas encore de partie</p>'}${gcount[id]?`<p>${jeux(gcount[id])} dans ${id==='me'?'ta':'sa'} collection</p>`:''}</span></button>`};
+ const fc=id=>{const s=st[id];const fav=s&&topKey(s.g);return `<button class="fc" data-f="${esc(id)}">${av(id,'lg')}<span><b>${esc(pName(id))}${id==='me'?' <span class="sub">(toi)</span>':''}</b>${s?`<p>${plural(s.n,'partie')} · ${plural(s.wc,'victoire')}${s.nc?` · ${pct(s.wc,s.nc)}`:''}</p>${fav?`<p>Le plus joué : ${esc(gName(fav[0]))}</p>`:''}`:'<p>Pas encore de partie</p>'}${gcount[id]?`<p>${jeux(gcount[id])} dans ${id==='me'?'ta':'sa'} collection</p>`:''}</span></button>`};
  const others=S.friends.slice().sort((a,b)=>(st[b.id]?.n||0)-(st[a.id]?.n||0)||byName(a,b));
  main.innerHTML=`<form id="nfForm" class="tools"><div class="row"><label class="f search">Ajouter un ami<input id="nf" maxlength="40" placeholder="Prénom" value="${esc(UI.nf)}" autocomplete="off"></label><button class="btn" type="submit">Ajouter</button></div></form>
  <div class="fgrid">${fc('me')}${others.map(f=>fc(f.id)).join('')}</div>
@@ -498,12 +581,13 @@ function gameForm(g){
  const isNew=!g;g=g||{minPlayers:'',maxPlayers:'',duration:'',minAge:'',complexity:0,types:[],owner:'me'};
  const sh=sheetOf(g);
  const types=[...new Set([...TYPES,...S.games.flatMap(x=>arr(x.types)),...arr(g.types)])];
- ctx={kind:'game',id:g.id,cx:Math.round(num(g.complexity)),sheetMode:isNew&&!g.sheet?'rounds':sh.mode};
+ ctx={kind:'game',id:g.id,cx:Math.round(num(g.complexity)),sheetMode:isNew&&!g.sheet?'rounds':sh.mode,photo:okPhoto(g.photo),wiki:''};
  openDlg(isNew?'Nouveau jeu':'Modifier le jeu',`<form id="gf" class="db">
   <div style="display:grid;gap:10px">
    <div class="row"><label class="f search">Nom du jeu<input name="name" id="gname" required maxlength="80" value="${esc(g.name||'')}" autocomplete="off" placeholder="Ex. : Azul, Les Aventuriers du Rail…"></label>${ask?`<button type="button" class="btn alt" data-act="aiFill">${ICON('spark')}Remplir automatiquement</button>`:''}</div>
    <div id="ai" class="ai"></div>
   </div>
+  <fieldset><legend>Photo</legend><div id="gph">${gPhotoZone()}</div><div id="phpicks" class="ai"></div></fieldset>
   <label class="f">Appartient à<select name="owner">${ownerOpts(owner(g))}</select></label>
   <div class="g2">
    <label class="f">Joueurs min<input name="minPlayers" type="number" min="1" max="30" inputmode="numeric" value="${num(g.minPlayers)||''}"></label>
@@ -529,7 +613,7 @@ async function aiFill(btn){
  const prompt=`Tu es une base de données de jeux de société. La personne cherche le jeu : "${name.slice(0,80)}".
 Réponds uniquement avec un tableau JSON de 1 à 3 jeux de société publiés qui correspondent le mieux, le plus probable en premier. Si aucun jeu connu ne correspond, réponds [].
 Chaque objet a exactement ces clés :
-{"name": nom usuel en France, "year": année de sortie, "designer": auteur(s), "publisher": éditeur français si connu sinon éditeur d'origine, "minPlayers": entier, "maxPlayers": entier, "duration": durée typique en minutes, "minAge": âge minimum indiqué sur la boîte, "complexity": entier de 1 (très simple) à 5 (expert), "types": 1 à 4 styles choisis uniquement dans cette liste ${JSON.stringify(TYPES)}, "description": 2 phrases en français sur le principe du jeu, "sheet": {"mode": "categories" si la feuille de score officielle a des catégories, "rounds" si on compte manche par manche, "total" sinon, "rows": noms en français des catégories de score de la feuille officielle (tableau vide si mode n'est pas categories), "lowerWins": true seulement si le score le plus bas gagne}}
+{"name": nom usuel en France, "year": année de sortie, "designer": auteur(s), "publisher": éditeur français si connu sinon éditeur d'origine, "minPlayers": entier, "maxPlayers": entier, "duration": durée typique en minutes, "minAge": âge minimum indiqué sur la boîte, "complexity": entier de 1 (très simple) à 5 (expert), "types": 1 à 4 styles choisis uniquement dans cette liste ${JSON.stringify(TYPES)}, "wikipedia": titre exact de l'article Wikipédia en anglais consacré à ce jeu s'il existe, sinon null, "description": 2 phrases en français sur le principe du jeu, "sheet": {"mode": "categories" si la feuille de score officielle a des catégories, "rounds" si on compte manche par manche, "total" sinon, "rows": noms en français des catégories de score de la feuille officielle (tableau vide si mode n'est pas categories), "lowerWins": true seulement si le score le plus bas gagne}}
 Mets null pour toute valeur dont tu n'es pas sûr. Exemple : [{"name":"7 Wonders","year":2010,"designer":"Antoine Bauza","publisher":"Repos Production","minPlayers":3,"maxPlayers":7,"duration":30,"minAge":10,"complexity":2,"types":["Cartes","Draft","Stratégie"],"description":"…","sheet":{"mode":"categories","rows":["Militaire","Trésor","Merveille","Bâtiments civils","Commerce","Guildes","Science"],"lowerWins":false}}]`;
  try{
   const r=await ask.json(prompt,{signal:sig});
@@ -539,9 +623,19 @@ Mets null pour toute valeur dont tu n'es pas sûr. Exemple : [{"name":"7 Wonders
   box.innerHTML=list.length?`<p class="hint">Choisis le bon jeu. Les infos sont proposées par l’IA Gemini : vérifie-les avant d’enregistrer.</p>${list.map((c,i)=>`<button type="button" class="cand" data-cand="${i}"><b>${esc(str(c.name,80))}${num(c.year)?' ('+num(c.year)+')':''}</b><span>${esc([str(c.designer,80),str(c.publisher,80),num(c.minPlayers)&&num(c.maxPlayers)?num(c.minPlayers)+'–'+num(c.maxPlayers)+' joueurs':''].filter(Boolean).join(' · '))}</span></button>`).join('')}`:'<p class="hint">Aucun jeu trouvé avec ce nom. Vérifie l’orthographe ou remplis la fiche à la main.</p>';
  }catch(e){
   if(e&&e.code==='cancelled')return;
-  const M={offline:'Pas de connexion : la recherche automatique a besoin d’internet.',rate_limited:'Limite gratuite atteinte pour le moment : réessaie dans une minute.',not_enabled:'La recherche automatique n’est pas encore activée dans Firebase (guide, étape 8).',app_check:'Firebase bloque la recherche à cause d’App Check (guide, étape 8).',model:'Le modèle d’IA n’est plus disponible : change « aiModel » dans config.js.'};
-  box.innerHTML=`<p class="hint">${M[e&&e.code]||'La recherche n’a pas abouti. Réessaie ou remplis la fiche à la main.'}</p>`;
+  const M={offline:'Pas de connexion : la recherche automatique a besoin d’internet.',rate_limited:'Limite gratuite atteinte pour le moment : réessaie dans une minute.',not_enabled:'La recherche automatique n’est pas encore activée dans Firebase (guide, étape 8).',app_check:'Firebase bloque la recherche à cause d’App Check (guide, étape 8).',model:'Aucun modèle Gemini gratuit n’a répondu. Vérifie l’étape 8 du guide, ou indique un autre modèle dans « aiModel » (config.js).'};
+  box.innerHTML=`<p class="hint">${M[e&&e.code]||'La recherche n’a pas abouti. Réessaie ou remplis la fiche à la main.'}</p>${e&&e.message?`<details><summary class="hint">Détail de l’erreur</summary><code>${esc(e.message)}</code></details>`:''}`;
  }finally{if(btn.isConnected)btn.disabled=false;aiCtl=null}
+}
+function gPhotoZone(){const p=okPhoto(ctx.photo);return `<div class="phrow"><div class="phbox">${p?`<img src="${esc(p)}" alt="">`:'Pas de photo'}</div><div class="row"><label class="btn alt filebtn">Prendre ou choisir<input type="file" accept="image/*" id="gfile" aria-label="Prendre ou choisir une photo"></label><button type="button" class="btn alt" data-act="findPhoto">Chercher sur internet</button>${p?'<button type="button" class="link" data-act="noPhoto">Retirer</button>':''}</div></div>`}
+const refreshGPhoto=()=>{const z=$('#gph');if(z)z.innerHTML=gPhotoZone()};
+async function findPhoto(){
+ const name=($('#gname')||{}).value?.trim(),box=$('#phpicks');if(!box)return;if(!name){toast('Tape d’abord le nom du jeu');return}
+ if(!navigator.onLine){box.innerHTML='<p class="hint">Pas de connexion : la recherche de photo a besoin d’internet.</p>';return}
+ box.innerHTML='<p class="hint">Recherche de photos…</p>';
+ const list=await wikiImages(name,ctx.wiki);if(!$('#phpicks'))return;
+ ctx.phc=list;
+ box.innerHTML=list.length?`<p class="hint">Touche la bonne photo. Images issues de Wikipédia.</p><div class="picks">${list.map((x,i)=>`<button type="button" class="pick" data-ph="${i}" title="${esc(x.title)}" aria-label="${esc(x.title)}"><img src="${esc(x.src)}" alt="" loading="lazy"></button>`).join('')}</div>`:'<p class="hint">Aucune photo trouvée. Tu peux en prendre une avec « Prendre ou choisir ».</p>';
 }
 function applyCand(c){
  const f=$('#gf');if(!f)return;const set=(n,v)=>{if(v!==''&&v!==null&&v!==undefined)f.elements[n].value=v};
@@ -552,7 +646,9 @@ function applyCand(c){
  const tt=arr(c.types).map(t=>t.slice(0,30)).slice(0,6);
  if(tt.length){const wrap=$('#gtypes');wrap.querySelectorAll('[data-tg]').forEach(b=>b.setAttribute('aria-pressed','false'));for(const t of tt){let b=[...wrap.querySelectorAll('[data-tg]')].find(x=>x.dataset.tg.toLowerCase()===t.toLowerCase());if(!b){b=document.createElement('button');b.type='button';b.className='chip';b.dataset.tg=t;b.textContent=t;wrap.append(b)}b.setAttribute('aria-pressed','true')}}
  const s=obj(c.sheet);if(SHM[s.mode]){setMode(s.mode);f.elements.sheetRows.value=arr(s.rows).map(r=>r.slice(0,40)).join('\n');f.elements.lowerWins.checked=!!s.lowerWins}
+ ctx.wiki=str(c.wikipedia,120);
  $('#ai').innerHTML='<p class="hint">Fiche remplie. Vérifie les infos, choisis à qui appartient le jeu, puis enregistre.</p>';
+ if(!okPhoto(ctx.photo))findPhoto();
 }
 function setMode(m){ctx.sheetMode=m;dlg.querySelectorAll('[data-sm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sm===m));const w=$('#rowsWrap');if(w)w.hidden=m!=='categories'}
 async function saveGame(f){
@@ -561,7 +657,7 @@ async function saveGame(f){
  const id=ctx.id||uid(),old=gById(id),own=String(fd.get('owner')||'me');
  const types=[...dlg.querySelectorAll('#gtypes [aria-pressed=true]')].map(x=>x.dataset.tg);
  const rows=String(fd.get('sheetRows')||'').split('\n').map(s=>s.trim().slice(0,40)).filter(Boolean).slice(0,40);
- const d={name:name.slice(0,80),owner:own==='me'||fr(own)?own:'me',minPlayers:a||b||1,maxPlayers:b||a||1,duration:num(fd.get('duration')),minAge:num(fd.get('minAge')),complexity:ctx.cx||0,types,year:num(fd.get('year')),designer:String(fd.get('designer')||'').slice(0,120),publisher:String(fd.get('publisher')||'').slice(0,120),description:String(fd.get('description')||'').slice(0,800),notes:String(fd.get('notes')||'').slice(0,1000),sheet:{mode:ctx.sheetMode,rows:ctx.sheetMode==='categories'?rows:[],lowerWins:!!fd.get('lowerWins')},createdAt:old?num(old.createdAt):Date.now()};
+ const d={photo:okPhoto(ctx.photo),name:name.slice(0,80),owner:own==='me'||fr(own)?own:'me',minPlayers:a||b||1,maxPlayers:b||a||1,duration:num(fd.get('duration')),minAge:num(fd.get('minAge')),complexity:ctx.cx||0,types,year:num(fd.get('year')),designer:String(fd.get('designer')||'').slice(0,120),publisher:String(fd.get('publisher')||'').slice(0,120),description:String(fd.get('description')||'').slice(0,800),notes:String(fd.get('notes')||'').slice(0,1000),sheet:{mode:ctx.sheetMode,rows:ctx.sheetMode==='categories'?rows:[],lowerWins:!!fd.get('lowerWins')},createdAt:old?num(old.createdAt):Date.now()};
  if(await save('games',id,d)){closeDlg();toast(old?'Jeu modifié':'Jeu ajouté');if(UI.tab==='feuille')render(true)}
 }
 function gameDetail(id){
@@ -573,6 +669,7 @@ function gameDetail(id){
  const facts=[['Appartient à',o==='me'?'Moi':pName(o)],['Joueurs',playersTxt(g)],['Durée',durTxt(g.duration)],['Âge',num(g.minAge)?'Dès '+num(g.minAge)+' ans':''],['Complexité',CX[cx]||''],['Styles',arr(g.types).join(', ')],['Auteur',str(g.designer,120)],['Éditeur',str(g.publisher,120)],['Année',num(g.year)?String(num(g.year)):''],['Feuille de score',SHM[sh.mode]+(sh.mode==='categories'&&sh.rows.length?' ('+sh.rows.length+')':'')+(sh.lowerWins?', le plus bas gagne':'')]].filter(f=>f[1]);
  ctx={kind:'detail',id};
  openDlg(String(g.name),`<div class="db">
+  ${okPhoto(g.photo)?`<div class="hero"><img src="${esc(okPhoto(g.photo))}" alt=""></div>`:''}
   ${g.description?`<p class="desc">${esc(g.description)}</p>`:''}
   <dl class="facts">${facts.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
   ${g.notes?`<p class="notes">${esc(g.notes)}</p>`:''}
@@ -622,28 +719,42 @@ async function savePlay(f){
 async function newFriend(name){
  name=String(name||'').trim().slice(0,40);if(!name){toast('Indique un prénom');return null}
  if(name.toLowerCase()===myName().toLowerCase()||S.friends.some(f=>String(f.name).toLowerCase()===name.toLowerCase())){toast(name+' est déjà dans la liste');return null}
- const id=uid(),d={name,color:PCOL[S.friends.length%PCOL.length],createdAt:Date.now()};
+ const id=uid(),d={name,color:PCOL[S.friends.length%PCOL.length],avatar:avRand(),photo:'',createdAt:Date.now()};
  if(!await save('friends',id,d))return null;
  if(!fr(id))S.friends.push({...d,id});
  return id;
 }
+const avSugg=()=>Array.from({length:12},()=>avRand());
+function avPreview(){return ctx.mode==='photo'&&okPhoto(ctx.photo)?`<span class="av xl"><img src="${esc(ctx.photo)}" alt=""></span>`:`<span class="av xl">${avSVG(ctx.avatar)}</span>`}
+function avZone(){
+ if(ctx.mode==='photo')return `<div class="row"><label class="btn alt filebtn">${okPhoto(ctx.photo)?'Changer la photo':'Prendre ou choisir une photo'}<input type="file" accept="image/*" id="ffile" aria-label="Prendre ou choisir une photo"></label>${okPhoto(ctx.photo)?'<button type="button" class="link" data-act="noFPhoto">Retirer la photo</button>':''}</div><p class="hint">La photo est recadrée en carré et enregistrée en petite taille.</p>`;
+ const a=avNorm(ctx.avatar);
+ return `<p class="hint">Choisis un personnage, puis ajuste les détails.</p>
+ <div class="avgrid">${ctx.sugg.map((x,i)=>`<button type="button" class="avopt" data-avs="${i}" aria-label="Personnage ${i+1}">${avSVG(x)}</button>`).join('')}</div>
+ <div><button type="button" class="btn alt" data-act="avMore">Autres personnages</button></div>
+ <div class="steps">${Object.keys(AVO).map(k=>`<div class="step"><button type="button" data-avk="${k}" data-d="-1" aria-label="${AVO[k][0]} : précédent">‹</button><span>${AVO[k][0]}<b>${AVN[k]?AVN[k][a[k]]:`<i style="background:${{s:SKIN,hc:HAIRC,sc:SHIRT,bg:BGS}[k][a[k]]}"></i>${a[k]+1} / ${AVO[k][1]}`}</b></span><button type="button" data-avk="${k}" data-d="1" aria-label="${AVO[k][0]} : suivant">›</button></div>`).join('')}</div>`;
+}
+const refreshAv=(zone=true)=>{const p=$('#avprev');if(p)p.innerHTML=avPreview();const z=$('#avzone');if(z&&zone)z.innerHTML=avZone()};
 function friendForm(id){
- const isMe=id==='me',f=isMe?{name:myName()}:fr(id);if(!f)return;
+ const isMe=id==='me',f=isMe?{...prof(),name:myName()}:fr(id);if(!f)return;
  const s=pStats(S.plays)[id],own=S.games.filter(g=>owner(g)===id).sort(byName);
- ctx={kind:'friend',id,color:isMe?'':pCol(id)};
+ const ph=okPhoto(f.photo);
+ ctx={kind:'friend',id,color:isMe?'':pCol(id),avatar:avNorm(avOf(id)),photo:ph,mode:ph?'photo':'illu',sugg:avSugg()};
  const vs=s?Object.entries(s.g).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([g,n])=>[gName(g),n]):[];
  openDlg(isMe?'Toi':String(f.name),`<form id="ff" class="db">
-  <label class="f">Prénom<input name="name" required maxlength="40" value="${esc(f.name)}" autocomplete="off"></label>
-  ${isMe?'':`<fieldset><legend>Couleur</legend><div class="chips">${PCOL.map(c=>`<button type="button" class="swatch" style="--c:${c}" data-col="${c}" aria-pressed="${ctx.color===c}" aria-label="Couleur ${c}"></button>`).join('')}</div></fieldset>`}
+  <div class="avhead"><span id="avprev">${avPreview()}</span><label class="f">Prénom<input name="name" required maxlength="40" value="${esc(f.name)}" autocomplete="off"></label></div>
+  <fieldset><legend>Avatar</legend><div class="chips">${seg('avm',[['illu','Personnage'],['photo','Photo']],ctx.mode)}</div><div id="avzone" style="display:grid;gap:12px">${avZone()}</div></fieldset>
+  ${isMe?'':`<fieldset><legend>Couleur dans les graphiques</legend><div class="chips">${PCOL.map(c=>`<button type="button" class="swatch" style="--c:${c}" data-col="${c}" aria-pressed="${ctx.color===c}" aria-label="Couleur ${c}"></button>`).join('')}</div></fieldset>`}
   ${s?`<div class="kpis sm"><div class="kpi"><b>${s.n}</b><span>${s.n>1?'parties':'partie'}</span></div><div class="kpi"><b>${s.wc}</b><span>${s.wc>1?'victoires':'victoire'}</span></div><div class="kpi"><b>${pct(s.wc,s.nc)}</b><span>taux de victoire</span></div></div><div style="display:grid;gap:12px"><h3>Jeux les plus joués</h3>${bars(vs)}</div>`:'<p class="hint">Pas encore de partie enregistrée.</p>'}
   ${own.length?`<div style="display:grid;gap:10px"><h3>${isMe?'Ta collection':'Sa collection'} (${own.length})</h3><div class="chips">${own.map(g=>`<button type="button" class="chip" data-g="${esc(g.id)}">${esc(g.name)}</button>`).join('')}</div></div>`:''}
  </form>`,`${isMe?'':'<button class="btn danger" data-act="delFriend">Supprimer</button>'}<span class="sp"></span><button class="btn alt" data-act="close">Annuler</button><button class="btn" form="ff" type="submit">Enregistrer</button>`);
 }
 async function saveFriend(f){
  const name=String(new FormData(f).get('name')||'').trim().slice(0,40);if(!name)return toast('Indique un prénom');
- if(ctx.id==='me'){if(await save('config','profile',{name})){closeDlg();toast('Prénom enregistré')}return}
+ const look={avatar:avNorm(ctx.avatar),photo:ctx.mode==='photo'?okPhoto(ctx.photo):''};
+ if(ctx.id==='me'){if(await save('config','profile',{...prof(),id:undefined,name,...look})){closeDlg();toast('Profil enregistré')}return}
  const old=fr(ctx.id);if(!old)return;
- if(await save('friends',ctx.id,{name,color:PCOL.includes(ctx.color)?ctx.color:PCOL[0],createdAt:num(old.createdAt)})){closeDlg();toast('Joueur modifié')}
+ if(await save('friends',ctx.id,{name,color:PCOL.includes(ctx.color)?ctx.color:PCOL[0],...look,createdAt:num(old.createdAt)})){closeDlg();toast('Joueur modifié')}
 }
 function settings(){
  ctx={kind:'settings'};
@@ -666,7 +777,7 @@ function arm(btn,label){if(btn.dataset.armed)return true;btn.dataset.armed='1';c
 
 /* ---------- événements ---------- */
 document.addEventListener('click',async e=>{
- const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-type],[data-never],[data-tg],[data-cx],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-period],[data-sm],[data-cand]');
+ const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-type],[data-never],[data-tg],[data-cx],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-period],[data-sm],[data-cand],[data-ph],[data-avm],[data-avs],[data-avk]');
  if(!t)return;const d=t.dataset;
  if(d.g)return gameDetail(d.g);
  if(d.p){const p=S.plays.find(x=>x.id===d.p);return p&&playForm(p)}
@@ -683,6 +794,10 @@ document.addEventListener('click',async e=>{
  if(d.win){ctx.winners=ctx.winners.includes(d.win)?ctx.winners.filter(x=>x!==d.win):[...ctx.winners,d.win];t.setAttribute('aria-pressed',ctx.winners.includes(d.win));return}
  if(d.mode){ctx.mode=d.mode;return refreshPzone()}
  if(d.res){ctx.result=d.res;return refreshPzone()}
+ if(d.ph!==undefined){const x=(ctx.phc||[])[+d.ph];if(!x)return;t.parentNode.querySelectorAll('.pick').forEach(b=>b.style.borderColor='');t.style.borderColor='var(--ink)';ctx.photo=x.src;refreshGPhoto();const v=await urlToData(x.src,640);if(ctx.photo===x.src){ctx.photo=okPhoto(v)||x.src;refreshGPhoto()}return}
+ if(d.avm){ctx.mode=d.avm;t.parentNode.querySelectorAll('[data-avm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.avm===ctx.mode));return refreshAv()}
+ if(d.avs!==undefined){const x=ctx.sugg[+d.avs];if(x){ctx.avatar=avNorm(x);refreshAv()}return}
+ if(d.avk){const k=d.avk,L=AVO[k][1];ctx.avatar=avNorm(ctx.avatar);ctx.avatar[k]=(ctx.avatar[k]+Number(d.d)+L)%L;return refreshAv()}
  if(d.col){ctx.color=d.col;t.parentNode.querySelectorAll('[data-col]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.col===ctx.color));return}
  switch(d.act){
   case 'close':return closeDlg();
@@ -706,6 +821,10 @@ document.addEventListener('click',async e=>{
   case 'delFriend':{if(!arm(t))return;if(await del('friends',ctx.id)){closeDlg();toast('Joueur supprimé')}return}
   case 'copy':{const x=$('#exp');try{await navigator.clipboard.writeText(x.value);toast('Sauvegarde copiée')}catch(err){x.focus();x.select();toast('Texte sélectionné : copie-le avec ton appareil')}return}
   case 'import':return doImport();
+  case 'findPhoto':return findPhoto();
+  case 'noPhoto':ctx.photo='';return refreshGPhoto();
+  case 'noFPhoto':ctx.photo='';return refreshAv();
+  case 'avMore':ctx.sugg=avSugg();return refreshAv();
   case 'logout':closeDlg();return FB&&FB.signOut();
   case 'signup':return authAct('signup');
   case 'resetpw':return authAct('reset');
@@ -715,6 +834,7 @@ document.addEventListener('change',e=>{
  const id=e.target.id;
  if(['np','dur','age','cx','own','sort','pg','pp','duelA','duelB'].includes(id)){UI[id]=e.target.value;if(id==='sort')keepUI();render()}
  if(id==='sg'){UI.sg=e.target.value;render(true)}
+ if((id==='gfile'||id==='ffile')&&e.target.files&&e.target.files[0]){const file=e.target.files[0],sq=id==='ffile';blobToData(file,sq?320:800,sq).then(v=>{ctx.photo=v;sq?refreshAv():refreshGPhoto()}).catch(()=>toast('Impossible de lire cette image'))}
  if(id==='pgame'){const g=gById(e.target.value),dIn=dlg.querySelector('[name=duration]');if(g&&dIn&&!dIn.value&&num(g.duration))dIn.value=num(g.duration)}
 });
 document.addEventListener('input',e=>{
