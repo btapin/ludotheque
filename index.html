@@ -364,8 +364,7 @@ async function wikiImages(q,hint){
  const out=[],seen=new Set();
  const run=async(lang,params)=>{try{const r=await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=600&pilicense=any&${params}`);const j=await r.json();const pages=Object.values(obj(obj(j.query).pages)).sort((a,b)=>num(a.index,0)-num(b.index,0));for(const p of pages){const t=obj(p.thumbnail).source;if(typeof t==='string'&&okPhoto(t)&&!seen.has(t)&&!/\.svg/i.test(t)){seen.add(t);out.push({src:t,title:String(p.title||'')})}}}catch(e){}};
  if(hint)await run('en','redirects=1&titles='+encodeURIComponent(String(hint).slice(0,120)));
- await run('fr','generator=search&gsrlimit=6&gsrsearch='+encodeURIComponent(q+' jeu de société'));
- if(out.length<6)await run('en','generator=search&gsrlimit=6&gsrsearch='+encodeURIComponent(q+' board game'));
+ await Promise.all([run('fr','generator=search&gsrlimit=6&gsrsearch='+encodeURIComponent(q+' jeu de société')),run('en','generator=search&gsrlimit=6&gsrsearch='+encodeURIComponent(q+' board game'))]);
  return out.slice(0,9);
 }
 
@@ -606,26 +605,32 @@ function gameForm(g){
   <label class="f">Notes perso<textarea name="notes" rows="2" maxlength="1000" placeholder="Extensions, variantes, à qui il plaît…">${esc(g.notes||'')}</textarea></label>
  </form>`,`${isNew?'':'<button class="btn danger" data-act="delGame">Supprimer</button>'}<span class="sp"></span><button class="btn alt" data-act="close">Annuler</button><button class="btn" form="gf" type="submit">Enregistrer</button>`);
 }
-async function aiFill(btn){
- const name=$('#gname').value.trim(),box=$('#ai');if(!name){toast('Tape d’abord le nom du jeu');return}
+async function aiFill(btn,exact){
+ const name=(exact||$('#gname').value).trim(),box=$('#ai');if(!name){toast('Tape d’abord le nom du jeu');return}
  if(aiCtl)aiCtl.abort();aiCtl=new AbortController();const sig=aiCtl.signal;
- btn.disabled=true;box.innerHTML='<p class="hint">Recherche du jeu…</p>';
- const prompt=`Tu es une base de données de jeux de société. La personne cherche le jeu : "${name.slice(0,80)}".
-Réponds uniquement avec un tableau JSON de 1 à 3 jeux de société publiés qui correspondent le mieux, le plus probable en premier. Si aucun jeu connu ne correspond, réponds [].
-Chaque objet a exactement ces clés :
-{"name": nom usuel en France, "year": année de sortie, "designer": auteur(s), "publisher": éditeur français si connu sinon éditeur d'origine, "minPlayers": entier, "maxPlayers": entier, "duration": durée typique en minutes, "minAge": âge minimum indiqué sur la boîte, "complexity": entier de 1 (très simple) à 5 (expert), "types": 1 à 4 styles choisis uniquement dans cette liste ${JSON.stringify(TYPES)}, "wikipedia": titre exact de l'article Wikipédia en anglais consacré à ce jeu s'il existe, sinon null, "description": 2 phrases en français sur le principe du jeu, "sheet": {"mode": "categories" si la feuille de score officielle a des catégories, "rounds" si on compte manche par manche, "total" sinon, "rows": noms en français des catégories de score de la feuille officielle (tableau vide si mode n'est pas categories), "lowerWins": true seulement si le score le plus bas gagne}}
-Mets null pour toute valeur dont tu n'es pas sûr. Exemple : [{"name":"7 Wonders","year":2010,"designer":"Antoine Bauza","publisher":"Repos Production","minPlayers":3,"maxPlayers":7,"duration":30,"minAge":10,"complexity":2,"types":["Cartes","Draft","Stratégie"],"description":"…","sheet":{"mode":"categories","rows":["Militaire","Trésor","Merveille","Bâtiments civils","Commerce","Guildes","Science"],"lowerWins":false}}]`;
+ btn=btn||dlg.querySelector('[data-act=aiFill]');if(btn)btn.disabled=true;
+ const t0=Date.now(),tick=()=>{if(!sig.aborted&&$('#ai')&&ctx.searching)box.innerHTML=`<p class="hint">Recherche de « ${esc(name)} »… ${Math.round((Date.now()-t0)/1000)} s</p>`};
+ ctx.searching=true;tick();const iv=setInterval(tick,1000);
+ if(!okPhoto(ctx.photo)&&!exact)findPhoto();
+ const prompt=`Tu es une base de données de jeux de société. La personne cherche : "${name.slice(0,80)}".
+Réponds uniquement avec un objet JSON : {"match": fiche du jeu de société publié le plus probable, ou null si aucun ne correspond, "others": jusqu'à 2 autres jeux qui pourraient correspondre, sous la forme [{"name": "...", "year": 2015}]}.
+La fiche "match" a exactement ces clés : {"name": nom usuel en France, "year": année, "designer": auteur(s), "publisher": éditeur français si connu sinon éditeur d'origine, "minPlayers": entier, "maxPlayers": entier, "duration": durée typique en minutes, "minAge": âge minimum indiqué sur la boîte, "complexity": entier de 1 (très simple) à 5 (expert), "types": 1 à 4 styles pris uniquement dans ${JSON.stringify(TYPES)}, "wikipedia": titre exact de l'article Wikipédia anglais du jeu s'il existe sinon null, "description": 2 phrases courtes en français, "sheet": {"mode": "categories" si la feuille de score officielle a des catégories, "rounds" si on compte manche par manche, "total" sinon, "rows": catégories de la feuille officielle en français (vide si mode n'est pas categories), "lowerWins": true seulement si le score le plus bas gagne}}.
+Mets null pour toute valeur incertaine. Pas de texte hors du JSON.`;
  try{
-  const r=await ask.json(prompt,{signal:sig});
+  const r=obj(await ask.json(prompt,{signal:sig}));
   if(sig.aborted)return;
-  const list=(Array.isArray(r)?r:[]).filter(x=>x&&typeof x.name==='string').slice(0,3);
-  ctx.cands=list;
-  box.innerHTML=list.length?`<p class="hint">Choisis le bon jeu. Les infos sont proposées par l’IA Gemini : vérifie-les avant d’enregistrer.</p>${list.map((c,i)=>`<button type="button" class="cand" data-cand="${i}"><b>${esc(str(c.name,80))}${num(c.year)?' ('+num(c.year)+')':''}</b><span>${esc([str(c.designer,80),str(c.publisher,80),num(c.minPlayers)&&num(c.maxPlayers)?num(c.minPlayers)+'–'+num(c.maxPlayers)+' joueurs':''].filter(Boolean).join(' · '))}</span></button>`).join('')}`:'<p class="hint">Aucun jeu trouvé avec ce nom. Vérifie l’orthographe ou remplis la fiche à la main.</p>';
+  const m=r.match&&typeof r.match==='object'&&typeof r.match.name==='string'?r.match:null;
+  const others=(Array.isArray(r.others)?r.others:[]).filter(x=>x&&typeof x.name==='string').slice(0,2);
+  ctx.searching=false;ctx.others=others;
+  if(!m){box.innerHTML='<p class="hint">Aucun jeu trouvé avec ce nom. Vérifie l’orthographe ou remplis la fiche à la main.</p>';return}
+  applyCand(m);
+  box.innerHTML=`<p class="hint">Fiche remplie en ${Math.max(1,Math.round((Date.now()-t0)/1000))} s avec l’IA Gemini : vérifie les infos avant d’enregistrer.</p>${others.length?`<p class="hint">Ce n’est pas le bon jeu ?</p><div class="chips">${others.map((o,i)=>`<button type="button" class="chip" data-other="${i}">${esc(str(o.name,80))}${num(o.year)?' ('+num(o.year)+')':''}</button>`).join('')}</div>`:''}`;
  }catch(e){
+  ctx.searching=false;
   if(e&&e.code==='cancelled')return;
-  const M={offline:'Pas de connexion : la recherche automatique a besoin d’internet.',rate_limited:'Limite gratuite atteinte pour le moment : réessaie dans une minute.',not_enabled:'La recherche automatique n’est pas encore activée dans Firebase (guide, étape 8).',app_check:'Firebase bloque la recherche à cause d’App Check (guide, étape 8).',model:'Aucun modèle Gemini gratuit n’a répondu. Vérifie l’étape 8 du guide, ou indique un autre modèle dans « aiModel » (config.js).'};
-  box.innerHTML=`<p class="hint">${M[e&&e.code]||'La recherche n’a pas abouti. Réessaie ou remplis la fiche à la main.'}</p>${e&&e.message?`<details><summary class="hint">Détail de l’erreur</summary><code>${esc(e.message)}</code></details>`:''}`;
- }finally{if(btn.isConnected)btn.disabled=false;aiCtl=null}
+  const M={offline:'Pas de connexion : la recherche automatique a besoin d’internet.',network:'Gemini n’a pas répondu à temps. Réessaie : la prochaine recherche utilisera un autre modèle.',rate_limited:'Limite gratuite atteinte pour le moment : réessaie dans une minute.',not_enabled:'La recherche automatique n’est pas encore activée dans Firebase (guide, étape 8).',app_check:'Firebase bloque la recherche à cause d’App Check (guide, étape 8).',model:'Aucun modèle Gemini gratuit n’a répondu. Vérifie l’étape 8 du guide.'};
+  box.innerHTML=`<p class="hint">${M[e&&e.code]||'La recherche n’a pas abouti. Réessaie ou remplis la fiche à la main.'}</p>${e&&e.message?`<details><summary class="hint">Détail de l’erreur${e.model?' ('+esc(e.model)+')':''}</summary><code>${esc(e.message)}</code></details>`:''}`;
+ }finally{clearInterval(iv);if(btn&&btn.isConnected)btn.disabled=false;if(aiCtl&&aiCtl.signal===sig)aiCtl=null}
 }
 function gPhotoZone(){const p=okPhoto(ctx.photo);return `<div class="phrow"><div class="phbox">${p?`<img src="${esc(p)}" alt="">`:'Pas de photo'}</div><div class="row"><label class="btn alt filebtn">Prendre ou choisir<input type="file" accept="image/*" id="gfile" aria-label="Prendre ou choisir une photo"></label><button type="button" class="btn alt" data-act="findPhoto">Chercher sur internet</button>${p?'<button type="button" class="link" data-act="noPhoto">Retirer</button>':''}</div></div>`}
 const refreshGPhoto=()=>{const z=$('#gph');if(z)z.innerHTML=gPhotoZone()};
@@ -646,9 +651,8 @@ function applyCand(c){
  const tt=arr(c.types).map(t=>t.slice(0,30)).slice(0,6);
  if(tt.length){const wrap=$('#gtypes');wrap.querySelectorAll('[data-tg]').forEach(b=>b.setAttribute('aria-pressed','false'));for(const t of tt){let b=[...wrap.querySelectorAll('[data-tg]')].find(x=>x.dataset.tg.toLowerCase()===t.toLowerCase());if(!b){b=document.createElement('button');b.type='button';b.className='chip';b.dataset.tg=t;b.textContent=t;wrap.append(b)}b.setAttribute('aria-pressed','true')}}
  const s=obj(c.sheet);if(SHM[s.mode]){setMode(s.mode);f.elements.sheetRows.value=arr(s.rows).map(r=>r.slice(0,40)).join('\n');f.elements.lowerWins.checked=!!s.lowerWins}
- ctx.wiki=str(c.wikipedia,120);
- $('#ai').innerHTML='<p class="hint">Fiche remplie. Vérifie les infos, choisis à qui appartient le jeu, puis enregistre.</p>';
- if(!okPhoto(ctx.photo))findPhoto();
+ const w=str(c.wikipedia,120);
+ if(w&&w!==ctx.wiki){ctx.wiki=w;if(!okPhoto(ctx.photo)&&!(ctx.phc||[]).length)findPhoto()}
 }
 function setMode(m){ctx.sheetMode=m;dlg.querySelectorAll('[data-sm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sm===m));const w=$('#rowsWrap');if(w)w.hidden=m!=='categories'}
 async function saveGame(f){
@@ -777,7 +781,7 @@ function arm(btn,label){if(btn.dataset.armed)return true;btn.dataset.armed='1';c
 
 /* ---------- événements ---------- */
 document.addEventListener('click',async e=>{
- const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-type],[data-never],[data-tg],[data-cx],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-period],[data-sm],[data-cand],[data-ph],[data-avm],[data-avs],[data-avk]');
+ const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-type],[data-never],[data-tg],[data-cx],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-period],[data-sm],[data-cand],[data-ph],[data-avm],[data-avs],[data-avk],[data-other]');
  if(!t)return;const d=t.dataset;
  if(d.g)return gameDetail(d.g);
  if(d.p){const p=S.plays.find(x=>x.id===d.p);return p&&playForm(p)}
@@ -795,6 +799,7 @@ document.addEventListener('click',async e=>{
  if(d.mode){ctx.mode=d.mode;return refreshPzone()}
  if(d.res){ctx.result=d.res;return refreshPzone()}
  if(d.ph!==undefined){const x=(ctx.phc||[])[+d.ph];if(!x)return;t.parentNode.querySelectorAll('.pick').forEach(b=>b.style.borderColor='');t.style.borderColor='var(--ink)';ctx.photo=x.src;refreshGPhoto();const v=await urlToData(x.src,640);if(ctx.photo===x.src){ctx.photo=okPhoto(v)||x.src;refreshGPhoto()}return}
+ if(d.other!==undefined){const o=(ctx.others||[])[+d.other];if(o){const n=str(o.name,80)+(num(o.year)?' ('+num(o.year)+')':'');$('#gname').value=str(o.name,80);ctx.photo='';ctx.phc=[];ctx.wiki='';refreshGPhoto();findPhoto();aiFill(null,n)}return}
  if(d.avm){ctx.mode=d.avm;t.parentNode.querySelectorAll('[data-avm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.avm===ctx.mode));return refreshAv()}
  if(d.avs!==undefined){const x=ctx.sugg[+d.avs];if(x){ctx.avatar=avNorm(x);refreshAv()}return}
  if(d.avk){const k=d.avk,L=AVO[k][1];ctx.avatar=avNorm(ctx.avatar);ctx.avatar[k]=(ctx.avatar[k]+Number(d.d)+L)%L;return refreshAv()}

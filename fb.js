@@ -36,11 +36,14 @@ async function boot() {
     const ai = AI.getAI(app, { backend: new AI.GoogleAIBackend() });
     return (models[name] = AI.getGenerativeModel(ai, {
       model: name,
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
-    }));
+      generationConfig: { responseMimeType: 'application/json', temperature: 0, maxOutputTokens: 1500 },
+    }, { timeout: 25000 }));
   }
   // Modèles essayés dans l'ordre si le précédent est indisponible ou sans quota gratuit.
-  const MODELS = [...new Set([CFG.aiModel, 'gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'].filter(Boolean))];
+  // Le dernier modèle qui a fonctionné est essayé en premier, puis les plus rapides.
+  let okModel = '';
+  try { okModel = localStorage.getItem('ludo-ai-model') || ''; } catch (_) {}
+  const MODELS = [...new Set([okModel, CFG.aiModelForce, 'gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-2.5-flash-lite', CFG.aiModel].filter(Boolean))];
   function classify(e) {
     const msg = String((e && (e.message || e.code)) || e);
     const st = Number(e && e.customErrorData && e.customErrorData.status) || Number((msg.match(/\[(\d{3})\b/) || [])[1]) || 0;
@@ -48,7 +51,7 @@ async function boot() {
     if (st === 404 || /not found|is not supported|unknown model|no longer available/i.test(msg)) return 'model';
     if (st === 429 || /RESOURCE_EXHAUSTED|quota|too many requests/i.test(msg)) return /limit:\s*0\b|limit of 0/i.test(msg) ? 'model' : 'rate_limited';
     if (st === 403 || /has not been used|is disabled|SERVICE_DISABLED|api-not-enabled|PERMISSION_DENIED/i.test(msg)) return 'not_enabled';
-    if (/network|failed to fetch/i.test(msg)) return 'offline';
+    if (/network|failed to fetch|timeout|timed out|aborted/i.test(msg)) return navigator.onLine ? 'model' : 'offline';
     return 'upstream_error';
   }
 
@@ -86,12 +89,14 @@ async function boot() {
           throw last;
         }
         if (opts.signal && opts.signal.aborted) throw { code: 'cancelled' };
+        try { localStorage.setItem('ludo-ai-model', name); } catch (_) {}
         const t = res.response.text();
         try { return JSON.parse(t); } catch (_) {}
-        const a = t.indexOf('['), b = t.lastIndexOf(']');
+        const a = t.indexOf('{'), b = t.lastIndexOf('}');
         if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (_) {} }
         throw { code: 'invalid_json', text: t };
       }
+      if (last && /fetch|timeout|abort/i.test(last.message || '')) last.code = 'network';
       throw last || { code: 'upstream_error' };
     },
   };
