@@ -25,6 +25,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--soft:light-dark(#f6f6f4,#1a1b1f);--ink:light-dark(#17171a,#ececee);--mute:light-dark(#6c6c74,#9b9ba4);--line:light-dark(#e6e6e2,#2b2c31);--acc:light-dark(#2b59c3,#86a8ff);--accs:light-dark(#eef2fc,#1b2340);--on:light-dark(#ffffff,#111214)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-weight:700;line-height:1.1;margin:0;letter-spacing:-.02em;text-wrap:balance}
 h2{font-size:24px}h3{font-size:17px}
@@ -227,9 +228,7 @@ dialog::backdrop{background:rgba(10,10,14,.4)}
 <dialog id="dlg"></dialog>
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script type="module" src="fb.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -294,7 +293,6 @@ function localStore(){
  const emit=c=>(subs[c]||[]).forEach(f=>f(Object.entries(data[c]||{}).map(([id,d])=>({...d,id}))));
  return{sub(c,f){(subs[c]=subs[c]||[]).push(f);emit(c)},async set(c,id,d){(data[c]=data[c]||{})[id]=d;persist();emit(c)},async del(c,id){if(data[c])delete data[c][id];persist();emit(c)}};
 }
-function fsStore(db,uid){const base=db.collection('users').doc(uid);const bg=p=>{p.catch(e=>toast(errMsg(e)));return Promise.resolve()};return{sub:(c,f,err)=>base.collection(c).onSnapshot(s=>f(s.docs.map(d=>({...d.data(),id:d.id})),s.metadata),err),set:(c,id,d)=>bg(base.collection(c).doc(id).set(JSON.parse(JSON.stringify(d)))),del:(c,id)=>bg(base.collection(c).doc(id).delete())}}
 function dbStore(db){return{sub:(c,f,err)=>db.collection(c).onSnapshot(s=>f(s.docs.map(d=>({...d.data(),id:d.id})),s.metadata),err),set:(c,id,d)=>db.collection(c).doc(id).set(d),del:(c,id)=>db.collection(c).doc(id).delete()}}
 const errMsg=e=>{const c=String(e&&e.code||'');return c.includes('permission')?'Accès refusé par la base : vérifie les règles Firestore.':c.includes('exhausted')||c.includes('quota')?'Quota de la base atteint, réessaie plus tard.':'L’enregistrement a échoué, réessaie.'};
 async function save(c,id,d){if(!store){toast('Chargement en cours, patiente un instant…');return false}try{await store.set(c,id,d);return true}catch(e){toast(errMsg(e));return false}}
@@ -538,12 +536,11 @@ Mets null pour toute valeur dont tu n'es pas sûr. Exemple : [{"name":"7 Wonders
   if(sig.aborted)return;
   const list=(Array.isArray(r)?r:[]).filter(x=>x&&typeof x.name==='string').slice(0,3);
   ctx.cands=list;
-  box.innerHTML=list.length?`<p class="hint">Choisis le bon jeu. Les infos sont proposées par Claude : vérifie-les avant d’enregistrer.</p>${list.map((c,i)=>`<button type="button" class="cand" data-cand="${i}"><b>${esc(str(c.name,80))}${num(c.year)?' ('+num(c.year)+')':''}</b><span>${esc([str(c.designer,80),str(c.publisher,80),num(c.minPlayers)&&num(c.maxPlayers)?num(c.minPlayers)+'–'+num(c.maxPlayers)+' joueurs':''].filter(Boolean).join(' · '))}</span></button>`).join('')}`:'<p class="hint">Aucun jeu trouvé avec ce nom. Vérifie l’orthographe ou remplis la fiche à la main.</p>';
+  box.innerHTML=list.length?`<p class="hint">Choisis le bon jeu. Les infos sont proposées par l’IA Gemini : vérifie-les avant d’enregistrer.</p>${list.map((c,i)=>`<button type="button" class="cand" data-cand="${i}"><b>${esc(str(c.name,80))}${num(c.year)?' ('+num(c.year)+')':''}</b><span>${esc([str(c.designer,80),str(c.publisher,80),num(c.minPlayers)&&num(c.maxPlayers)?num(c.minPlayers)+'–'+num(c.maxPlayers)+' joueurs':''].filter(Boolean).join(' · '))}</span></button>`).join('')}`:'<p class="hint">Aucun jeu trouvé avec ce nom. Vérifie l’orthographe ou remplis la fiche à la main.</p>';
  }catch(e){
   if(e&&e.code==='cancelled')return;
-  const c=e&&e.code;
-  box.innerHTML=`<p class="hint">${c==='not_granted'||c==='sampling_disabled'?'La recherche automatique n’a pas été autorisée. Tu peux remplir la fiche à la main.':c==='rate_limited'?'Trop de recherches d’un coup : réessaie dans un moment.':'La recherche n’a pas abouti. Réessaie ou remplis la fiche à la main.'}</p>`;
-  if(c==='not_granted'||c==='sampling_disabled'){ask=null;btn.remove()}
+  const M={offline:'Pas de connexion : la recherche automatique a besoin d’internet.',rate_limited:'Limite gratuite atteinte pour le moment : réessaie dans une minute.',not_enabled:'La recherche automatique n’est pas encore activée dans Firebase (guide, étape 8).',app_check:'Firebase bloque la recherche à cause d’App Check (guide, étape 8).',model:'Le modèle d’IA n’est plus disponible : change « aiModel » dans config.js.'};
+  box.innerHTML=`<p class="hint">${M[e&&e.code]||'La recherche n’a pas abouti. Réessaie ou remplis la fiche à la main.'}</p>`;
  }finally{if(btn.isConnected)btn.disabled=false;aiCtl=null}
 }
 function applyCand(c){
@@ -709,7 +706,7 @@ document.addEventListener('click',async e=>{
   case 'delFriend':{if(!arm(t))return;if(await del('friends',ctx.id)){closeDlg();toast('Joueur supprimé')}return}
   case 'copy':{const x=$('#exp');try{await navigator.clipboard.writeText(x.value);toast('Sauvegarde copiée')}catch(err){x.focus();x.select();toast('Texte sélectionné : copie-le avec ton appareil')}return}
   case 'import':return doImport();
-  case 'logout':closeDlg();return firebase.auth().signOut();
+  case 'logout':closeDlg();return FB&&FB.signOut();
   case 'signup':return authAct('signup');
   case 'resetpw':return authAct('reset');
  }
@@ -747,9 +744,7 @@ const route=()=>{const h=location.hash.slice(1);UI.tab=['jeux','parties','amis',
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 
 /* ---------- démarrage ---------- */
-let user=null,unsubs=[];
-const CFG=window.LUDO_FIREBASE||{};
-const configured=!!(CFG.apiKey&&!/A_REMPLIR/.test(String(CFG.apiKey))&&window.firebase);
+let user=null,unsubs=[],FB=null;
 const AUTHERR={'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/invalid-email':'Adresse e-mail invalide.','auth/missing-password':'Indique un mot de passe.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d’essais, patiente quelques minutes.','auth/operation-not-allowed':'La connexion par e-mail n’est pas activée dans Firebase (voir le guide).'};
 function renderAuth(msg){
  main.innerHTML=`<div class="auth"><div><h2>Connexion</h2><p class="hint" style="margin-top:6px">Tes jeux, joueurs et parties sont enregistrés sur ton compte et synchronisés entre tes appareils.</p></div>
@@ -759,12 +754,12 @@ function renderAuth(msg){
  if(msg)$('#authMsg').textContent=msg;
 }
 async function authAct(kind){
- const f=$('#authForm');if(!f)return;const email=f.elements.email.value.trim(),pw=f.elements.pw.value,m=$('#authMsg'),a=firebase.auth();
+ const f=$('#authForm');if(!f||!FB)return;const email=f.elements.email.value.trim(),pw=f.elements.pw.value,m=$('#authMsg');
  if(!email){m.textContent='Indique ton e-mail.';return}
  m.textContent='Un instant…';
  try{
-  if(kind==='reset'){await a.sendPasswordResetEmail(email);m.textContent='E-mail de réinitialisation envoyé (regarde aussi dans les spams).';return}
-  if(kind==='signup')await a.createUserWithEmailAndPassword(email,pw);else await a.signInWithEmailAndPassword(email,pw);
+  if(kind==='reset'){await FB.reset(email);m.textContent='E-mail de réinitialisation envoyé (regarde aussi dans les spams).';return}
+  if(kind==='signup')await FB.signUp(email,pw);else await FB.signIn(email,pw);
  }catch(e){m.textContent=AUTHERR[e&&e.code]||'Connexion impossible ('+String(e&&e.code||'erreur')+').'}
 }
 function subscribeAll(remote){
@@ -776,21 +771,24 @@ function subscribeAll(remote){
   if(typeof u==='function')unsubs.push(u);
  }
 }
+const fbReady=()=>new Promise(r=>{if(window.LUDO_FB!==undefined)return r(window.LUDO_FB);let done=false;const fin=()=>{if(!done){done=true;r(window.LUDO_FB||null)}};addEventListener('ludo-fb',fin,{once:true});setTimeout(fin,15000)});
 async function init(){
- if(!configured){
-  route();store=localStore();
-  note(window.firebase?'Mode local : Firebase n’est pas encore configuré (fichier config.js). Les données restent sur cet appareil.':'Mode local : impossible de charger Firebase. Les données restent sur cet appareil.');
+ const configured=!!((window.LUDO_FIREBASE||{}).apiKey&&!/A_REMPLIR/.test(String(window.LUDO_FIREBASE.apiKey)));
+ if(configured){document.body.classList.add('locked');main.innerHTML='<p class="hint">Chargement…</p>'}
+ FB=configured?await fbReady():null;
+ if(!FB){
+  document.body.classList.remove('locked');route();store=localStore();
+  note(configured?'Mode local : impossible de joindre Firebase (pas de réseau ?). Les données restent sur cet appareil.':'Mode local : Firebase n’est pas encore configuré (fichier config.js). Les données restent sur cet appareil.');
   subscribeAll(false);return;
  }
- document.body.classList.add('locked');main.innerHTML='<p class="hint">Chargement…</p>';
- firebase.initializeApp(CFG);
- const db=firebase.firestore();
- try{await db.enablePersistence({synchronizeTabs:true})}catch(e){}
- firebase.auth().onAuthStateChanged(u=>{
+ if(FB.aiEnabled)ask={json:(p,o)=>FB.askJSON(p,o)};
+ FB.onAuth(u=>{
   user=u;unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];
   S.games=[];S.plays=[];S.friends=[];S.config=[];SH=null;closeDlg();note('');
   if(!u){store=null;document.body.classList.add('locked');renderAuth();return}
-  document.body.classList.remove('locked');store=fsStore(db,u.uid);route();subscribeAll(true);
+  const raw=FB.store(u.uid),onErr=e=>toast(errMsg(e));
+  store={sub:raw.sub,set:(c,id,d)=>raw.set(c,id,d,onErr),del:(c,id)=>raw.del(c,id,onErr)};
+  document.body.classList.remove('locked');route();subscribeAll(true);
  });
  addEventListener('offline',()=>note('Hors ligne : tu peux continuer, tout sera synchronisé au retour du réseau.'));
  addEventListener('online',()=>note(''));
