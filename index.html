@@ -414,7 +414,7 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <script type="module" src="fb.js"></script>
 <script>
 {
-const APPV='v19';
+const APPV='v20';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1109,6 +1109,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pad]');if(
 addEventListener('hashchange',()=>{if(PAD){padCommit();closePad()}});
 /* ---------- options d'une ligne et fin de partie ---------- */
 function ranksOf(t){const l=leaders(t),others=SH.players.filter(id=>!l.includes(id)),better=(a,b)=>SH.lowerWins?a<b:a>b;return Object.fromEntries(SH.players.map(id=>[id,l.includes(id)?1:l.length+others.filter(o=>better(t[o],t[id])).length+1]))}
+const sheetEnd=()=>{const b=document.querySelector('.sheetbox');if(b)b.scrollTop=b.scrollHeight};
 const rowFilled=i=>SH.players.some(p=>String((SH.values[p]||[])[i]??'').trim()!=='');
 function rowMenu(i){if(!SH||i>=SH.rows.length)return;if(PAD){if(!padCommit())return;closePad()}
  const k=SH.cfg&&SH.cfg.cats&&SH.cfg.cats[i],box=k&&(k.kind==='check'||k.kind==='win'),rounds=SH.mode==='rounds',lab=rounds?'manche':'ligne',f=rowFilled(i);
@@ -1424,7 +1425,7 @@ document.addEventListener('click',async e=>{
   case 'openSheet':if(!S.games.length){location.hash='jeux';return toast('Ajoute d’abord un jeu')}location.hash='feuille';return;
   case 'sheetFor':closeDlg();if(!SH&&!draft())UI.sg=d.game;else toast('Une feuille est déjà en cours');if(location.hash==='#feuille')render(true);else location.hash='feuille';return;
   case 'startSheet':return startSheet();
-  case 'addRow':{if(PAD&&!padCommit())return;const n=SH.rows.length+1;SH.rows.push(SH.mode==='rounds'?((SH.cfg&&SH.cfg.roundLabel)||'Manche')+' '+n:'Ligne '+n);saveDraft();render(true);if(!kbdPref())openPad(SH.players[0],n-1);else{const c=document.getElementById(`c-${SH.players[0]}-${n-1}`);if(c)c.focus()}return}
+  case 'addRow':{if(PAD&&!padCommit())return;const n=SH.rows.length+1;SH.rows.push(SH.mode==='rounds'?((SH.cfg&&SH.cfg.roundLabel)||'Manche')+' '+n:'Ligne '+n);saveDraft();render(true);sheetEnd();if(!kbdPref())openPad(SH.players[0],n-1);else{const c=document.getElementById(`c-${SH.players[0]}-${n-1}`);if(c)c.focus()}return}
   case 'finishSheet':return finishSheet();
   case 'abandonSheet':{if(!arm(t,'Touche encore pour abandonner'))return;if(PAD)closePad();dropDraft();del('config','sheet');toast('Feuille abandonnée');return render(true)}
   case 'reset':Object.assign(UI,{q:'',np:'',dur:'',age:'',cx:'',own:'',types:[],never:false});return render();
@@ -1447,7 +1448,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',e=>{
  const id=e.target.id;
- if(SH&&SH.mode==='counter'&&e.target.dataset&&e.target.dataset.cell!==undefined&&rowFilled(SH.rows.length-1)){SH.rows.push(((SH.cfg&&SH.cfg.roundLabel)||'Tour')+' '+(SH.rows.length+(SH.rows[0]==='Départ'?0:1)));saveDraft();setTimeout(()=>render(true),0)}
+ if(SH&&SH.mode==='counter'&&e.target.dataset&&e.target.dataset.cell!==undefined&&rowFilled(SH.rows.length-1)){SH.rows.push(((SH.cfg&&SH.cfg.roundLabel)||'Tour')+' '+(SH.rows.length+(SH.rows[0]==='Départ'?0:1)));saveDraft();setTimeout(()=>{render(true);sheetEnd()},0)}
  {const t=e.target;if(SH&&t.dataset&&t.dataset.cell!==undefined){const bad=roundCap(t.dataset.cell,+t.dataset.i,t.value);if(bad){toast(bad);t.value='';t.dispatchEvent(new Event('input',{bubbles:true}));return}}}
  {const t=e.target,cf=SH&&SH.cfg;if(t.dataset&&t.dataset.cell!==undefined&&cf&&cf.roundTotal&&cf.autoLast&&SH.mode==='rounds'){const i=+t.dataset.i,empty=SH.players.filter(p=>String((SH.values[p]||[])[i]??'').trim()==='');if(empty.length&&SH.players.reduce((s,p)=>s+cellN((SH.values[p]||[])[i]),0)===cf.roundTotal){for(const p of empty){const a=SH.values[p]=SH.values[p]||[];a[i]='0';for(let k=0;k<a.length;k++)if(a[k]===undefined)a[k]='';const el=document.getElementById(`c-${p}-${i}`);if(el)el.value='0'}updTotals();saveDraft()}else if(empty.length===1){const sum=SH.players.reduce((s,p)=>s+cellN((SH.values[p]||[])[i]),0),v=String(Math.round((cf.roundTotal-sum)*100)/100),p=empty[0],a=SH.values[p]=SH.values[p]||[];a[i]=v;for(let k=0;k<a.length;k++)if(a[k]===undefined)a[k]='';const el=document.getElementById(`c-${p}-${i}`);if(el)el.value=v;updTotals();saveDraft()}}}
  if((id==='gfile'||id==='ffile')&&e.target.files&&e.target.files[0]){const file=e.target.files[0],sq=id==='ffile';blobToData(file,sq?320:800,sq).then(v=>{ctx.photo=v;sq?refreshAv():refreshGPhoto()}).catch(()=>toast('Impossible de lire cette image'))}
