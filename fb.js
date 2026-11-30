@@ -4,6 +4,282 @@ const V = '12.19.0';
 const B = `https://www.gstatic.com/firebasejs/${V}/`;
 const CFG = window.LUDO_FIREBASE || {};
 
+
+// ---------- Ludothèques partagées entre amis ----------
+    // users/{uid}           : { pid, circle: { pid: { color, at } }, v: 2 }
+    // users/{uid}/config/*  : réglages privés (feuille en cours…)
+    // people/{pid}          : un joueur (relié à un compte quand uid est renseigné)
+    // games/{id}            : un jeu, owners = joueurs qui le possèdent
+    // plays/{id}            : une partie, visible par son auteur et ses participants
+    // invites/{code}        : une invitation
+function makeShared(FS, db, uid) {
+      const D = (...p) => FS.doc(db, ...p), C = (...p) => FS.collection(db, ...p);
+      const userRef = D('users', uid);
+      const clean = d => JSON.parse(JSON.stringify(d));
+      const bg = (p, onErr) => { p.catch(onErr); return Promise.resolve(); };
+      const chunks = (a, n = 30) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
+      let pid = '', circle = {}, started = false;
+      const raw = { games: new Map(), plays: new Map(), people: new Map(), config: new Map() };
+      const subsGames = new Map(), subsPlays = new Map(), subsPeople = new Map();
+      const fns = { games: [], plays: [], friends: [], config: [], ext: [] }, errs = [];
+      const live = [];
+      const toUI = v => v === pid ? 'me' : v, toDB = v => v === 'me' ? pid : v;
+      const mArr = (a, f) => Array.isArray(a) ? a.map(f) : a;
+      const mKeys = (o, f) => o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).map(([k, v]) => [f(k), v])) : o;
+      function mapDoc(c, d, f) {
+        d = { ...d };
+        if (c === 'games') { d.owners = mArr(d.owners, f); if (typeof d.owner === 'string') d.owner = f(d.owner); }
+        if (c === 'plays') {
+          d.players = mArr(d.players, f); d.winners = mArr(d.winners, f); d.scores = mKeys(d.scores, f);
+          if (d.sheet && typeof d.sheet === 'object' && d.sheet.values) d.sheet = { ...d.sheet, values: mKeys(d.sheet.values, f) };
+          if (Array.isArray(d.history)) d.history = d.history.map(h => ({ ...h, by: f(h && h.by) }));
+        }
+        if (c === 'people' && typeof d.partner === 'string') d.partner = f(d.partner);
+        return d;
+      }
+      // ----- diffusion vers l'appli -----
+      let tE = 0;
+      function emit() {
+        clearTimeout(tE);
+        tE = setTimeout(() => {
+          const ppl = id => raw.people.get(id);
+          const games = [...raw.games.values()].map(d => mapDoc('games', d, toUI));
+          const plays = [...raw.plays.values()].map(d => mapDoc('plays', d, toUI));
+          const friends = Object.keys(circle).filter(id => id !== pid && ppl(id)).map(id => {
+            const p = ppl(id);
+            return { ...mapDoc('people', p, toUI), id, color: circle[id] && circle[id].color || p.color || '', linked: !!p.uid, editable: !p.uid ? p.createdBy === uid : p.uid === uid };
+          });
+          const ext = [...raw.people.values()].filter(p => p.id !== pid && !circle[p.id]).map(p => ({ ...mapDoc('people', p, toUI), linked: !!p.uid }));
+          const me = ppl(pid);
+          const config = [...raw.config.values(), ...(me ? [{ ...mapDoc('people', me, toUI), id: 'profile' }] : [])];
+          const out = { games, plays, friends, config, ext };
+          for (const k in fns) fns[k].forEach(f => f(out[k], { fromCache: false }));
+          fetchMissing();
+        }, 30);
+      }
+      const fail = e => errs.forEach(f => f(e));
+      // Joueurs cités dans des jeux ou parties sans être dans le cercle : on récupère au moins leur nom.
+      const asked = new Set();
+      function fetchMissing() {
+        const need = new Set();
+        raw.games.forEach(g => (g.owners || []).forEach(o => need.add(o)));
+        raw.plays.forEach(p => (p.players || []).forEach(o => need.add(o)));
+        const miss = [...need].filter(id => typeof id === 'string' && id && id !== 'me' && !raw.people.has(id) && !asked.has(id));
+        for (const ch of chunks(miss)) {
+          ch.forEach(id => asked.add(id));
+          FS.getDocs(FS.query(C('people'), FS.where(FS.documentId(), 'in', ch))).then(s => {
+            s.docs.forEach(d => raw.people.set(d.id, { ...d.data(), id: d.id })); if (s.size) emit();
+          }).catch(() => {});
+        }
+      }
+      // ----- abonnements -----
+      function resub(map, keys, make) {
+        const want = new Set(keys);
+        for (const [k, u] of map) if (!want.has(k)) { u(); map.delete(k); }
+        for (const k of want) if (!map.has(k)) map.set(k, make(k));
+      }
+      function watchQuery(q, target, bucket, key) {
+        // bucket : ids vus par cette requête, pour retirer les documents qui en sortent
+        const seen = new Set();
+        return FS.onSnapshot(q, s => {
+          const now = new Set();
+          s.docs.forEach(d => { now.add(d.id); raw[target].set(d.id, { ...d.data(), id: d.id }); bucket.set(d.id, (bucket.get(d.id) || new Set()).add(key)); });
+          for (const id of seen) if (!now.has(id)) { const b = bucket.get(id); if (b) { b.delete(key); if (!b.size) { bucket.delete(id); raw[target].delete(id); } } }
+          seen.clear(); now.forEach(i => seen.add(i));
+          emit();
+        }, fail);
+      }
+      const gB = new Map(), pB = new Map(), peB = new Map();
+      function refreshCircle() {
+        const ids = [...new Set([pid, ...Object.keys(circle)])];
+        const ch = chunks(ids).map(c => c.slice().sort().join(','));
+        resub(subsPeople, ch, k => watchQuery(FS.query(C('people'), FS.where(FS.documentId(), 'in', k.split(','))), 'people', peB, 'c:' + k));
+        resub(subsGames, ['me', ...ch], k => k === 'me'
+          ? watchQuery(FS.query(C('games'), FS.where('createdBy', '==', uid)), 'games', gB, 'mine')
+          : watchQuery(FS.query(C('games'), FS.where('owners', 'array-contains-any', k.split(','))), 'games', gB, 'o:' + k));
+      }
+      function run() {
+        live.push(FS.onSnapshot(userRef, s => {
+          const d = s.data() || {};
+          circle = d.circle && typeof d.circle === 'object' ? d.circle : {};
+          refreshCircle(); emit();
+        }, fail));
+        resub(subsPlays, ['p', 'c'], k => watchQuery(k === 'p'
+          ? FS.query(C('plays'), FS.where('players', 'array-contains', pid))
+          : FS.query(C('plays'), FS.where('createdBy', '==', uid)), 'plays', pB, k));
+        live.push(FS.onSnapshot(C('users', uid, 'config'), s => {
+          raw.config.clear(); s.docs.forEach(d => raw.config.set(d.id, { ...d.data(), id: d.id })); emit();
+        }, fail));
+      }
+      // ----- migration des données d'un ancien compte -----
+      async function legacy() {
+        const out = {};
+        for (const c of ['games', 'plays', 'friends', 'config']) {
+          const s = await FS.getDocs(C('users', uid, c));
+          out[c] = s.docs.map(d => ({ ...d.data(), id: d.id }));
+        }
+        return out;
+      }
+      async function migrate(L) {
+        const me = uid, prof = L.config.find(c => c.id === 'profile') || {};
+        const map = v => v === 'me' ? me : v;
+        const ops = [];
+        const strip = d => { const o = { ...d }; delete o.id; return o; };
+        ops.push([D('people', me), { name: String(prof.name || 'Moi').slice(0, 40), avatar: prof.avatar || null, photo: prof.photo || '', gender: prof.gender || '', partner: map(prof.partner || ''), uid, createdBy: uid, createdAt: Date.now() }]);
+        const circ = {};
+        for (const f of L.friends) {
+          ops.push([D('people', f.id), { ...strip(f), partner: map(f.partner || ''), uid: '', createdBy: uid, createdAt: Number(f.createdAt) || Date.now() }]);
+          circ[f.id] = { color: f.color || '', at: Date.now() };
+        }
+        for (const g of L.games) ops.push([D('games', g.id), { ...mapDoc('games', strip(g), map), createdBy: uid }]);
+        for (const p of L.plays) ops.push([D('plays', p.id), { ...mapDoc('plays', strip(p), map), createdBy: uid, history: [{ by: me, at: Number(p.createdAt) || Date.now(), act: 'create' }] }]);
+        // Le profil d'abord : si les nouvelles règles ne sont pas publiées, on s'arrête là sans rien abîmer.
+        await FS.setDoc(ops[0][0], clean(ops[0][1]));
+        for (const ch of chunks(ops.slice(1), 400)) {
+          const b = FS.writeBatch(db); ch.forEach(([r, d]) => b.set(r, clean(d))); await b.commit();
+        }
+        await FS.setDoc(userRef, { pid: me, circle: circ, v: 2, migratedAt: Date.now() }, { merge: true });
+      }
+      const randCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; const r = crypto.getRandomValues(new Uint32Array(8)); r.forEach(n => s += A[n % A.length]); return s; };
+      const api = {
+        shared: true, uid,
+        get pid() { return pid; },
+        // 'ready' : tout est prêt ; 'onboard' : nouveau compte à configurer
+        async start() {
+          let s, server = true;
+          try { s = await FS.getDocFromServer(userRef); } catch (e) { server = false; s = await FS.getDoc(userRef).catch(() => null); }
+          const d = s && s.exists() ? s.data() : null;
+          if (d && d.v === 2 && d.pid) { pid = d.pid; circle = d.circle || {}; }
+          else if (!server) throw { code: 'unavailable' };
+          else {
+            const L = await legacy();
+            if (!L.games.length && !L.plays.length && !L.friends.length) return 'onboard';
+            await migrate(L); pid = uid;
+          }
+          started = true; run(); return 'ready';
+        },
+        sub(c, f, err) { (fns[c] = fns[c] || []).push(f); if (err) errs.push(err); if (started) emit(); },
+        set(c, id, d, onErr) {
+          if (c === 'games') {
+            const base = raw.games.get(id), out = mapDoc('games', d, toDB);
+            out.createdBy = base && base.createdBy || uid; delete out.id; delete out.history;
+            raw.games.set(id, { ...out, id }); emit();
+            return bg(FS.setDoc(D('games', id), clean(out)), onErr);
+          }
+          if (c === 'plays') {
+            const base = raw.plays.get(id), out = mapDoc('plays', d, toDB);
+            out.createdBy = base && base.createdBy || uid; delete out.id;
+            out.history = [...(base && Array.isArray(base.history) ? base.history : []), { by: pid, at: Date.now(), act: base ? 'edit' : 'create' }].slice(-30);
+            raw.plays.set(id, { ...out, id }); emit();
+            return bg(FS.setDoc(D('plays', id), clean(out)), onErr);
+          }
+          if (c === 'friends' || (c === 'config' && id === 'profile')) {
+            const pId = c === 'friends' ? id : pid, p = raw.people.get(pId);
+            const f = { name: String(d.name || '').slice(0, 40), avatar: d.avatar || null, photo: d.photo || '', gender: d.gender || '', partner: toDB(d.partner || '') };
+            const jobs = [];
+            if (!p) {
+              const nd = { ...f, uid: '', createdBy: uid, createdAt: Date.now() };
+              raw.people.set(pId, { ...nd, id: pId });
+              jobs.push(FS.setDoc(D('people', pId), clean(nd)));
+            } else if (p.uid === uid || (!p.uid && p.createdBy === uid)) {
+              raw.people.set(pId, { ...p, ...f });
+              jobs.push(FS.setDoc(D('people', pId), clean(f), { merge: true }));
+            } else if ((p.partner || '') !== f.partner) {
+              raw.people.set(pId, { ...p, partner: f.partner });
+              jobs.push(FS.updateDoc(D('people', pId), { partner: f.partner }));
+            }
+            if (c === 'friends' && (!circle[pId] || (circle[pId].color || '') !== (d.color || ''))) {
+              circle = { ...circle, [pId]: { color: d.color || '', at: (circle[pId] && circle[pId].at) || Date.now() } };
+              jobs.push(FS.setDoc(userRef, { circle: { [pId]: circle[pId] } }, { merge: true }));
+              refreshCircle();
+            }
+            emit();
+            return bg(Promise.all(jobs), onErr);
+          }
+          if (c === 'config') { raw.config.set(id, { ...d, id }); emit(); return bg(FS.setDoc(D('users', uid, 'config', id), clean(d)), onErr); }
+          return Promise.resolve();
+        },
+        del(c, id, onErr) {
+          if (c === 'friends') {
+            const n = { ...circle }; delete n[id]; circle = n; refreshCircle(); emit();
+            return bg(FS.updateDoc(userRef, { ['circle.' + id]: FS.deleteField() }), onErr);
+          }
+          if (c === 'games' || c === 'plays') { raw[c].delete(id); emit(); return bg(FS.deleteDoc(D(c, id)), onErr); }
+          if (c === 'config') { raw.config.delete(id); emit(); return bg(FS.deleteDoc(D('users', uid, 'config', id)), onErr); }
+          return Promise.resolve();
+        },
+        stop() { live.forEach(u => u()); [subsGames, subsPlays, subsPeople].forEach(m => { m.forEach(u => u()); m.clear(); }); },
+        // ----- cercle et invitations -----
+        addToCircle(id) {
+          circle = { ...circle, [id]: { color: '', at: Date.now() } }; refreshCircle(); emit();
+          return FS.setDoc(userRef, { circle: { [id]: circle[id] } }, { merge: true });
+        },
+        async suggestions() {
+          // Les joueurs des cercles de mes amis inscrits, que je n'ai pas encore.
+          const linked = Object.keys(circle).map(id => raw.people.get(id)).filter(p => p && p.uid && p.uid !== uid);
+          const via = new Map();
+          for (const p of linked) {
+            try {
+              const s = await FS.getDoc(D('users', p.uid));
+              Object.keys((s.data() || {}).circle || {}).forEach(id => { if (id !== pid && !circle[id] && !via.has(id)) via.set(id, p.name); });
+            } catch (_) {}
+          }
+          const out = [];
+          for (const ch of chunks([...via.keys()])) {
+            const s = await FS.getDocs(FS.query(C('people'), FS.where(FS.documentId(), 'in', ch)));
+            s.docs.forEach(d => { raw.people.set(d.id, { ...d.data(), id: d.id }); out.push({ ...mapDoc('people', d.data(), toUI), id: d.id, via: via.get(d.id), linked: !!d.data().uid }); });
+          }
+          emit();
+          return out;
+        },
+        async createInvite(forPid, email) {
+          const code = randCode();
+          await FS.setDoc(D('invites', code), { by: uid, byPid: pid, pid: forPid === 'me' ? '' : (forPid || ''), email: String(email || '').trim().toLowerCase(), at: Date.now(), usedBy: '' });
+          return code;
+        },
+        async readInvite(code) {
+          code = String(code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+          const s = await FS.getDoc(D('invites', code));
+          if (!s.exists()) return null;
+          const inv = { ...s.data(), code };
+          const host = (await FS.getDoc(D('users', inv.by))).data() || {};
+          const ids = [...new Set([inv.byPid, ...Object.keys(host.circle || {})])].filter(Boolean);
+          const people = [];
+          for (const ch of chunks(ids)) {
+            const q = await FS.getDocs(FS.query(C('people'), FS.where(FS.documentId(), 'in', ch)));
+            q.docs.forEach(d => people.push({ ...d.data(), id: d.id }));
+          }
+          const host_ = people.find(p => p.id === inv.byPid);
+          inv.byName = host_ ? host_.name : 'Un ami';
+          inv.free = people.filter(p => !p.uid && p.id !== inv.byPid).sort((a, b) => (a.id === inv.pid ? -1 : b.id === inv.pid ? 1 : String(a.name).localeCompare(String(b.name), 'fr')));
+          return inv;
+        },
+        // Rejoindre : soit en devenant un joueur existant (claim), soit avec un nouveau profil.
+        async join(inv, claimPid, name) {
+          let my;
+          if (claimPid) {
+            await FS.updateDoc(D('people', claimPid), { uid, invite: inv.code, claimedAt: Date.now() });
+            my = claimPid;
+          } else {
+            my = uid;
+            await FS.setDoc(D('people', my), { name: String(name || 'Moi').slice(0, 40), avatar: null, photo: '', gender: '', partner: '', uid, createdBy: uid, createdAt: Date.now() });
+          }
+          const circ = {};
+          if (inv && inv.byPid) circ[inv.byPid] = { color: '', at: Date.now() };
+          await FS.setDoc(userRef, { pid: my, circle: circ, v: 2, joinedAt: Date.now() }, { merge: true });
+          if (inv) { try { await FS.updateDoc(D('invites', inv.code), { usedBy: uid, usedAt: Date.now() }); } catch (_) {} }
+          pid = my; circle = circ; started = true; run();
+        },
+        // Un compte déjà configuré ouvre une invitation : on ajoute simplement l'ami à son cercle.
+        async acceptAsFriend(inv) {
+          if (inv.byPid && !circle[inv.byPid]) await api.addToCircle(inv.byPid);
+          try { await FS.updateDoc(D('invites', inv.code), { usedBy: uid, usedAt: Date.now() }); } catch (_) {}
+        },
+      };
+      return api;
+    }
+window.LUDO_MAKE_SHARED = makeShared;
+
 async function boot() {
   if (!CFG.apiKey || /A_REMPLIR/.test(String(CFG.apiKey))) return null;
   const [A, AU, FS] = await Promise.all([
@@ -71,6 +347,7 @@ async function boot() {
         del: (c, id, onErr) => bg(FS.deleteDoc(FS.doc(col(c), id)), onErr),
       };
     },
+    shared: uid => makeShared(FS, db, uid),
     aiEnabled: CFG.ai !== false,
     async askJSON(prompt, opts = {}) {
       if (!navigator.onLine) throw { code: 'offline' };
@@ -102,7 +379,7 @@ async function boot() {
   };
 }
 
-boot()
+if (!window.LUDO_TEST) boot()
   .then(fb => { window.LUDO_FB = fb; })
   .catch(e => { console.error('Firebase', e); window.LUDO_FB = null; window.LUDO_FB_ERR = String(e && e.message || e); })
   .finally(() => dispatchEvent(new Event('ludo-fb')));

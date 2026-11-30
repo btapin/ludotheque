@@ -23,7 +23,19 @@ Compte une dizaine de minutes. Tout est gratuit : Firebase (base de données et 
 2. Choisis un emplacement en Europe (par exemple `europe-west9 (Paris)`), puis le **mode production**.
 3. Ouvre l'onglet **Règles**, remplace tout le contenu par celui du fichier `firestore.rules`, puis clique sur **Publier**.
 
-Avec ces règles, chaque compte ne voit et ne modifie que ses propres données.
+Avec ces règles :
+- chaque compte gère ses jeux et son cercle de joueurs ;
+- les jeux sont visibles par tous les membres connectés, mais modifiables seulement par leurs propriétaires et leur créateur ;
+- une partie n'est visible et modifiable que par la personne qui l'a notée et par ses participants inscrits ;
+- les réglages privés (feuille de score en cours…) restent visibles par leur seul propriétaire.
+
+### Mise à jour pour le partage entre amis (version 25)
+
+Le partage entre amis utilise de nouvelles règles. Si tu as installé l'application avant la version 25, recopie le contenu du fichier `firestore.rules` dans l'onglet **Règles**, puis clique sur **Publier**. Tant que ce n'est pas fait, l'application fonctionne comme avant, et un bandeau rappelle la mise à jour.
+
+Au premier lancement après la mise à jour, tes données sont recopiées dans le nouveau format partagé. L'ancienne copie est conservée telle quelle dans Firestore (`users/<ton identifiant>/games`, `plays`, `friends`).
+
+Pour inviter un ami : onglet **Joueurs**, touche le joueur puis **Inviter**, ou **Inviter un ami dans l'appli**. L'application crée un lien et un code à envoyer avec le bouton **Partager** du téléphone.
 
 ## 3. Activer la connexion par e-mail
 

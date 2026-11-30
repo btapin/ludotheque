@@ -1,9 +1,70 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Chaque compte ne peut lire et modifier que sa propre ludothèque.
-    match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    function signed() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function myPid() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.pid; }
+
+    // Compte : son cercle d'amis est visible des autres membres (pour proposer les amis des amis).
+    match /users/{uid} {
+      allow read: if signed();
+      allow write: if signed() && me() == uid;
+      // Anciennes données et réglages privés : seulement le propriétaire.
+      match /{document=**} {
+        allow read, write: if signed() && me() == uid;
+      }
+    }
+
+    // Joueurs : lisibles par les membres connectés.
+    match /people/{pid} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.createdBy == me()
+        && (request.resource.data.uid == '' || (request.resource.data.uid == me() && pid == me()));
+      allow update: if signed() && (
+        // le joueur relié à ce compte
+        resource.data.uid == me()
+        // son créateur, tant que personne ne s'y est relié
+        || (resource.data.uid == '' && resource.data.createdBy == me() && request.resource.data.uid == '')
+        // n'importe qui peut changer le couple
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['partner'])
+        // devenir ce joueur grâce à une invitation
+        || (resource.data.uid == '' && request.resource.data.uid == me()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'invite', 'claimedAt'])
+            && exists(/databases/$(database)/documents/invites/$(request.resource.data.invite))
+            && claimOk(get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data, pid))
+      );
+      allow delete: if false;
+    }
+    function claimOk(inv, pid) {
+      return (inv.email == '' || inv.email == request.auth.token.email)
+        && (inv.pid == pid || pid in get(/databases/$(database)/documents/users/$(inv.by)).data.circle);
+    }
+
+    // Jeux : visibles par les membres, modifiables par leur créateur et leurs propriétaires.
+    match /games/{id} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.createdBy == me();
+      allow update: if signed() && (resource.data.createdBy == me() || myPid() in resource.data.owners)
+        && request.resource.data.createdBy == resource.data.createdBy;
+      allow delete: if signed() && (resource.data.createdBy == me() || myPid() in resource.data.owners);
+    }
+
+    // Parties : visibles et modifiables par leur auteur et leurs participants.
+    match /plays/{id} {
+      allow read, delete: if signed() && (resource.data.createdBy == me() || myPid() in resource.data.players);
+      allow create: if signed() && request.resource.data.createdBy == me();
+      allow update: if signed() && (resource.data.createdBy == me() || myPid() in resource.data.players)
+        && request.resource.data.createdBy == resource.data.createdBy;
+    }
+
+    // Invitations : lisibles avec leur code, jamais listables.
+    match /invites/{code} {
+      allow get: if signed();
+      allow list: if false;
+      allow create: if signed() && request.resource.data.by == me();
+      allow update: if signed() && (resource.data.by == me()
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedBy', 'usedAt']) && request.resource.data.usedBy == me()));
+      allow delete: if signed() && resource.data.by == me();
     }
   }
 }
