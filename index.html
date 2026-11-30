@@ -224,7 +224,7 @@ details code{font-size:12px;overflow-wrap:anywhere}
 .sheet tfoot th{left:0;z-index:4;font-size:14px;text-align:left;padding-left:12px}
 .sheet tfoot td.lead{background:var(--gold);color:#3a2a00}
 .sheetbox{overflow:auto;max-height:calc(100dvh - 300px - env(safe-area-inset-top));min-height:280px;border:1px solid var(--line);border-radius:16px;background:var(--card);overscroll-behavior:contain}
-.sheet small.rk{display:block;font-size:11px;font-weight:800;color:var(--sub);min-height:14px;margin-top:1px}.sheet small.rk.r1{color:#9a6b00}
+.sheet small.rk{display:block;font-size:12px;font-weight:700;color:var(--sub);min-height:16px;margin-top:1px}.sheet small.rk b{font-size:14px;font-weight:800;color:var(--ink)}.sheet small.rk.r1{color:#9a6b00}
 .sheet input[readonly]{cursor:pointer;caret-color:transparent}.sheet input.cur{background:var(--accs);box-shadow:inset 0 0 0 2px var(--acc)}
 .pad{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 30px rgba(0,0,0,.18);border-radius:20px 20px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
 .padh{display:flex;align-items:center;gap:6px}.padh b{flex:1;min-width:0;font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -400,7 +400,7 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <script type="module" src="fb.js"></script>
 <script>
 {
-const APPV='v13';
+const APPV='v14';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -910,7 +910,7 @@ const totals=()=>Object.fromEntries(SH.players.map(id=>[id,(SH.values[id]||[]).r
 const winBox=()=>{const cats=(SH.cfg&&SH.cfg.cats)||[];return SH.players.filter(id=>cats.some((k,i)=>k.kind==='win'&&isOn((SH.values[id]||[])[i])))};
 function leaders(t){const ids=Object.keys(t);if(!ids.length)return[];const w=winBox();if(w.length)return w;const v=ids.map(k=>t[k]),b=SH.lowerWins?Math.min(...v):Math.max(...v);let l=ids.filter(k=>t[k]===b);const cf=SH.cfg||{},ti=(cf.cats||[]).findIndex(k=>cf.tie&&k.id===cf.tie);if(l.length>1&&ti>=0){const r=id=>cellN((SH.values[id]||[])[ti]),m=Math.max(...l.map(r));l=l.filter(id=>r(id)===m)}return l}
 function updTotals(){if(!SH)return;const t=totals(),l=leaders(t),any=SH.players.some(id=>(SH.values[id]||[]).some(v=>String(v).trim()!==''));
- {const others=SH.players.filter(id=>!l.includes(id)),better=(a,b)=>SH.lowerWins?a<b:a>b;for(const id of SH.players){const e=document.getElementById('r-'+id);if(!e)continue;if(!any){e.textContent='';e.className='rk';continue}const r=l.includes(id)?1:l.length+others.filter(o=>better(t[o],t[id])).length+1;e.textContent=r===1?'1er':r+'e';e.className='rk'+(r===1?' r1':'')}}for(const id of SH.players){const c=document.getElementById('t-'+id);if(c){c.textContent=fmtN(t[id]);c.classList.toggle('lead',any&&l.includes(id))}}
+ {const others=SH.players.filter(id=>!l.includes(id)),better=(a,b)=>SH.lowerWins?a<b:a>b;for(const id of SH.players){const e=document.getElementById('r-'+id);if(!e)continue;if(!any){e.textContent='';e.className='rk';continue}const r=l.includes(id)?1:l.length+others.filter(o=>better(t[o],t[id])).length+1;e.innerHTML=`<b>${fmtN(t[id])}</b> · ${r===1?'1er':r+'e'}`;e.className='rk'+(r===1?' r1':'')}}for(const id of SH.players){const c=document.getElementById('t-'+id);if(c){c.textContent=fmtN(t[id]);c.classList.toggle('lead',any&&l.includes(id))}}
  const cf=SH.cfg||{};
  if(cf.roundTotal&&SH.mode==='rounds')SH.rows.forEach((_,i)=>{const e=document.getElementById('rem-'+i);if(!e)return;const vals=SH.players.map(id=>(SH.values[id]||[])[i]),filled=vals.filter(v=>String(v??'').trim()!=='').length,sum=vals.reduce((s,v)=>s+cellN(v),0),rem=cf.roundTotal-sum;e.className='rm'+(rem<0?' warn':filled&&rem===0?' ok':'');e.textContent=!filled?`${fmtN(cf.roundTotal)} à répartir`:rem===0?'complet':rem>0?`reste ${fmtN(rem)}`:`${fmtN(-rem)} de trop`});
  const eb=document.getElementById('endb');if(eb){const w=winBox(),hit=cf.endScore?SH.players.filter(id=>t[id]>=cf.endScore):[];eb.hidden=!hit.length&&!w.length;if(w.length)eb.innerHTML=`<b>${esc(joinFr(w.map(pName)))} ${w.length>1?'ont':'a'} coché une case de victoire.</b> Touche « Terminer la partie » pour l’enregistrer.`;else if(hit.length)eb.innerHTML=`<b>${esc(joinFr(hit.map(pName)))} ${hit.length>1?'ont':'a'} atteint ${fmtN(cf.endScore)} points.</b> La partie est terminée : touche « Terminer la partie ».`}}
