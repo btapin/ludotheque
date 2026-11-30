@@ -21,8 +21,9 @@ service cloud.firestore {
       allow create: if signed() && request.resource.data.createdBy == me()
         && (request.resource.data.uid == '' || (request.resource.data.uid == me() && pid == me()));
       allow update: if signed() && (
-        // le joueur relié à ce compte
-        resource.data.uid == me()
+        // le joueur relié à ce compte (un pseudo doit lui appartenir)
+        (resource.data.uid == me() && (request.resource.data.get('handle', '') == resource.data.get('handle', '')
+          || getAfter(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == me()))
         // son créateur, tant que personne ne s'y est relié
         || (resource.data.uid == '' && resource.data.createdBy == me() && request.resource.data.uid == '')
         // n'importe qui peut changer le couple
@@ -55,6 +56,23 @@ service cloud.firestore {
       allow create: if signed() && request.resource.data.createdBy == me();
       allow update: if signed() && (resource.data.createdBy == me() || myPid() in resource.data.players)
         && request.resource.data.createdBy == resource.data.createdBy;
+    }
+
+    // Pseudos : uniques, chacun ne réserve que le sien.
+    match /handles/{h} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.uid == me() && h.matches('^[a-z0-9][a-z0-9_.-]{2,19}$');
+      allow update: if false;
+      allow delete: if signed() && resource.data.uid == me();
+    }
+
+    // Demandes d'amis : visibles par l'expéditeur et le destinataire ; seul le destinataire répond.
+    match /requests/{id} {
+      allow read: if signed() && (resource.data.from == me() || resource.data.toUid == me());
+      allow create: if signed() && request.resource.data.from == me() && request.resource.data.status == 'pending';
+      allow update: if signed() && resource.data.toUid == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'answeredAt']);
+      allow delete: if signed() && (resource.data.from == me() || resource.data.toUid == me());
     }
 
     // Invitations : lisibles avec leur code, jamais listables.

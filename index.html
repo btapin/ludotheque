@@ -247,6 +247,12 @@ details code{font-size:12px;overflow-wrap:anywhere}
 #instb .btn{min-height:38px;padding:0 14px;font-size:14px;flex:none}#instb .x{flex:none}
 body.locked #instb{bottom:calc(16px + env(safe-area-inset-bottom))}body.insheet #instb,body.padopen #instb{display:none}
 .steps{margin:0;padding-left:22px;display:grid;gap:10px;font-size:16px;line-height:1.4}
+.dday{font-size:15px;margin:14px 0 8px}.dday:first-child{margin-top:0}
+.hdl{display:block;font-size:12.5px;color:var(--mute);font-weight:600;margin-top:1px}.rqb{display:flex;gap:6px;flex:none}.rqb .btn{min-height:38px;padding:0 12px;font-size:14px}
+.tpick{display:flex;gap:6px}.tpick button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 45%,var(--line));color:var(--tc)}
+.tpick button[aria-pressed=true]{background:var(--tc);color:#fff;box-shadow:none}
+.tdot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--tc);flex:none}
+.tile.tap{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;position:relative;-webkit-appearance:none;appearance:none}.tile.tap:not(.home .tile){border:0}.tile.tap:active{filter:brightness(.95)}.tile.tap::after{content:'›';position:absolute;right:12px;top:10px;color:var(--mute);font-size:20px;font-weight:700}
 .pad.shake{animation:shk .3s}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .pad{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 30px rgba(0,0,0,.18);border-radius:20px 20px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
 .padh{display:flex;align-items:center;gap:6px}.padh b{flex:1;min-width:0;font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -426,7 +432,7 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <script type="module" src="fb.js"></script>
 <script>
 {
-const APPV='v26';
+const APPV='v27';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -439,7 +445,7 @@ const TYPES=['Stratégie','Plateau','Cartes','Dés','Ambiance','Coopératif','Fa
 const CX=['','Très simple','Simple','Moyen','Exigeant','Expert'];
 const SHM={categories:'Par catégories',rounds:'Par manches',total:'Score unique',counter:'Compteur'};
 const MONO=[['#fde3da','#8a2d12'],['#dcf1e8','#0b5a43'],['#e7e5fc','#3a3192'],['#fbedd0','#7a4a05'],['#dfeafa','#0f4a86'],['#f9e1ea','#8a2550'],['#e9f1dc','#3b5f10'],['#ece9e4','#4a4844']];
-const S={games:[],plays:[],friends:[],config:[],ext:[],gref:[]};
+const S={games:[],plays:[],friends:[],config:[],ext:[],gref:[],pend:[],reqs:[]};
 const UI={tab:'jeux',q:'',np:'',dur:'',age:'',cx:'',own:'',sort:'name',gtab:'mine',gview:'list',spl:'',types:[],never:false,pg:'',pp:'',period:'all',stab:'all',duelA:'',duelB:'',nf:'',sg:'',sp:['me']};
 try{const k=JSON.parse(localStorage.getItem('ludo-ui')||'{}');for(const x of ['sort','period','stab','gtab','gview'])if(typeof k[x]==='string')UI[x]=k[x]}catch(e){}
 const keepUI=()=>{try{localStorage.setItem('ludo-ui',JSON.stringify({sort:UI.sort,period:UI.period,stab:UI.stab,gtab:UI.gtab,gview:UI.gview}))}catch(e){}};
@@ -448,7 +454,9 @@ const dlg=$('#dlg'),pkd=$('#pk'),main=$('#main');
 
 const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
 const myName=()=>String(obj(S.config.find(c=>c.id==='profile')).name||'Moi');
-const fr=id=>S.friends.find(f=>f.id===id)||S.ext.find(f=>f.id===id);
+const fr=id=>S.friends.find(f=>f.id===id)||S.ext.find(f=>f.id===id)||S.pend.find(f=>f.id===id);
+const handleOf=id=>{const p=id==='me'?prof():fr(id);return p&&p.handle?'@'+p.handle:''};
+const hdl=(h)=>h?`<span class="hdl">${esc(h)}</span>`:'';
 const pName=id=>id==='me'?myName():(fr(id)?String(fr(id).name||'?'):'Ancien joueur');
 const pCol=id=>{if(id==='me')return '#2d2d35';const c=fr(id)?.color;return PCOL.includes(c)?c:'#59606e'};
 const gById=id=>S.games.find(g=>g.id===id)||S.gref.find(g=>g.id===id);
@@ -491,7 +499,16 @@ const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const fmtN=n=>Number.isInteger(n)?String(n):String(Math.round(n*100)/100).replace('.',',');
 const empty=(t,p,btn)=>`<div class="empty"><h2>${t}</h2><p>${p}</p>${btn||''}</div>`;
 const card=(title,hint,body,cls)=>`<section class="card ${cls||''}"><div class="ch"><h3>${title}</h3>${hint?`<p class="hint">${hint}</p>`:''}</div>${body}</section>`;
-const tile=(label,val,small,cls)=>`<div class="tile ${cls||''}"><span>${label}</span><b>${val}</b>${small?`<small>${small}</small>`:''}</div>`;
+const DET=new Map();let detN=0;
+const det=(title,fn)=>{const k='d'+(++detN);DET.set(k,{title,fn});if(DET.size>400)DET.delete(DET.keys().next().value);return k};
+const tile=(label,val,small,cls,dk)=>dk?`<button type="button" class="tile tap ${cls||''}" data-det="${dk}"><span>${label}</span><b>${val}</b>${small?`<small>${small}</small>`:''}</button>`:`<div class="tile ${cls||''}"><span>${label}</span><b>${val}</b>${small?`<small>${small}</small>`:''}</div>`;
+const dPlays=(list,empty)=>()=>list.length?`<div class="list">${list.slice().sort(byDate).map(playRow).join('')}</div>`:`<p class="hint">${empty||'Aucune partie.'}</p>`;
+const dDur=list=>()=>{const l=list.filter(p=>num(p.duration)>0).sort((a,b)=>num(b.duration)-num(a.duration));return l.length?`<div class="list">${l.map(playRow).join('')}</div>`:'<p class="hint">Aucune durée notée.</p>'};
+const dGames=list=>()=>{const c={};list.forEach(p=>c[p.gameId]=(c[p.gameId]||0)+1);const e=Object.entries(c).sort((a,b)=>b[1]-a[1]);return `<div class="list">${e.map(([id,n])=>`<button class="li" data-g="${esc(id)}">${thumb(gById(id)||{name:'?'},'sm')}<span class="lt"><b class="t1">${esc(gName(id))}</b><span class="t3">${plural(n,'partie')}</span></span>${ICON('chev')}</button>`).join('')}</div>`};
+const dDays=list=>()=>{const c={};list.forEach(p=>(c[p.date]=c[p.date]||[]).push(p));return Object.entries(c).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,ps])=>`<h3 class="dday">${esc(fmtDate(d))} · ${plural(ps.length,'partie')}</h3><div class="list">${ps.map(playRow).join('')}</div>`).join('')};
+const dPeople=(vs)=>()=>{const e=Object.entries(vs).sort((a,b)=>b[1].n-a[1].n);return e.length?`<div class="list">${e.map(([id,x])=>`<button class="li" data-f="${esc(id)}">${av(id,'md')}<span class="lt"><b class="t1">${esc(whoCap(id))}</b><span class="t3">${plural(x.n,'partie')} ensemble · ${plural(x.me,'victoire')} contre ${plural(x.them,'défaite')}</span></span>${ICON('chev')}</button>`).join('')}</div>`:'<p class="hint">Aucun adversaire.</p>'};
+const wonBy=(list,who)=>list.filter(p=>p.mode!=='coop'&&players(p).includes(who)&&winners(p).includes(who));
+function openDet(k){const d=DET.get(k);if(!d)return;pkOpts=[];pkCb=null;pkd.innerHTML=`<div class="dh"><h2>${esc(d.title)}</h2><button class="x" data-act="pkClose" aria-label="Fermer">${ICON('x')}</button></div><div class="db">${d.fn()}</div>`;show(pkd);pkd.scrollTop=0}
 function bars(rows,color){const mx=Math.max(1,...rows.map(r=>r[1]));return `<div class="bars">${rows.map(([t,v,c,ic])=>`<div class="br"><span>${ic||''}</span><span class="t" title="${esc(t)}">${esc(t)}</span><div class="track"><i style="width:${(v/mx*100).toFixed(1)}%;--c:${c||color||'var(--acc)'}"></i></div><span class="v">${v}</span></div>`).join('')}</div>`}
 function gStats(){const m={};for(const p of S.plays){const s=m[p.gameId]||(m[p.gameId]={n:0,last:''});s.n++;if(String(p.date)>s.last)s.last=String(p.date)}return m}
 function pStats(list){const m={};for(const p of list){const ws=winners(p),coop=p.mode==='coop';for(const id of players(p)){const s=m[id]||(m[id]={n:0,nc:0,wc:0,g:{},last:'',min:0});s.n++;s.min+=num(p.duration);if(!coop){s.nc++;if(ws.includes(id))s.wc++}s.g[p.gameId]=(s.g[p.gameId]||0)+1;if(String(p.date)>s.last)s.last=String(p.date)}}return m}
@@ -608,8 +625,8 @@ const linkedKey=()=>S.friends.filter(f=>f.linked).map(f=>f.id).sort().join();
 async function loadSugg(force){if(!SHR()||suggBusy||(SUGG&&!force&&suggKey===linkedKey()))return;suggBusy=true;suggKey=linkedKey();try{SUGG=await SHR().suggestions()}catch(e){SUGG=[]}suggBusy=false;if(UI.tab==='amis')render(true)}
 function suggCard(){if(!SHR())return '';const l=(SUGG||[]).filter(p=>!fr(p.id)||S.ext.some(x=>x.id===p.id)).filter(p=>!S.friends.some(f=>f.id===p.id));
  if(!l.length)return '';
- return card('Les joueurs de tes amis','Ajoute-les à tes joueurs plutôt que de les recréer : vos parties seront regroupées.',`<div class="list">${l.map(p=>`<div class="li" style="cursor:default">${avRaw(p,'md')}<span class="lt"><b class="t1">${esc(p.name)}${p.linked?' <span class="lnk">inscrit</span>':''}</b><span class="t3">Joue avec ${esc(p.via)}</span></span><button class="btn sec" style="min-height:38px;padding:0 14px" data-act="addSugg" data-id="${esc(p.id)}">Ajouter</button></div>`).join('')}</div>`)}
-async function addSugg(id){if(!SHR())return;try{await SHR().addToCircle(id);toast(`${(SUGG||[]).concat(S.ext).find(p=>p.id===id)?.name||'Ce joueur'} fait maintenant partie de tes joueurs`)}catch(e){toast(errMsg(e))}}
+ return card('Les joueurs de tes amis','Ajoute-les à tes joueurs plutôt que de les recréer : vos parties seront regroupées.',`<div class="list">${l.map(p=>`<div class="li" style="cursor:default">${avRaw(p,'md')}<span class="lt"><b class="t1">${esc(p.name)}${p.linked?' <span class="lnk">inscrit</span>':''}</b>${hdl(p.handle?'@'+p.handle:'')}<span class="t3">Joue avec ${esc(p.via)}${p.linked?' · une demande lui sera envoyée':''}</span></span><button class="btn sec" style="min-height:38px;padding:0 14px" data-act="addSugg" data-id="${esc(p.id)}">Ajouter</button></div>`).join('')}</div>`)}
+async function addSugg(id){if(!SHR())return;try{await addPerson(id)}catch(e){toast(errMsg(e))}}
 // Doublons : un joueur du même nom existe déjà chez un ami
 function dupCandidate(name){const n=normTxt(name);return [...(SUGG||[]),...S.ext].find(p=>normTxt(p.name)===n&&!S.friends.some(f=>f.id===p.id))}
 function askDup(c){return new Promise(res=>{pkOpts=[];pkCb=null;dupRes=res;pkd.innerHTML=`<div class="dh"><h2>${esc(c.name)} existe déjà</h2><button class="x" data-act="dupNo" aria-label="Fermer">${ICON('x')}</button></div><div class="db"><div class="li" style="cursor:default;border:1px solid var(--line);border-radius:14px">${avRaw(c,'md')}<span class="lt"><b class="t1">${esc(c.name)}</b><span class="t3">${c.via?'Joue avec '+esc(c.via):'Déjà dans des parties ou des jeux'}${c.linked?' · inscrit':''}</span></span></div><p style="margin:0">Si c’est la même personne, ajoute-la plutôt que d’en créer une nouvelle : ses parties et ses jeux seront regroupés.</p></div><div class="df"><button class="btn sec" data-act="dupNew">Créer un autre joueur</button><button class="btn" data-act="dupAdd">C’est ${esc(c.name)}</button></div>`;show(pkd)})}
@@ -626,19 +643,23 @@ async function renderOnboard(sh,code){
  <div class="list">${inv.free.map(p=>`<button type="button" class="li obp" data-obp="${esc(p.id)}" aria-pressed="${OB.pick===p.id}">${avRaw(p,'md')}<span class="lt"><b class="t1">${esc(p.name)}</b><span class="t3">Joueur de ${esc(inv.byName)}</span></span><span class="obr"></span></button>`).join('')}
  <button type="button" class="li obp" data-obp="" aria-pressed="${OB.pick===''}"><span class="av md" style="background:var(--soft)">${ICON('plus')}</span><span class="lt"><b class="t1">Je ne suis pas dans la liste</b><span class="t3">Créer mon propre profil</span></span><span class="obr"></span></button></div>
  <div id="obname" ${OB.pick?'hidden':''}><label class="f">Ton prénom<input id="obn" maxlength="40" autocomplete="given-name"></label></div>
+ <label class="f">Ton pseudo (unique)<span class="search" style="padding-left:12px"><span style="color:var(--mute);font-weight:800">@</span><input id="obh" maxlength="20" autocomplete="off" autocapitalize="none" placeholder="pseudo"></span></label>
  <button class="btn wide" data-act="obJoin">Rejoindre</button>
  <button class="link" data-act="obNoInv">Je n’ai pas d’invitation</button>`
  :`<div><h2>Bienvenue !</h2><p class="hint" style="margin-top:6px">Un ami t’a invité ? Saisis le code reçu pour retrouver vos jeux et vos parties.</p></div>
  <form id="obCode" class="srow"><label class="search"><input id="obc" maxlength="12" placeholder="Code d’invitation" autocomplete="off" style="text-transform:uppercase" value="${esc(code||'')}" aria-label="Code d’invitation"></label><button class="btn" type="submit">Valider</button></form>
  <div class="obsep"><span>ou</span></div>
- <div><h3 style="margin:0 0 4px;font-size:18px">Créer ma ludothèque</h3><label class="f">Ton prénom<input id="obn" maxlength="40" autocomplete="given-name"></label></div>
+ <div class="stack" style="gap:10px"><h3 style="margin:0;font-size:18px">Créer ma ludothèque</h3><label class="f">Ton prénom<input id="obn" maxlength="40" autocomplete="given-name"></label><label class="f">Ton pseudo (unique)<span class="search" style="padding-left:12px"><span style="color:var(--mute);font-weight:800">@</span><input id="obh" maxlength="20" autocomplete="off" autocapitalize="none" placeholder="pseudo"></span></label></div>
  <button class="btn wide" data-act="obFresh">Commencer</button>`}
  <p id="obMsg" class="hint" role="alert" style="color:var(--danger)">${esc(OB.err)}</p>
  <button class="link" data-act="logout" style="align-self:center">Se déconnecter</button></div>`;
 }
 async function obFinish(sh,inv,pick,name){
- const m=$('#obMsg');if(m)m.textContent='Un instant…';
- try{await sh.join(inv,pick,name);try{localStorage.removeItem('ludo-invite')}catch(e){}OB={inv:null,pick:'',err:''};startShared(sh)}
+ const m=$('#obMsg'),h=sh.normHandle(($('#obh')||{}).value||'');
+ if(!sh.handleOk(h)){if(m)m.textContent='Choisis un pseudo de 3 à 20 caractères (lettres, chiffres, point, tiret ou tiret bas).';return}
+ try{if(!await sh.handleFree(h)){if(m)m.textContent='Ce pseudo est déjà pris, choisis-en un autre.';return}}catch(e){}
+ if(m)m.textContent='Un instant…';
+ try{await sh.join(inv,pick,name);try{await sh.setHandle(h)}catch(e){toast('Pseudo non enregistré, choisis-le dans l’onglet Joueurs')}try{localStorage.removeItem('ludo-invite')}catch(e){}OB={inv:null,pick:'',err:''};startShared(sh)}
  catch(e){console.warn(e);if(m)m.textContent=String(e&&e.code).includes('permission')?(inv&&inv.email?'Cette invitation est réservée à une autre adresse e-mail.':'Accès refusé : ce joueur est peut-être déjà relié à un compte, ou les règles Firestore ne sont pas à jour.'):'Impossible de terminer, vérifie ta connexion.'}
 }
 function startShared(sh){
@@ -650,6 +671,15 @@ async function pendingInvite(sh){let code='';try{code=localStorage.getItem('ludo
  let inv=null;try{inv=await sh.readInvite(code)}catch(e){}if(!inv||inv.by===myUid())return;
  pkOpts=[];pkCb=null;pkd.innerHTML=`<div class="dh"><h2>Invitation de ${esc(inv.byName)}</h2><button class="x" data-act="pkClose" aria-label="Fermer">${ICON('x')}</button></div><div class="db"><p style="margin:0">Tu as déjà ton compte. Ajoute ${esc(inv.byName)} à tes joueurs pour voir ses jeux et partager vos parties.</p></div><div class="df"><button class="btn sec" data-act="pkClose">Plus tard</button><button class="btn" data-act="invAccept" data-code="${esc(code)}">Ajouter ${esc(inv.byName)}</button></div>`;pkd._inv=inv;show(pkd)}
 
+function reqCards(){if(!SHR())return '';let h='';
+ if(!prof().handle)h+=card('Choisis ton pseudo','Il te rend unique : tes amis peuvent t’ajouter avec, sans risque de confusion entre deux prénoms identiques.',`<form id="hdForm" class="srow"><label class="search"><span style="color:var(--mute);font-weight:800">@</span><input id="hdin" maxlength="20" autocomplete="off" autocapitalize="none" placeholder="pseudo" aria-label="Pseudo"></label><button class="btn" type="submit">Valider</button></form><p class="hint" id="hdmsg">3 à 20 caractères : lettres, chiffres, point, tiret ou tiret bas.</p>`);
+ if(S.reqs.length)h+=card('Demandes d’amis',S.reqs.length>1?'Ces personnes veulent t’ajouter à leurs joueurs.':'Cette personne veut t’ajouter à ses joueurs.',`<div class="list">${S.reqs.map(r=>`<div class="li" style="cursor:default">${avRaw(r.person,'md')}<span class="lt"><b class="t1">${esc(r.person.name||'?')}</b>${hdl(r.person.handle?'@'+r.person.handle:'')}</span><span class="rqb"><button class="btn sec" data-act="reqNo" data-id="${esc(r.id)}">Refuser</button><button class="btn" data-act="reqOk" data-id="${esc(r.id)}">Accepter</button></span></div>`).join('')}</div>`);
+ if(S.pend.length)h+=card('Demandes envoyées','En attente de réponse.',`<div class="list">${S.pend.map(p=>`<div class="li" style="cursor:default">${avRaw(p,'md')}<span class="lt"><b class="t1">${esc(p.name)}</b>${hdl(p.handle?'@'+p.handle:'')}</span><button class="btn sec" style="min-height:38px;padding:0 14px" data-act="reqCancel" data-id="${esc(p.id)}">Annuler</button></div>`).join('')}</div>`);
+ return h?`<div class="stack" style="margin-bottom:16px">${h}</div>`:''}
+async function setHandleUI(v,msgEl){const sh=SHR();if(!sh)return false;const h=sh.normHandle(v);
+ if(!sh.handleOk(h)){if(msgEl)msgEl.textContent='3 à 20 caractères : lettres, chiffres, point, tiret ou tiret bas.';else toast('Pseudo invalide');return false}
+ try{await sh.setHandle(h);toast('Ton pseudo : @'+h);return true}catch(e){const m=e&&e.code==='taken'?'Ce pseudo est déjà pris.':errMsg(e);if(msgEl)msgEl.textContent=m;else toast(m);return false}}
+async function addPerson(id){const r=await SHR().addToCircle(id);const p=fr(id)||{};toast(r==='requested'?`Demande envoyée à ${p.name||'ce joueur'}`:`${p.name||'Ce joueur'} fait maintenant partie de tes joueurs`);loadSugg(true)}
 /* ---------- briques d'affichage ---------- */
 function thumb(g,cls){const ph=okPhoto(g&&g.photo),c=cls?' '+cls:'';if(ph)return `<span class="th${c}"><img src="${esc(ph)}" alt="" loading="lazy"></span>`;const m=MONO[hsh(g?g.name:'?')%MONO.length];return `<span class="th${c}" style="background:${m[0]};color:${m[1]}">${esc(initials(g?g.name:'?'))}</span>`}
 const avStack=(ids,max=3)=>`<span class="avs">${ids.slice(0,max).map(i=>av(i,'sm')).join('')}${ids.length>max?`<span class="av sm">+${ids.length-max}</span>`:''}</span>`;
@@ -730,6 +760,7 @@ function refreshFilters(){const b=$('#fbody');if(!b)return;const st=b.parentNode
 /* ---------- parties ---------- */
 function resultTxt(p){
  if(p.mode==='coop')return p.result==='win'?'Victoire collective':'Défaite collective';
+ if(p.mode==='team'){const wt=String(p.winTeam||''),ts=obj(p.teamScores);if(!wt)return 'Pas d’équipe gagnante notée';const m=players(p).filter(id=>String(obj(p.teams)[id])===wt);return `Gagné par l’équipe de ${joinFr(m.map(i=>i==='me'?'toi':pName(i)))}${ts[wt]!==undefined?` · ${fmtN(num(ts[wt]))} pts`:''}`}
  const ws=winners(p).filter(w=>players(p).includes(w)),sc=obj(p.scores);
  if(!ws.length)return 'Pas de gagnant noté';
  const score=ws.length===1&&sc[ws[0]]!==undefined?` · ${fmtN(num(sc[ws[0]]))} pts`:'';
@@ -753,9 +784,9 @@ function renderPlays(){
 /* ---------- joueurs ---------- */
 function renderFriends(){
  const st=pStats(S.plays),gcount={};S.games.forEach(g=>owners(g).forEach(o=>gcount[o]=(gcount[o]||0)+1));
- const row=id=>{const s=st[id],p=partnerOf(id),fav=s&&topKey(s.g);const l2=s?`${plural(s.n,'partie')}${s.nc?` · ${pct(s.wc,s.nc)} de victoires`:''}`:'Pas encore de partie';const l3=[p?`En couple avec ${pName(p)}`:'',fav?`Préfère ${gName(fav[0])}`:'',gcount[id]?jeux(gcount[id]):''].filter(Boolean).join(' · ');return `<button class="li" data-f="${esc(id)}">${av(id,'lg')}<span class="lt"><b class="t1">${esc(pName(id))}${id==='me'?' <span class="t3">(toi)</span>':isLinked(id)?' <span class="lnk">inscrit</span>':''}</b><span class="meta"><span>${esc(l2)}</span></span>${l3?`<span class="t3">${p?ICON('heart').replace('class="ico"','class="ico" style="width:13px;height:13px;vertical-align:-2px"')+' ':''}${esc(l3)}</span>`:''}</span>${ICON('chev')}</button>`};
+ const row=id=>{const s=st[id],p=partnerOf(id),fav=s&&topKey(s.g);const l2=s?`${plural(s.n,'partie')}${s.nc?` · ${pct(s.wc,s.nc)} de victoires`:''}`:'Pas encore de partie';const l3=[p?`En couple avec ${pName(p)}`:'',fav?`Préfère ${gName(fav[0])}`:'',gcount[id]?jeux(gcount[id]):''].filter(Boolean).join(' · ');return `<button class="li" data-f="${esc(id)}">${av(id,'lg')}<span class="lt"><b class="t1">${esc(pName(id))}${id==='me'?' <span class="t3">(toi)</span>':isLinked(id)?' <span class="lnk">inscrit</span>':''}</b>${hdl(handleOf(id))}<span class="meta"><span>${esc(l2)}</span></span>${l3?`<span class="t3">${p?ICON('heart').replace('class="ico"','class="ico" style="width:13px;height:13px;vertical-align:-2px"')+' ':''}${esc(l3)}</span>`:''}</span>${ICON('chev')}</button>`};
  const others=S.friends.slice().sort((a,b)=>(st[b.id]?.n||0)-(st[a.id]?.n||0)||byName(a,b));
- main.innerHTML=appbar('Joueurs',`${plural(S.friends.length+1,'joueur')}`)+`<form id="nfForm" class="srow" style="margin-bottom:16px"><label class="search">${ICON('plus')}<input id="nf" maxlength="40" placeholder="Ajouter un ami (prénom)" value="${esc(UI.nf)}" autocomplete="off" aria-label="Prénom du nouvel ami"></label><button class="btn" type="submit">Ajouter</button></form>
+ main.innerHTML=appbar('Joueurs',`${plural(S.friends.length+1,'joueur')}`)+reqCards()+`<form id="nfForm" class="srow" style="margin-bottom:16px"><label class="search">${ICON('plus')}<input id="nf" maxlength="40" placeholder="${SHR()?'Prénom ou @pseudo':'Ajouter un ami (prénom)'}" value="${esc(UI.nf)}" autocomplete="off" aria-label="Prénom du nouvel ami"></label><button class="btn" type="submit">Ajouter</button></form>
  <div class="list">${row('me')}${others.map(f=>row(f.id)).join('')}</div>
  ${S.friends.length?'':'<p class="hint" style="margin-top:14px">Ajoute les amis avec qui tu joues pour suivre leurs victoires, vos duels et les jeux qu’ils possèdent.</p>'}
  ${SHR()?`<div style="margin-top:16px"><button class="btn sec wide" data-act="invite">${ICON('share')}Inviter un ami dans l’appli</button><p class="hint" style="margin-top:8px">Une fois inscrits, tes amis retrouvent leurs jeux, vos parties et leurs statistiques sur leur propre compte.</p></div>${suggCard()}`:''}`;
@@ -773,7 +804,7 @@ function renderHome(){
  const mins=P.reduce((s,p)=>s+num(p.duration),0),ps=pStats(P),me=ps.me;
  const gc={};P.forEach(p=>gc[p.gameId]=(gc[p.gameId]||0)+1);const top=Object.entries(gc).sort((a,b)=>b[1]-a[1])[0];
  const diff=P.length-prev,pm=pd.toLocaleDateString('fr-FR',{month:'long'});
- const tiles=`<div class="tiles home">${tile('Parties jouées',P.length,diff>0?`+${diff} par rapport à ${pm}`:diff<0?`${diff} par rapport à ${pm}`:prev?`autant qu’en ${pm}`:'')}${tile('Temps de jeu',mins?durTxt(mins):'–',P.length&&mins?`soit ${Math.round(mins/P.length)} min par partie`:'')}${tile('Tes victoires',me?me.wc:0,me&&me.nc?`${pct(me.wc,me.nc)} des parties`:'')}${tile('Jeu du mois',top?esc(gName(top[0])):'–',top?`joué ${top[1]} fois`:'','name')}</div>`;
+ const tiles=`<div class="tiles home">${tile('Parties jouées',P.length,diff>0?`+${diff} par rapport à ${pm}`:diff<0?`${diff} par rapport à ${pm}`:prev?`autant qu’en ${pm}`:'','',det('Parties du mois',dPlays(P)))}${tile('Temps de jeu',mins?durTxt(mins):'–',P.length&&mins?`soit ${Math.round(mins/P.length)} min par partie`:'','',det('Temps de jeu du mois',dDur(P)))}${tile('Tes victoires',me?me.wc:0,me&&me.nc?`${pct(me.wc,me.nc)} des parties`:'','',det('Tes victoires du mois',dPlays(wonBy(P,'me'),'Pas encore de victoire ce mois-ci.')))}${tile('Jeu du mois',top?esc(gName(top[0])):'–',top?`joué ${top[1]} fois`:'','name',top?det(gName(top[0])+' ce mois-ci',dPlays(P.filter(p=>p.gameId===top[0]))):'')}</div>`;
  const last=S.plays.slice().sort(byDate).slice(0,3);
  const gs=gStats(),cut=iso(new Date(Date.now()-120*864e5));
  const dusty=S.games.filter(g=>owners(g).includes('me')&&(!gs[g.id]||gs[g.id].last<cut)).sort((a,b)=>(gs[a.id]?gs[a.id].last:'').localeCompare(gs[b.id]?gs[b.id].last:'')||byName(a,b)).slice(0,10);
@@ -849,7 +880,7 @@ const STABS=[['all','Tout'],['over','Résumé'],['activity','Activité'],['games
 const whoName=id=>id==='me'?'toi':pName(id);
 const deWho=id=>{const n=whoName(id);return (/^[aeiouyàâäéèêëîïôöùûüœæh]/i.test(n)?'d’':'de ')+n};
 const whoCap=id=>id==='me'?'Toi':pName(id);
-function streaks(list,who){const comp=list.filter(p=>p.mode!=='coop'&&players(p).includes(who)).sort((a,b)=>-byDate(a,b));let best=0,cur=0;for(const p of comp){if(winners(p).includes(who)){cur++;best=Math.max(best,cur)}else cur=0}return{best,cur}}
+function streaks(list,who){const comp=list.filter(p=>p.mode!=='coop'&&players(p).includes(who)).sort((a,b)=>-byDate(a,b));let best=0,cur=0,run=[],bestRun=[];for(const p of comp){if(winners(p).includes(who)){cur++;run.push(p);if(cur>best){best=cur;bestRun=run.slice()}}else{cur=0;run=[]}}return{best,cur,curRun:run,bestRun}}
 function versus(list,who){const m={};list.forEach(p=>{if(p.mode==='coop'||!players(p).includes(who))return;const ws=winners(p);players(p).forEach(o=>{if(o===who)return;const x=m[o]||(m[o]={n:0,me:0,them:0});x.n++;const wm=ws.includes(who),wo=ws.includes(o);if(wm&&!wo)x.me++;else if(wo&&!wm)x.them++})});return m}
 function durStats(gid){const ps=S.plays.filter(p=>p.gameId===gid&&num(p.duration)>0);const by={};ps.forEach(p=>{const n=players(p).length;(by[n]=by[n]||[]).push(num(p.duration))});const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;return{n:ps.length,avg:ps.length?avg(ps.map(p=>num(p.duration))):0,by:Object.fromEntries(Object.entries(by).map(([k,a])=>[k,{n:a.length,avg:avg(a)}]))}}
 function estDur(g,n){const d=durStats(g.id);if(d.by[n])return Math.round(d.by[n].avg);if(num(g.durPer)&&num(g.duration))return boxDur(g,n);if(d.n)return Math.round(d.avg);return boxDur(g,n)}
@@ -879,8 +910,8 @@ function statsOver(P,who){
  const vic=Object.entries(vs).filter(([,x])=>x.me>0).sort((a,b)=>b[1].me-a[1].me||a[1].them-b[1].them)[0];
  const mate=me&&Object.entries(P.filter(p=>players(p).includes(who)).reduce((m,p)=>{players(p).forEach(o=>{if(o!==who)m[o]=(m[o]||0)+1});return m},{})).sort((a,b)=>b[1]-a[1])[0];
  const line=(ic,label,val,sub)=>`<div class="rec"><span class="ri">${ic}</span><span class="lt"><span class="t3">${label}</span><b class="t1" style="font-size:16px">${val}</b></span>${sub?`<span class="t3" style="text-align:right">${sub}</span>`:''}</div>`;
- return `<div class="tiles">${tile('Parties',P.length)}${tile('Temps de jeu',mins?durTxt(mins):'–',timed?`${durTxt(mins/timed)} en moyenne`:'')}${tile('Jeux différents',games)}${tile('Jours de jeu',days,`${(P.length/Math.max(1,days)).toFixed(1).replace('.',',')} parties par jour joué`)}</div>`
- +(me?card(`Bilan ${esc(deWho(who))}`,'Sur les parties compétitives de la période.',`<div class="tiles">${tile('Victoires',me.wc,me.nc?`${pct(me.wc,me.nc)} des parties`:'')}${tile('Série en cours',st.cur,st.cur>1?'victoires d’affilée':st.cur===1?'victoire':'')}${tile('Meilleure série',st.best,'victoires d’affilée')}${tile('Adversaires',people,'joueurs différents')}</div><div>
+ return `<div class="tiles">${tile('Parties',P.length,'','',det('Parties',dPlays(P)))}${tile('Temps de jeu',mins?durTxt(mins):'–',timed?`${durTxt(mins/timed)} en moyenne`:'','',det('Parties les plus longues',dDur(P)))}${tile('Jeux différents',games,'','',det('Jeux joués',dGames(P)))}${tile('Jours de jeu',days,`${(P.length/Math.max(1,days)).toFixed(1).replace('.',',')} parties par jour joué`,'',det('Jours de jeu',dDays(P)))}</div>`
+ +(me?card(`Bilan ${esc(deWho(who))}`,'Sur les parties compétitives de la période.',`<div class="tiles">${tile('Victoires',me.wc,me.nc?`${pct(me.wc,me.nc)} des parties`:'','',det('Victoires '+deWho(who),dPlays(wonBy(P,who),'Aucune victoire sur la période.')))}${tile('Série en cours',st.cur,st.cur>1?'victoires d’affilée':st.cur===1?'victoire':'','',det('Série en cours',dPlays(st.curRun,'Pas de série en cours.')))}${tile('Meilleure série',st.best,'victoires d’affilée','',det('Meilleure série',dPlays(st.bestRun,'Aucune série.')))}${tile('Adversaires',people,'joueurs différents','',det('Adversaires',dPeople(vs)))}</div><div>
   ${fav?line(thumb(gById(fav[0])||{name:'?'},'xs'),'Jeu le plus joué',esc(gName(fav[0])),plural(fav[1],'partie')):''}
   ${best?line(thumb(gById(best[0])||{name:'?'},'xs'),'Jeu où '+(who==='me'?'tu gagnes':agr(who,'il gagne','elle gagne','il ou elle gagne'))+' le plus',esc(gName(best[0])),`${pct(best[1].w,best[1].n)} sur ${best[1].n}`):''}
   ${nem?line(av(nem[0],'md'),'Némésis : la personne qui '+(who==='me'?'te':agr(who,'le','la','le ou la'))+' bat le plus',esc(whoCap(nem[0])),`${plural(nem[1].them,'défaite')}`):''}
@@ -915,7 +946,7 @@ function statsGames(P,who){
  const gl=(g,sub)=>`<button class="li" data-g="${esc(g.id)}" style="padding:10px 0;border-top:1px solid var(--line)">${thumb(g,'xs')}<span class="lt"><b class="t1" style="font-size:15px">${esc(g.name)}</b><span class="t3">${esc(sub)}</span></span>${ICON('chev')}</button>`;
  return card('Les plus joués','Nombre de parties par jeu.',`<div class="rows">${topG.map(([id,n])=>row(id,n,mx,String(n))).join('')}</div>`)
  +(topT.length?card('Temps passé par jeu','Total des durées notées.',`<div class="rows">${topT.map(([id,m])=>row(id,m,mt,durTxt(m))).join('')}</div>`):'')
- +card('Indice H',`${h} jeu${h>1?'x':''} joué${h>1?'s':''} au moins ${h} fois. Plus il monte, plus vous rejouez vos jeux au lieu de les laisser dormir.`,`<div class="tiles">${tile('Indice H',h,'','big')}${tile('Jeux différents',Object.keys(gc).length,'joués sur la période')}</div>`)
+ +card('Indice H',`${h} jeu${h>1?'x':''} joué${h>1?'s':''} au moins ${h} fois. Plus il monte, plus vous rejouez vos jeux au lieu de les laisser dormir.`,`<div class="tiles">${tile('Indice H',h,'','big')}${tile('Jeux différents',Object.keys(gc).length,'joués sur la période','',det('Jeux joués',dGames(P)))}</div>`)
  +(discovered.length?card('Découvertes','Les jeux joués pour la première fois sur la période.',`<div class="rows">${discovered.slice(0,8).map(([id,d])=>gById(id)?gl(gById(id),'Première partie le '+fmtDate(d)):'').join('')}</div>`):'')
  +(Object.keys(tc).length?card('Styles joués','Une partie compte pour chacun des styles du jeu.',bars(Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,8))):'')
  +(Object.keys(oc).length>1?card('À qui sont les jeux joués','Parties selon le propriétaire du jeu.',bars(Object.entries(oc).sort((a,b)=>b[1]-a[1]))):'')
@@ -1257,7 +1288,7 @@ function gameDetail(id){
   <div class="tiles">${tile('Joueurs',num(g.minPlayers)&&num(g.maxPlayers)&&num(g.minPlayers)!==num(g.maxPlayers)?`${num(g.minPlayers)} à ${num(g.maxPlayers)}`:esc(playersTxt(g)))}${tile('Durée',num(g.duration)?durRange(g):'–',num(g.durPer)?`+${durTxt(g.durPer)} par joueur en plus`:'')}${tile('Âge',num(g.minAge)?`Dès ${num(g.minAge)} ans`:'–')}${tile('Complexité',CX[cx]||'–')}</div>
   ${arr(g.types).length?`<div class="tags">${arr(g.types).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}
   ${g.description?`<p class="desc">${esc(g.description)}</p>`:''}
-  ${card('Ton bilan',ps.length?'':'Aucune partie notée pour ce jeu.',ps.length?`<div class="tiles">${tile('Parties',ps.length,mins?durTxt(mins)+' de jeu':'')}${tile('Tes victoires',me?me.wc:0,me&&me.nc?pct(me.wc,me.nc):'')}${tile('Record',rec?esc(fmtN(rec.v)):'–',rec?esc(pName(rec.pid)):'')}${tile('Dernière partie',esc(fmtRel(ps[0].date)),'')}</div>`:'')}
+  ${card('Ton bilan',ps.length?'':'Aucune partie notée pour ce jeu.',ps.length?`<div class="tiles">${tile('Parties',ps.length,mins?durTxt(mins)+' de jeu':'','',det('Parties de '+g.name,dPlays(ps)))}${tile('Tes victoires',me?me.wc:0,me&&me.nc?pct(me.wc,me.nc):'','',det('Tes victoires à '+g.name,dPlays(wonBy(ps,'me'),'Pas encore de victoire à ce jeu.')))}${tile('Record',rec?esc(fmtN(rec.v)):'–',rec?esc(pName(rec.pid)):'','',rec?det('Record à '+g.name,dPlays(ps.filter(p=>p.date===rec.date&&num(obj(p.scores)[rec.pid],NaN)===rec.v))):'')}${tile('Dernière partie',esc(fmtRel(ps[0].date)),'')}</div>`:'')}
   ${(()=>{const d=durStats(id);return d.n?card('Durée réelle',`Mesurée sur ${plural(d.n,'partie')}${num(g.duration)?`, la boîte annonce ${durRange(g)}`:''}.`,`<div class="tiles">${tile('En moyenne',durTxt(Math.round(d.avg)))}${Object.entries(d.by).sort((a,b)=>a[0]-b[0]).map(([k,x])=>tile(`À ${k} joueur${k>1?'s':''}`,durTxt(Math.round(x.avg)),plural(x.n,'partie'))).join('')}</div>`):''})()}
   ${wr.length?card('Qui gagne le plus','',bars(wr)):''}
   ${ps.length?`<div><h3 style="font-size:18px;font-weight:800;margin:6px 0 10px">Dernières parties</h3><div class="list">${ps.slice(0,8).map(playRow).join('')}</div></div>`:''}
@@ -1289,12 +1320,12 @@ function gameForm(g,preset){
  const isNew=!g;g=g||{minPlayers:'',maxPlayers:'',duration:'',minAge:'',complexity:0,types:[]};
  const sh=sheetOf(g);
  const types=[...new Set([...TYPES,...S.games.flatMap(x=>arr(x.types)),...arr(g.types)])];
- ctx={kind:'game',id:g.id,cx:Math.round(num(g.complexity)),sheetMode:isNew&&!g.sheet?'rounds':sh.mode,photo:okPhoto(g.photo),wiki:'',sheet:JSON.parse(JSON.stringify(isNew&&!g.sheet?{...sh,mode:'rounds'}:sh)),owners:isNew?((preset&&preset.owners)||['me']):owners(g),lowerWins:sh.lowerWins};
+ ctx={kind:'game',id:g.id,cx:Math.round(num(g.complexity)),sheetMode:isNew&&!g.sheet?'rounds':sh.mode,photo:okPhoto(g.photo),wiki:'',teams:!!g.teams,sheet:JSON.parse(JSON.stringify(isNew&&!g.sheet?{...sh,mode:'rounds'}:sh)),owners:isNew?((preset&&preset.owners)||['me']):owners(g),lowerWins:sh.lowerWins};
  openDlg(isNew?'Nouveau jeu':'Modifier le jeu',`<form id="gf" class="db">
   ${card('Le jeu','',`<label class="f">Nom du jeu<input name="name" id="gname" required maxlength="80" value="${esc(g.name||'')}" autocomplete="off" placeholder="Azul, Les Aventuriers du Rail…"></label>${ask?`<button type="button" class="btn acc" data-act="aiFill">${ICON('spark')}Remplir automatiquement</button>`:''}<div id="ai" class="ai"></div>`)}
   ${card('Photo','',`<div id="gph">${gPhotoZone()}</div><div id="phpicks" class="ai"></div>`)}
   ${card('À qui il appartient','Plusieurs choix possibles, par exemple un couple.',`<div id="ownz" class="stack" style="gap:10px">${ownerZone()}</div>`)}
-  ${card('Infos de jeu','',`<div class="g2">${stepper('minPlayers',g.minPlayers,1,'Joueurs min')}${stepper('maxPlayers',g.maxPlayers,1,'Joueurs max')}${stepper('duration',g.duration,5,'Durée (min)')}${stepper('durPer',g.durPer,5,'+ min / joueur en plus')}${stepper('minAge',g.minAge,1,'Âge minimum')}</div><p class="hint">La durée correspond au nombre minimum de joueurs. Si elle augmente avec chaque joueur, indique les minutes à ajouter. Ex. Ancient Knowledge : 60 min à 2, puis +30 min par joueur.</p>`)}
+  ${card('Infos de jeu','',`<div class="g2">${stepper('minPlayers',g.minPlayers,1,'Joueurs min')}${stepper('maxPlayers',g.maxPlayers,1,'Joueurs max')}${stepper('duration',g.duration,5,'Durée (min)')}${stepper('durPer',g.durPer,5,'+ min / joueur en plus')}${stepper('minAge',g.minAge,1,'Âge minimum')}</div><p class="hint">La durée correspond au nombre minimum de joueurs. Si elle augmente avec chaque joueur, indique les minutes à ajouter. Ex. Ancient Knowledge : 60 min à 2, puis +30 min par joueur.</p>${switchRow('teams',ctx.teams,'Se joue en équipes')}<p class="hint">Par exemple Codenames ou Zenith : en notant une partie, tu répartiras les joueurs en équipes et choisiras l’équipe gagnante.</p>`)}
   ${card('Complexité','',`<div class="chips" id="gcx">${range(1,5).map(i=>`<button type="button" class="chip" data-cx="${i}" aria-pressed="${ctx.cx===i}">${CX[i]}</button>`).join('')}</div>`)}
   ${card('Styles de jeu','',`<div class="chips" id="gtypes">${typeChips(types,arr(g.types))}</div><div class="srow"><input id="newType" placeholder="Autre style…" maxlength="30" autocomplete="off" aria-label="Nouveau style"><button type="button" class="btn sec" data-act="addType">Ajouter</button></div>`)}
   ${card('Feuille de score','Comment on compte les points dans ce jeu.',`<div id="shsum">${sheetSummary(ctx.sheet)}</div><button type="button" class="btn sec" data-act="sheetEditor">${ICON('grid')}Personnaliser la feuille</button>`)}
@@ -1311,16 +1342,22 @@ async function saveGame(f){
  const rows=[...dlg.querySelectorAll('#cats input')].map(i=>i.value.trim().slice(0,40)).filter(Boolean).slice(0,40);
  const own=ctx.owners.filter(o=>o==='me'||fr(o));
  if(!own.length)return toast('Indique à qui appartient le jeu');
- const d={photo:okPhoto(ctx.photo),name:name.slice(0,80),owners:own.length?own:['me'],minPlayers:a||b||1,maxPlayers:b||a||1,duration:num(fd.get('duration')),durPer:num(fd.get('durPer')),minAge:num(fd.get('minAge')),complexity:ctx.cx||0,types,year:num(fd.get('year')),designer:String(fd.get('designer')||'').slice(0,120),publisher:String(fd.get('publisher')||'').slice(0,120),description:String(fd.get('description')||'').slice(0,800),notes:String(fd.get('notes')||'').slice(0,1000),sheet:sheetDoc(ctx.sheet),createdAt:old?num(old.createdAt):Date.now()};
+ const d={photo:okPhoto(ctx.photo),name:name.slice(0,80),owners:own.length?own:['me'],minPlayers:a||b||1,maxPlayers:b||a||1,duration:num(fd.get('duration')),durPer:num(fd.get('durPer')),minAge:num(fd.get('minAge')),complexity:ctx.cx||0,types,year:num(fd.get('year')),designer:String(fd.get('designer')||'').slice(0,120),publisher:String(fd.get('publisher')||'').slice(0,120),description:String(fd.get('description')||'').slice(0,800),notes:String(fd.get('notes')||'').slice(0,1000),sheet:sheetDoc(ctx.sheet),teams:!!ctx.teams,createdAt:old?num(old.createdAt):Date.now()};
  if(await save('games',id,d)){closeDlg();toast(old?'Jeu modifié':'Jeu ajouté');if(UI.tab==='feuille')render(true)}
 }
 
 /* ---------- formulaire de partie ---------- */
+const TCOL=['#2b59c3','#d1493b','#23895f','#c48a00','#7b4bc4','#14869a'];
+function teamFix(){ctx.tN=Math.min(6,Math.max(2,ctx.tN||2));ctx.tms=ctx.tms||{};let i=0;for(const id of ctx.players){const v=+ctx.tms[id];if(!(v>=1&&v<=ctx.tN))ctx.tms[id]=String(i%ctx.tN+1);i++}for(const k of Object.keys(ctx.tms))if(!ctx.players.includes(k))delete ctx.tms[k]}
+const teamName=(k,tms,pl)=>{const m=pl.filter(id=>String(tms[id])===String(k));return m.length?joinFr(m.map(i=>i==='me'?'toi':pName(i))):'Équipe '+k};
+function teamZone(){teamFix();const ks=range(1,ctx.tN).map(String);
+ return card('Équipes','Touche un numéro pour placer chaque joueur dans son équipe.',`<div class="prows">${ctx.players.map(id=>`<div class="prow">${av(id,'md')}<span>${esc(pName(id))}</span><div class="tpick">${ks.map(k=>`<button type="button" data-tm="${esc(id)}|${k}" aria-pressed="${ctx.tms[id]===k}" style="--tc:${TCOL[(k-1)%TCOL.length]}" aria-label="${esc(pName(id))} dans l’équipe ${k}">${k}</button>`).join('')}</div></div>`).join('')}</div><div class="row" style="gap:8px">${ctx.tN<6?`<button type="button" class="btn sec" data-act="tAdd">${ICON('plus')}Équipe</button>`:''}${ctx.tN>2?`<button type="button" class="btn sec" data-act="tDel">Retirer une équipe</button>`:''}</div>`)
+ +card('Équipe gagnante','Touche la couronne de l’équipe qui a gagné. Les scores sont facultatifs.',`<div class="prows">${ks.map(k=>`<div class="prow"><span class="tdot" style="--tc:${TCOL[(k-1)%TCOL.length]}">${k}</span><span>${esc(teamName(k,ctx.tms,ctx.players))}</span><input inputmode="decimal" placeholder="Score" data-tsc="${k}" value="${esc(ctx.tsc[k]??'')}" aria-label="Score de l’équipe ${k}"><button type="button" class="crown" data-wt="${k}" aria-pressed="${ctx.wt===k}" aria-label="L’équipe ${k} a gagné">${ICON('crown')}</button></div>`).join('')}</div>`)}
 function pzone(){
- const comp=ctx.mode!=='coop';
- return card('Type de partie','',seg('mode',[['comp','Chacun pour soi'],['coop','Coopérative']],ctx.mode))
+ const comp=ctx.mode==='comp';
+ return card('Type de partie','',seg('mode',[['comp','Chacun pour soi'],['team','En équipes'],['coop','Coopérative']],ctx.mode))
  +card('Qui a joué ?','',`<div class="chips">${peopleIds().map(id=>`<button type="button" class="chip pick" data-pick="${esc(id)}" aria-pressed="${ctx.players.includes(id)}">${av(id,'sm')}${esc(pName(id))}</button>`).join('')}</div><div class="srow"><input id="nfp" placeholder="Nouvel ami…" maxlength="40" autocomplete="off" aria-label="Prénom du nouvel ami"><button type="button" class="btn sec" data-act="addFriendInline">Ajouter</button></div>`)
- +(ctx.players.length?(comp?card('Scores et gagnants',ctx.sheet?'Totaux repris de la feuille de score. Touche la couronne pour changer le gagnant.':'Touche la couronne pour désigner le gagnant. Sinon, le meilleur score l’emporte.',`<div class="prows">${ctx.players.map(id=>`<div class="prow">${av(id,'md')}<span>${esc(pName(id))}</span><input inputmode="decimal" placeholder="Score" data-score="${esc(id)}" value="${esc(ctx.scores[id]??'')}" aria-label="Score de ${esc(pName(id))}"${ctx.sheet?' readonly':''}><button type="button" class="crown" data-win="${esc(id)}" aria-pressed="${ctx.winners.includes(id)}" aria-label="${esc(pName(id))} a gagné">${ICON('crown')}</button></div>`).join('')}</div>`)
+ +(ctx.players.length?(ctx.mode==='team'?(ctx.players.length<2?'':teamZone()):comp?card('Scores et gagnants',ctx.sheet?'Totaux repris de la feuille de score. Touche la couronne pour changer le gagnant.':'Touche la couronne pour désigner le gagnant. Sinon, le meilleur score l’emporte.',`<div class="prows">${ctx.players.map(id=>`<div class="prow">${av(id,'md')}<span>${esc(pName(id))}</span><input inputmode="decimal" placeholder="Score" data-score="${esc(id)}" value="${esc(ctx.scores[id]??'')}" aria-label="Score de ${esc(pName(id))}"${ctx.sheet?' readonly':''}><button type="button" class="crown" data-win="${esc(id)}" aria-pressed="${ctx.winners.includes(id)}" aria-label="${esc(pName(id))} a gagné">${ICON('crown')}</button></div>`).join('')}</div>`)
   :card('Résultat de l’équipe','',seg('res',[['win','Victoire'],['loss','Défaite']],ctx.result))):'')
  +(ctx.sheet?sheetTable(ctx.sheet,ctx.players):'');
 }
@@ -1329,8 +1366,8 @@ const refreshPzone=()=>{const z=$('#pzone');if(z)z.innerHTML=pzone()};
 const gameBtn=()=>{const g=gById(ctx.gameId);return `<button type="button" class="pickbtn" data-act="pickGame">${g?thumb(g,'xs')+`<span>${esc(g.name)}</span>`:'<span class="ph">Choisir un jeu…</span>'}<span class="sp"></span>${ICON('down')}</button>`};
 function playForm(p,gameId,fromSheet){
  const isNew=!p||!p.id;
- if(!p){const g=gById(gameId);p={gameId:gameId||'',date:today(),duration:g?boxDur(g,1):'',players:['me'],winners:[],scores:{},mode:g&&arr(g.types).includes('Coopératif')?'coop':'comp',result:'win'}}
- ctx={kind:'play',id:p.id,gameId:p.gameId||'',fromSheet:!!fromSheet,timed:!!p.timed,sheet:p.sheet&&typeof p.sheet==='object'?p.sheet:null,players:players(p),winners:winners(p),scores:Object.fromEntries(Object.entries(obj(p.scores)).map(([k,v])=>[k,fmtN(num(v))])),mode:p.mode==='coop'?'coop':'comp',result:p.result==='loss'?'loss':'win'};
+ if(!p){const g=gById(gameId);p={gameId:gameId||'',date:today(),duration:g?boxDur(g,1):'',players:['me'],winners:[],scores:{},mode:g&&arr(g.types).includes('Coopératif')?'coop':g&&g.teams?'team':'comp',result:'win'}}
+ ctx={kind:'play',id:p.id,gameId:p.gameId||'',fromSheet:!!fromSheet,timed:!!p.timed,sheet:p.sheet&&typeof p.sheet==='object'?p.sheet:null,players:players(p),winners:winners(p),scores:Object.fromEntries(Object.entries(obj(p.scores)).map(([k,v])=>[k,fmtN(num(v))])),mode:['coop','team'].includes(p.mode)?p.mode:'comp',result:p.result==='loss'?'loss':'win',tms:Object.fromEntries(Object.entries(obj(p.teams)).map(([k,v])=>[k,String(v)])),tN:Math.max(2,...Object.values(obj(p.teams)).map(Number).filter(Number.isFinite)),wt:String(p.winTeam||''),tsc:Object.fromEntries(Object.entries(obj(p.teamScores)).map(([k,v])=>[k,fmtN(num(v))]))};
  openDlg(fromSheet?'Enregistrer la partie':isNew?'Noter une partie':'Modifier la partie',`<form id="pf" class="db">
   ${card('Jeu et date','',`<div id="gbtn">${gameBtn()}</div><div class="g2"><label class="f">Date<input type="date" name="date" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(p.date)?p.date:today())}"></label>${stepper('duration',p.duration,5,'Durée (min)')}</div>`)}
   <div id="pzone" class="stack">${pzone()}</div>
@@ -1346,10 +1383,14 @@ async function savePlay(f){
  const scores={};for(const id of ctx.players){const v=String(ctx.scores[id]??'').replace(',','.').trim();if(v!==''&&Number.isFinite(+v))scores[id]=+v}
  const lw=sheetOf(gById(gameId)).lowerWins;
  let w=ctx.mode==='coop'?(ctx.result==='win'?[...ctx.players]:[]):ctx.winners.filter(x=>ctx.players.includes(x));
+ let team=null;
+ if(ctx.mode==='team'){teamFix();const ts={};for(const [k,v] of Object.entries(ctx.tsc||{})){const n=String(v).replace(',','.').trim();if(n!==''&&Number.isFinite(+n)&&+k<=ctx.tN)ts[k]=+n}
+  let wt=ctx.wt;if(!wt&&Object.keys(ts).length){const v=Object.values(ts),b=lw?Math.min(...v):Math.max(...v),best=Object.keys(ts).filter(k=>ts[k]===b);if(best.length===1)wt=best[0]}
+  w=wt?ctx.players.filter(id=>ctx.tms[id]===wt):[];team={teams:{...ctx.tms},teamScores:ts,winTeam:wt||''}}
  if(ctx.mode!=='coop'&&!w.length&&Object.keys(scores).length){const v=Object.values(scores),b=lw?Math.min(...v):Math.max(...v);w=Object.keys(scores).filter(k=>scores[k]===b)}
  const id=ctx.id||uid(),old=S.plays.find(p=>p.id===id),date=String(fd.get('date')||'');
  if(!old){const dd=/^\d{4}-\d{2}-\d{2}$/.test(date)?date:today(),dup=S.plays.find(p=>p.gameId===gameId&&p.date===dd);if(dup&&ctx.dupOk!==gameId+dd){ctx.dupOk=gameId+dd;const by=Array.isArray(dup.history)&&dup.history[0]?dup.history[0].by:'me',box=$('#dupw')||(()=>{f.insertAdjacentHTML('afterbegin','<p class="note" id="dupw" role="alert" style="margin:0"></p>');return $('#dupw')})();box.innerHTML=`<b>Une partie de ${esc(gName(gameId))} à cette date existe déjà</b>${by!=='me'?` (notée par ${esc(pName(by))})`:''}. S’il s’agit d’une autre partie, touche à nouveau « Enregistrer ». Sinon, annule.`;box.scrollIntoView({block:'nearest'});const b=document.querySelector('button[form="pf"]');if(b)b.textContent='Enregistrer quand même';return}}
- const d={gameId,date:/^\d{4}-\d{2}-\d{2}$/.test(date)?date:today(),duration:num(fd.get('duration')),players:ctx.players,winners:w,scores,mode:ctx.mode,result:ctx.mode==='coop'?ctx.result:'',notes:String(fd.get('notes')||'').slice(0,1000),createdAt:old?num(old.createdAt):Date.now()};
+ const d={gameId,date:/^\d{4}-\d{2}-\d{2}$/.test(date)?date:today(),duration:num(fd.get('duration')),players:ctx.players,winners:w,scores,mode:ctx.mode,result:ctx.mode==='coop'?ctx.result:'',...(team||{}),notes:String(fd.get('notes')||'').slice(0,1000),createdAt:old?num(old.createdAt):Date.now()};
  if(ctx.timed)d.timed=true;
  if(ctx.sheet)d.sheet={rows:arr(ctx.sheet.rows),values:Object.fromEntries(ctx.players.map(id=>[id,(Array.isArray(obj(ctx.sheet.values)[id])?ctx.sheet.values[id]:[]).map(x=>str(x,12))]))};
  const fromSheet=ctx.fromSheet;
@@ -1360,7 +1401,7 @@ async function savePlay(f){
 async function newFriend(name){
  name=String(name||'').trim().slice(0,40);if(!name){toast('Indique un prénom');return null}
  if(name.toLowerCase()===myName().toLowerCase()||S.friends.some(f=>String(f.name).toLowerCase()===name.toLowerCase())){toast(name+' est déjà dans la liste');return null}
- if(SHR()){if(!SUGG)await loadSugg();const c=dupCandidate(name);if(c){const r=await askDup(c);if(!r)return null;if(r==='add'){try{await SHR().addToCircle(c.id)}catch(e){toast(errMsg(e));return null}return c.id}}}
+ if(SHR()){if(!SUGG)await loadSugg();const c=dupCandidate(name);if(c){const r=await askDup(c);if(!r)return null;if(r==='add'){try{await addPerson(c.id)}catch(e){toast(errMsg(e));return null}return null}}}
  const id=uid(),d={name,color:PCOL[S.friends.length%PCOL.length],avatar:avRand(),photo:'',partner:'',createdAt:Date.now()};
  if(!await save('friends',id,d))return null;
  if(!fr(id))S.friends.push({...d,id});
@@ -1384,16 +1425,17 @@ function friendForm(id){
  ctx={kind:'friend',id,gender:f.gender==='m'||f.gender==='f'?f.gender:'',color:isMe?'':pCol(id),avatar:avNorm(avOf(id)),photo:ph,mode:ph?'photo':'illu',sugg:avSugg(),partner:partnerOf(id)};
  const vs=s?Object.entries(s.g).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([g,n])=>[gName(g),n]):[];
  openDlg(isMe?'Ton profil':String(f.name),`<form id="ff" class="db">
-  ${card('Identité','',`<div class="avhead"><button type="button" class="avedit" id="avbtn" data-act="editAvatar" aria-label="Changer l’avatar">${avPreview()}<span class="badge2">${ICON('edit')}</span></button><label class="f">Prénom<input name="name" required maxlength="40" value="${esc(f.name)}" autocomplete="off"${canEditPerson(id)?'':' readonly'}></label></div>${canEditPerson(id)?'':`<p class="hint">${isLinked(id)?`${esc(f.name)} a son compte et gère son profil (prénom, avatar, genre).`:'Ce joueur a été créé par un ami : lui seul peut modifier son profil.'} Tu peux choisir sa couleur et le couple.</p>`}<label class="f">En couple avec<span id="pbtn">${partnerBtn()}</span></label><p class="hint">Les jeux d’un couple peuvent ensuite être attribués aux deux d’un seul geste.</p><div class="f">Genre${seg('gnd',[['','Non précisé'],['m','Masculin'],['f','Féminin']],ctx.gender)}</div><p class="hint">Sert seulement à accorder les phrases, par exemple « Emma est la dernière en jeu ». Non précisé : l’appli utilise des tournures neutres.</p>`)}
+  ${card('Identité','',`<div class="avhead"><button type="button" class="avedit" id="avbtn" data-act="editAvatar" aria-label="Changer l’avatar">${avPreview()}<span class="badge2">${ICON('edit')}</span></button><label class="f">Prénom<input name="name" required maxlength="40" value="${esc(f.name)}" autocomplete="off"${canEditPerson(id)?'':' readonly'}></label></div>${canEditPerson(id)?'':`<p class="hint">${isLinked(id)?`${esc(f.name)} a son compte et gère son profil (prénom, avatar, genre).`:'Ce joueur a été créé par un ami : lui seul peut modifier son profil.'} Tu peux choisir sa couleur et le couple.</p>`}<label class="f">En couple avec<span id="pbtn">${partnerBtn()}</span></label><p class="hint">Les jeux d’un couple peuvent ensuite être attribués aux deux d’un seul geste.</p>${SHR()&&isMe?`<label class="f">Pseudo<span class="search" style="padding-left:12px"><span style="color:var(--mute);font-weight:800">@</span><input name="handle" maxlength="20" autocomplete="off" autocapitalize="none" value="${esc(prof().handle||'')}" placeholder="pseudo"></span></label><p class="hint">Unique : tes amis peuvent t’ajouter avec @pseudo.</p>`:SHR()&&handleOf(id)?`<p class="hint">Pseudo : <b>${esc(handleOf(id))}</b></p>`:''}<div class="f">Genre${seg('gnd',[['','Non précisé'],['m','Masculin'],['f','Féminin']],ctx.gender)}</div><p class="hint">Sert seulement à accorder les phrases, par exemple « Emma est la dernière en jeu ». Non précisé : l’appli utilise des tournures neutres.</p>`)}
   ${SHR()&&!isMe?card('Compte',isLinked(id)?`${esc(f.name)} est inscrit dans l’appli : vos parties communes apparaissent aussi chez lui ou chez elle.`:`${esc(f.name)} n’a pas encore de compte.`,isLinked(id)?'':`<button type="button" class="btn sec wide" data-act="invite" data-id="${esc(id)}">${ICON('share')}Inviter ${esc(f.name)}</button>`):''}
   ${isMe?'':card('Couleur dans les graphiques','',`<div class="chips">${PCOL.map(c=>`<button type="button" class="swatch" style="--c:${c}" data-col="${c}" aria-pressed="${ctx.color===c}" aria-label="Couleur ${c}"></button>`).join('')}</div>`)}
-  ${s?card('Ses statistiques','',`<div class="tiles">${tile('Parties',s.n)}${tile('Victoires',s.wc,s.nc?pct(s.wc,s.nc):'')}</div>${vs.length?bars(vs):''}`):''}
+  ${s?card('Ses statistiques','',`<div class="tiles">${tile('Parties',s.n,'','',det('Parties '+deWho(id),dPlays(S.plays.filter(p=>players(p).includes(id)))))}${tile('Victoires',s.wc,s.nc?pct(s.wc,s.nc):'','',det('Victoires '+deWho(id),dPlays(wonBy(S.plays,id),'Aucune victoire.')))}</div>${vs.length?bars(vs):''}`):''}
   ${own.length?card(`${isMe?'Ta collection':'Sa collection'} (${own.length})`,'',`<div class="chips">${own.map(g=>`<button type="button" class="chip" data-g="${esc(g.id)}">${esc(g.name)}</button>`).join('')}</div>`):''}
   ${isMe?'':`<button type="button" class="btn danger wide" data-act="delFriend">${SHR()?'Retirer de mes joueurs':'Supprimer ce joueur'}</button>`}
  </form>`,`<button class="btn sec" data-act="close">Annuler</button><button class="btn" form="ff" type="submit">Enregistrer</button>`);
 }
 async function saveFriend(f){
  const name=String(new FormData(f).get('name')||'').trim().slice(0,40);if(!name)return toast('Indique un prénom');
+ if(ctx.id==='me'&&SHR()){const hv=String(new FormData(f).get('handle')||'').trim();if(hv&&SHR().normHandle(hv)!==(prof().handle||'')&&!await setHandleUI(hv))return}
  const id=ctx.id,look={avatar:avNorm(ctx.avatar),photo:ctx.mode==='photo'?okPhoto(ctx.photo):'',partner:ctx.partner||'',gender:ctx.gender==='m'||ctx.gender==='f'?ctx.gender:''};
  const prevP=rawPartner(id);
  const data=id==='me'?{...personDoc('me'),name,...look}:{...personDoc(id),name,color:PCOL.includes(ctx.color)?ctx.color:PCOL[0],...look,createdAt:num(fr(id)?.createdAt,Date.now())};
@@ -1431,12 +1473,13 @@ function arm(btn,label){if(btn.dataset.armed)return true;btn.dataset.armed='1';c
 
 /* ---------- événements ---------- */
 document.addEventListener('click',async e=>{
- const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay],[data-thm],[data-gview],[data-sem],[data-cset],[data-seopen],[data-setie],[data-secol],[data-serm],[data-gnd],[data-obp],[data-crm],[data-ck]');
+ const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay],[data-thm],[data-gview],[data-sem],[data-cset],[data-seopen],[data-setie],[data-secol],[data-serm],[data-gnd],[data-obp],[data-tm],[data-wt],[data-det],[data-crm],[data-ck]');
  if(!t)return;const d=t.dataset;
  if(d.opt!==undefined){const o=pkOpts[+d.opt];closePk();if(o&&pkCb)pkCb(o.v);return}
  if(d.g){closePk();return gameDetail(d.g)}
- if(d.p){const p=S.plays.find(x=>x.id===d.p);return p&&playForm(p)}
- if(d.f)return friendForm(d.f);
+ if(d.det)return openDet(d.det);
+ if(d.p){const p=S.plays.find(x=>x.id===d.p);if(p&&pkd.open)closePk();return p&&playForm(p)}
+ if(d.f){if(pkd.open)closePk();return friendForm(d.f)}
  if(d.np!==undefined){UI.np=UI.np===d.np?'':d.np;return render()}
  if(d.fk){UI[d.fk]=UI[d.fk]===d.fv&&d.fk!=='sort'?'':d.fv;if(d.fk==='sort')keepUI();return render()}
  if(d.ft){UI.types=UI.types.includes(d.ft)?UI.types.filter(x=>x!==d.ft):[...UI.types,d.ft];return render()}
@@ -1479,6 +1522,8 @@ document.addEventListener('click',async e=>{
  if(d.win){ctx.winners=ctx.winners.includes(d.win)?ctx.winners.filter(x=>x!==d.win):[...ctx.winners,d.win];t.setAttribute('aria-pressed',ctx.winners.includes(d.win));return}
  if(d.mode){ctx.mode=d.mode;return refreshPzone()}
  if(d.res){ctx.result=d.res;return refreshPzone()}
+ if(d.tm){const [id,k]=d.tm.split('|');ctx.tms[id]=k;return refreshPzone()}
+ if(d.wt){ctx.wt=ctx.wt===d.wt?'':d.wt;t.closest('.prows').querySelectorAll('[data-wt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wt===ctx.wt));return}
  if(d.avm){ctx.mode=d.avm;t.parentNode.querySelectorAll('[data-avm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.avm===ctx.mode));return refreshAv()}
  if(d.avs!==undefined){const x=ctx.sugg[+d.avs];if(x){ctx.avatar=avNorm(x);refreshAv()}return}
  if(d.avk){const k=d.avk,L=AVO[k][1];ctx.avatar=avNorm(ctx.avatar);ctx.avatar[k]=(ctx.avatar[k]+Number(d.d)+L)%L;return refreshAv()}
@@ -1496,6 +1541,8 @@ document.addEventListener('click',async e=>{
   case 'invCopy':return invShare(t,true);
   case 'invAccept':{const inv=pkd._inv;closePk();if(inv&&SHR()){await SHR().acceptAsFriend(inv);toast(`${inv.byName} fait partie de tes joueurs`);loadSugg(true)}return}
   case 'addSugg':return addSugg(d.id);
+  case 'reqOk':case 'reqNo':{try{await SHR().answerRequest(d.id,d.act==='reqOk');toast(d.act==='reqOk'?'Ajouté à tes joueurs':'Demande refusée')}catch(e){toast(errMsg(e))}return}
+  case 'reqCancel':{try{await SHR().cancelRequest(d.id);toast('Demande annulée')}catch(e){toast(errMsg(e))}return}
   case 'dupAdd':case 'dupNew':case 'dupNo':{const r=dupRes;dupRes=null;closePk();if(r)r(d.act==='dupAdd'?'add':d.act==='dupNew'?'new':null);return}
   case 'obJoin':{const sh=store&&store.api;if(!sh||!OB.inv)return;const n=($('#obn')||{}).value||'';if(!OB.pick&&!n.trim()){$('#obMsg').textContent='Indique ton prénom.';return}return obFinish(sh,OB.inv,OB.pick,n.trim())}
   case 'obFresh':{const sh=store&&store.api;if(!sh)return;const n=($('#obn')||{}).value||'';if(!n.trim()){$('#obMsg').textContent='Indique ton prénom.';return}return obFinish(sh,null,'',n.trim())}
@@ -1511,6 +1558,8 @@ document.addEventListener('click',async e=>{
   case 'rmCat':{t.closest('.catrow').remove();if(!dlg.querySelector('#cats .catrow'))setCats([]);return numberCats()}
   case 'aiSheet':return aiSheet(t);
   case 'sheetEditor':return sheetEditor();
+  case 'tAdd':ctx.tN=Math.min(6,(ctx.tN||2)+1);return refreshPzone();
+  case 'tDel':{ctx.tN=Math.max(2,(ctx.tN||2)-1);for(const k of Object.keys(ctx.tms))if(+ctx.tms[k]>ctx.tN)ctx.tms[k]=String(ctx.tN);if(+ctx.wt>ctx.tN)ctx.wt='';return refreshPzone()}
   case 'revive':{SH.keep=SH.keep||{};SH.keep[d.id]=true;saveDraft();updTotals();toast(d.id==='me'?'Tu es de nouveau en jeu':`${pName(d.id)} est de nouveau en jeu`);return}
   case 'rowMenu':return rowMenu(+d.i);
   case 'rowEnter':{closePk();const i=+d.i,id=SH.players.find(p=>String((SH.values[p]||[])[i]??'').trim()==='')||SH.players[0];if(kbdPref()){const c=document.getElementById(`c-${id}-${i}`);if(c)c.focus()}else openPad(id,i);return}
@@ -1577,6 +1626,7 @@ document.addEventListener('input',e=>{
  else if(t.id==='pks'){const q=normTxt(t.value.trim());pkd.querySelectorAll('[data-opt]').forEach(b=>b.hidden=!!q&&!b.dataset.lbl.includes(q))}
  else if(d.score!==undefined)ctx.scores[d.score]=t.value;
  else if(d.se){const k=d.se;ctx.sheet[k]=k==='roundLabel'?t.value.slice(0,20):Math.max(0,num(t.value.replace(',','.')));refreshSP()}
+ else if(d.tsc!==undefined&&ctx.kind==='play'){ctx.tsc[d.tsc]=t.value}
  else if(d.cf){const [i,f]=d.cf.split('|'),x=ctx.sheet.cats[+i];if(x){const v=t.value;if(f==='name')x.name=v.slice(0,40);else if(f==='icon'){x.icon=v.slice(0,8);const s=t.closest('.sehd,.sebody')&&t.closest('.secard').querySelector('.seic');if(s)s.innerHTML=x.icon?esc(x.icon):'<span class="dot"></span>'}else{const n=num(v.replace(',','.'),f==='pts'?0:1);x[f]=f==='pts'?n:n>0?n:1}refreshSP()}}
  else if(d.cell!==undefined&&SH){if(SH.keep)delete SH.keep[d.cell];const v=SH.values[d.cell]=SH.values[d.cell]||[];v[+d.i]=t.value.slice(0,12);for(let i=0;i<v.length;i++)if(v[i]===undefined)v[i]='';updTotals();saveDraft()}
  else if(d.rl!==undefined&&SH){SH.rows[+d.rl]=t.value.slice(0,40);saveDraft()}
@@ -1593,6 +1643,8 @@ document.addEventListener('submit',async e=>{
  if(f.id==='authForm')return authAct('login');
  if(f.id==='gf')saveGame(f);else if(f.id==='pf')savePlay(f);else if(f.id==='ff')saveFriend(f);
  else if(f.id==='obCode'){const v=($('#obc').value||'').trim().toUpperCase();if(v){try{localStorage.setItem('ludo-invite',v)}catch(e){}OB={inv:null,pick:'',err:''};renderOnboard(store.api,v)}}
+ else if(f.id==='hdForm'){if(await setHandleUI($('#hdin').value,$('#hdmsg')))render(true)}
+ else if(f.id==='nfForm'&&SHR()&&/^\s*@/.test(UI.nf)){const p=await SHR().findHandle(UI.nf);if(!p)return toast('Aucun joueur avec ce pseudo');if(p.id===SHR().pid)return toast('C’est toi !');if(S.friends.some(f=>f.id===p.id))return toast(p.name+' fait déjà partie de tes joueurs');if(S.pend.some(f=>f.id===p.id))return toast('Demande déjà envoyée');UI.nf='';await addPerson(p.id);render(true)}
  else if(f.id==='nfForm'){const id=await newFriend(UI.nf);if(id){UI.nf='';render();toast(pName(id)+' fait partie de tes joueurs')}}
 });
 dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg()});
@@ -1655,7 +1707,7 @@ async function authAct(kind){
 function subscribeAll(remote){
  const ready=new Set();let timedOut=false;
  const tm=remote?setTimeout(()=>{timedOut=true;note(navigator.onLine?'Chargement de tes données… si rien n’apparaît, vérifie ta connexion.':'Hors ligne : tu peux continuer, tout sera synchronisé au retour du réseau.')},15000):0;
- const cols=['games','plays','friends','config',...(store.shared?['ext','gref']:[])];
+ const cols=['games','plays','friends','config',...(store.shared?['ext','gref','pend','reqs']:[])];
  for(const c of cols){
   const u=store.sub(c,(rows,meta)=>{S[c]=rows.filter(r=>r&&typeof r.id==='string');if(remote){ready.add(c);if(ready.size===cols.length){clearTimeout(tm);if(timedOut)note('')}}render()},
    e=>{clearTimeout(tm);note(String(e&&e.code).includes('permission')?'Accès refusé par la base : vérifie les règles Firestore (voir le guide).':'La connexion aux données a été interrompue. Recharge l’application.')});
@@ -1677,7 +1729,7 @@ async function init(){
  FB.onAuth(async u=>{
   user=u;unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];
   if(store&&store.api)try{store.api.stop()}catch(_){}
-  S.games=[];S.plays=[];S.friends=[];S.config=[];S.ext=[];S.gref=[];SUGG=null;SH=null;closeDlg();note('');
+  S.games=[];S.plays=[];S.friends=[];S.config=[];S.ext=[];S.gref=[];S.pend=[];S.reqs=[];SUGG=null;SH=null;closeDlg();note('');
   if(!u){store=null;document.body.classList.add('locked');renderAuth();return}
   const onErr=e=>toast(errMsg(e));
   const legacyStore=()=>{const raw=FB.store(u.uid);store={sub:raw.sub,set:(c,id,d)=>raw.set(c,id,d,onErr),del:(c,id)=>raw.del(c,id,onErr)};document.body.classList.remove('locked');route();subscribeAll(true)};

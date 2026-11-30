@@ -19,9 +19,9 @@ function makeShared(FS, db, uid) {
       const bg = (p, onErr) => { p.catch(onErr); return Promise.resolve(); };
       const chunks = (a, n = 30) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
       let pid = '', circle = {}, started = false;
-      const raw = { games: new Map(), plays: new Map(), people: new Map(), config: new Map(), gref: new Map() };
+      const raw = { games: new Map(), plays: new Map(), people: new Map(), config: new Map(), gref: new Map(), reqIn: new Map(), reqOut: new Map() };
       const subsGames = new Map(), subsPlays = new Map(), subsPeople = new Map();
-      const fns = { games: [], plays: [], friends: [], config: [], ext: [], gref: [] }, errs = [];
+      const fns = { games: [], plays: [], friends: [], config: [], ext: [], gref: [], pend: [], reqs: [] }, errs = [];
       const live = [];
       const toUI = v => v === pid ? 'me' : v, toDB = v => v === 'me' ? pid : v;
       const mArr = (a, f) => Array.isArray(a) ? a.map(f) : a;
@@ -31,6 +31,7 @@ function makeShared(FS, db, uid) {
         if (c === 'games') { d.owners = mArr(d.owners, f); if (typeof d.owner === 'string') d.owner = f(d.owner); }
         if (c === 'plays') {
           d.players = mArr(d.players, f); d.winners = mArr(d.winners, f); d.scores = mKeys(d.scores, f);
+          if (d.teams) d.teams = mKeys(d.teams, f);
           if (d.sheet && typeof d.sheet === 'object' && d.sheet.values) d.sheet = { ...d.sheet, values: mKeys(d.sheet.values, f) };
           if (Array.isArray(d.history)) d.history = d.history.map(h => ({ ...h, by: f(h && h.by) }));
         }
@@ -45,15 +46,18 @@ function makeShared(FS, db, uid) {
           const ppl = id => raw.people.get(id);
           const games = [...raw.games.values()].map(d => mapDoc('games', d, toUI));
           const plays = [...raw.plays.values()].map(d => mapDoc('plays', d, toUI));
-          const friends = Object.keys(circle).filter(id => id !== pid && ppl(id)).map(id => {
+          const isPend = id => !!(circle[id] && circle[id].pending);
+          const pend = Object.keys(circle).filter(id => isPend(id) && ppl(id)).map(id => ({ ...mapDoc('people', ppl(id), toUI), id }));
+          const reqs = [...raw.reqIn.values()].filter(r => r.status === 'pending' && !(circle[r.fromPid] && !circle[r.fromPid].pending)).map(r => ({ id: r.id, from: r.fromPid, person: ppl(r.fromPid) ? { ...mapDoc('people', ppl(r.fromPid), toUI), id: r.fromPid } : { id: r.fromPid, name: '…' } }));
+          const friends = Object.keys(circle).filter(id => id !== pid && !isPend(id) && ppl(id)).map(id => {
             const p = ppl(id);
             return { ...mapDoc('people', p, toUI), id, color: circle[id] && circle[id].color || p.color || '', linked: !!p.uid, editable: !p.uid ? p.createdBy === uid : p.uid === uid };
           });
-          const ext = [...raw.people.values()].filter(p => p.id !== pid && !circle[p.id]).map(p => ({ ...mapDoc('people', p, toUI), linked: !!p.uid }));
+          const ext = [...raw.people.values()].filter(p => p.id !== pid && (!circle[p.id] || circle[p.id].pending)).map(p => ({ ...mapDoc('people', p, toUI), linked: !!p.uid }));
           const me = ppl(pid);
           const config = [...raw.config.values(), ...(me ? [{ ...mapDoc('people', me, toUI), id: 'profile' }] : [])];
           const gref = [...raw.gref.values()].filter(g => !raw.games.has(g.id)).map(d => mapDoc('games', d, toUI));
-          const out = { games, plays, friends, config, ext, gref };
+          const out = { games, plays, friends, config, ext, gref, pend, reqs };
           for (const k in fns) fns[k].forEach(f => f(out[k], { fromCache: false }));
           fetchMissing();
         }, 30);
@@ -66,6 +70,7 @@ function makeShared(FS, db, uid) {
         raw.games.forEach(g => (g.owners || []).forEach(o => need.add(o)));
         raw.plays.forEach(p => (p.players || []).forEach(o => need.add(o)));
         raw.gref.forEach(g => (g.owners || []).forEach(o => need.add(o)));
+        raw.reqIn.forEach(r => need.add(r.fromPid));
         const miss = [...need].filter(id => typeof id === 'string' && id && id !== 'me' && !raw.people.has(id) && !asked.has(id));
         const missG = [...new Set([...raw.plays.values()].map(p => p.gameId))].filter(id => typeof id === 'string' && id && !raw.games.has(id) && !raw.gref.has(id) && !asked.has('g:' + id));
         for (const ch of chunks(missG)) {
@@ -116,6 +121,22 @@ function makeShared(FS, db, uid) {
         resub(subsPlays, ['p', 'c'], k => watchQuery(k === 'p'
           ? FS.query(C('plays'), FS.where('players', 'array-contains', pid))
           : FS.query(C('plays'), FS.where('createdBy', '==', uid)), 'plays', pB, k));
+        live.push(FS.onSnapshot(FS.query(C('requests'), FS.where('toUid', '==', uid)), s => {
+          raw.reqIn.clear(); s.docs.forEach(d => raw.reqIn.set(d.id, { ...d.data(), id: d.id })); emit();
+        }, fail));
+        // Mes demandes : acceptées -> l'ami devient confirmé ; refusées -> retirées.
+        live.push(FS.onSnapshot(FS.query(C('requests'), FS.where('from', '==', uid)), s => {
+          s.docs.forEach(d => {
+            const r = d.data();
+            if (r.status === 'accepted') {
+              if (circle[r.toPid] && circle[r.toPid].pending) { const e = { color: circle[r.toPid].color || '', at: circle[r.toPid].at || Date.now() }; circle = { ...circle, [r.toPid]: e }; FS.updateDoc(userRef, { ['circle.' + r.toPid]: e }).catch(() => {}); refreshCircle(); emit(); }
+              FS.deleteDoc(d.ref || D('requests', d.id)).catch(() => {});
+            } else if (r.status === 'refused') {
+              if (circle[r.toPid]) { const n = { ...circle }; delete n[r.toPid]; circle = n; FS.updateDoc(userRef, { ['circle.' + r.toPid]: FS.deleteField() }).catch(() => {}); refreshCircle(); emit(); }
+              FS.deleteDoc(D('requests', d.id)).catch(() => {});
+            }
+          });
+        }, fail));
         live.push(FS.onSnapshot(C('users', uid, 'config'), s => {
           raw.config.clear(); s.docs.forEach(d => raw.config.set(d.id, { ...d.data(), id: d.id })); emit();
         }, fail));
@@ -219,9 +240,49 @@ function makeShared(FS, db, uid) {
         },
         stop() { live.forEach(u => u()); [subsGames, subsPlays, subsPeople].forEach(m => { m.forEach(u => u()); m.clear(); }); },
         // ----- cercle et invitations -----
-        addToCircle(id) {
-          circle = { ...circle, [id]: { color: '', at: Date.now() } }; refreshCircle(); emit();
-          return FS.setDoc(userRef, { circle: { [id]: circle[id] } }, { merge: true });
+        // Ajoute un joueur. S'il a un compte, il reçoit une demande d'ami à accepter.
+        async addToCircle(id, direct) {
+          let p = raw.people.get(id);
+          if (!p) { const s = await FS.getDoc(D('people', id)); if (s.exists()) { p = { ...s.data(), id }; raw.people.set(id, p); } }
+          const ask = !direct && p && p.uid && p.uid !== uid;
+          circle = { ...circle, [id]: { color: '', at: Date.now(), ...(ask ? { pending: true } : {}) } }; refreshCircle(); emit();
+          await FS.setDoc(userRef, { circle: { [id]: circle[id] } }, { merge: true });
+          if (ask) await FS.setDoc(D('requests', uid + '_' + id), { from: uid, fromPid: pid, toPid: id, toUid: p.uid, at: Date.now(), status: 'pending' });
+          return ask ? 'requested' : 'added';
+        },
+        async answerRequest(reqId, ok) {
+          const r = raw.reqIn.get(reqId); if (!r) return;
+          if (ok && !(circle[r.fromPid] && !circle[r.fromPid].pending)) await api.addToCircle(r.fromPid, true);
+          raw.reqIn.set(reqId, { ...r, status: ok ? 'accepted' : 'refused' }); emit();
+          await FS.updateDoc(D('requests', reqId), { status: ok ? 'accepted' : 'refused', answeredAt: Date.now() });
+        },
+        async cancelRequest(id) {
+          const n = { ...circle }; delete n[id]; circle = n; refreshCircle(); emit();
+          await FS.updateDoc(userRef, { ['circle.' + id]: FS.deleteField() });
+          await FS.deleteDoc(D('requests', uid + '_' + id)).catch(() => {});
+        },
+        // ----- pseudos uniques -----
+        normHandle: h => String(h || '').trim().replace(/^@+/, '').toLowerCase(),
+        handleOk: h => /^[a-z0-9][a-z0-9_.-]{2,19}$/.test(h),
+        async handleFree(h) { const s = await FS.getDoc(D('handles', h)); return !s.exists() || s.data().uid === uid; },
+        async setHandle(h) {
+          h = api.normHandle(h); if (!api.handleOk(h)) throw { code: 'invalid' };
+          const me = raw.people.get(pid) || {}, old = me.handle || '';
+          if (old === h) return;
+          const s = await FS.getDoc(D('handles', h)); if (s.exists() && s.data().uid !== uid) throw { code: 'taken' };
+          const b = FS.writeBatch(db);
+          b.set(D('handles', h), { uid, pid, at: Date.now() });
+          b.update(D('people', pid), { handle: h });
+          if (old) b.delete(D('handles', old));
+          await b.commit();
+          raw.people.set(pid, { ...me, handle: h }); emit();
+        },
+        async findHandle(h) {
+          h = api.normHandle(h); if (!api.handleOk(h)) return null;
+          const s = await FS.getDoc(D('handles', h)); if (!s.exists()) return null;
+          const hp = s.data().pid, p = await FS.getDoc(D('people', hp)); if (!p.exists()) return null;
+          raw.people.set(hp, { ...p.data(), id: hp });
+          return { ...mapDoc('people', p.data(), toUI), id: hp, linked: !!p.data().uid };
         },
         async suggestions() {
           // Les joueurs des cercles de mes amis inscrits, que je n'ai pas encore.
@@ -281,7 +342,7 @@ function makeShared(FS, db, uid) {
         },
         // Un compte déjà configuré ouvre une invitation : on ajoute simplement l'ami à son cercle.
         async acceptAsFriend(inv) {
-          if (inv.byPid && !circle[inv.byPid]) await api.addToCircle(inv.byPid);
+          if (inv.byPid && !circle[inv.byPid]) await api.addToCircle(inv.byPid, true);
           try { await FS.updateDoc(D('invites', inv.code), { usedBy: uid, usedAt: Date.now() }); } catch (_) {}
         },
       };
