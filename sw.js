@@ -1,8 +1,8 @@
 // Service worker : l'appli s'ouvre même sans réseau.
 // Change la version ci-dessous à chaque mise à jour des fichiers.
-const VERSION = 'ludo-v32';
-const SHELL = ['./', './index.html', './config.js', './fb.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
-const CDN = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'upload.wikimedia.org'];
+const VERSION = 'ludo-v33';
+const SHELL = ['./', './index.html', './config.js', './fb.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './emo-fr.js', './gi.js'];
+const CDN = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'upload.wikimedia.org', 'cdn.jsdelivr.net'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -29,4 +29,14 @@ self.addEventListener('fetch', e => {
     }));
   }
   // Le reste (base Firestore, connexion) passe directement par le réseau.
+});
+
+// Notification touchée : on ouvre (ou on remet au premier plan) l'appli au bon endroit.
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const hash = (e.notification.data && e.notification.data.hash) || '';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) { if ('focus' in c) { if (hash && 'navigate' in c) c.navigate(c.url.split('#')[0] + hash).catch(() => {}); return c.focus(); } }
+    return self.clients.openWindow('./' + hash);
+  }));
 });

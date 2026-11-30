@@ -92,6 +92,21 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
     }
 
+    // Notifications : chacun lit les siennes ; « admin » désigne l'administrateur.
+    match /notifs/{id} {
+      allow create: if signed() && request.resource.data.from == me() && request.resource.data.read == false;
+      allow read, delete: if signed() && (resource.data.to == me() || (resource.data.to == 'admin' && isAdmin()));
+      allow update: if signed() && (resource.data.to == me() || (resource.data.to == 'admin' && isAdmin()))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+    }
+
+    // Suggestions de modification d'un jeu validé : l'auteur les voit, l'administrateur y répond.
+    match /suggestions/{id} {
+      allow create: if signed() && request.resource.data.by == me() && request.resource.data.status == 'pending';
+      allow read: if isAdmin() || (signed() && resource.data.by == me());
+      allow update, delete: if isAdmin();
+    }
+
     // Comptes (e-mail, dernière visite) : le titulaire et l'administrateur.
     match /accounts/{uid} {
       allow read: if isAdmin() || (request.auth != null && me() == uid);

@@ -13,15 +13,16 @@ const CFG = window.LUDO_FIREBASE || {};
     // plays/{id}            : une partie, visible par son auteur et ses participants
     // invites/{code}        : une invitation
 function makeShared(FS, db, uid, email) {
+      const ADMIN = String(email || '').toLowerCase() === 'tapin.baptiste@gmail.com';
       const D = (...p) => FS.doc(db, ...p), C = (...p) => FS.collection(db, ...p);
       const userRef = D('users', uid);
       const clean = d => JSON.parse(JSON.stringify(d));
       const bg = (p, onErr) => { p.catch(onErr); return Promise.resolve(); };
       const chunks = (a, n = 30) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
       let pid = '', circle = {}, started = false;
-      const raw = { games: new Map(), plays: new Map(), people: new Map(), config: new Map(), gref: new Map(), reqIn: new Map(), reqOut: new Map(), cat: new Map() };
+      const raw = { games: new Map(), plays: new Map(), people: new Map(), config: new Map(), gref: new Map(), reqIn: new Map(), reqOut: new Map(), cat: new Map(), notifs: new Map(), sugg: new Map() };
       const subsGames = new Map(), subsPlays = new Map(), subsPeople = new Map();
-      const fns = { games: [], plays: [], friends: [], config: [], ext: [], gref: [], pend: [], reqs: [], cat: [] }, errs = [];
+      const fns = { games: [], plays: [], friends: [], config: [], ext: [], gref: [], pend: [], reqs: [], cat: [], notifs: [], sugg: [] }, errs = [];
       const live = [];
       const toUI = v => v === pid ? 'me' : v, toDB = v => v === 'me' ? pid : v;
       const mArr = (a, f) => Array.isArray(a) ? a.map(f) : a;
@@ -58,7 +59,8 @@ function makeShared(FS, db, uid, email) {
           const config = [...[...raw.config.values()].filter(c => !me || c.id !== 'profile'), ...(me ? [{ ...mapDoc('people', me, toUI), id: 'profile' }] : [])];
           const gref = [...raw.gref.values()].filter(g => !raw.games.has(g.id)).map(d => mapDoc('games', d, toUI));
           const cat = [...raw.cat.values()];
-          const out = { games, plays, friends, config, ext, gref, pend, reqs, cat };
+          const notifs = [...raw.notifs.values()].sort((a, b) => b.at - a.at), sugg = [...raw.sugg.values()];
+          const out = { games, plays, friends, config, ext, gref, pend, reqs, cat, notifs, sugg };
           for (const k in fns) fns[k].forEach(f => f(out[k], { fromCache: false }));
           fetchMissing();
         }, 30);
@@ -106,7 +108,7 @@ function makeShared(FS, db, uid, email) {
       }
       const gB = new Map(), pB = new Map(), peB = new Map();
       // Catalogue commun : chaque boîte est reliée à une fiche du catalogue.
-      const CATF = ['name', 'photo', 'minPlayers', 'maxPlayers', 'duration', 'durPer', 'minAge', 'complexity', 'types', 'year', 'designer', 'publisher', 'description', 'sheet', 'teams'];
+      const CATF = ['name', 'photo', 'minPlayers', 'maxPlayers', 'duration', 'durPer', 'minAge', 'complexity', 'types', 'year', 'designer', 'publisher', 'description', 'sheet', 'teams', 'teamsMin', 'teamsMax', 'tSizeMin', 'tSizeMax'];
       const catFields = g => { const o = {}; CATF.forEach(k => { if (g[k] !== undefined) o[k] = g[k]; }); return o; };
       const nrm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
       let catReady = false, linking = false, linked = false;
@@ -153,6 +155,14 @@ function makeShared(FS, db, uid, email) {
           raw.cat.clear(); s.docs.forEach(d => raw.cat.set(d.id, { ...d.data(), id: d.id })); emit(); catReady = true; autoLink();
         }, fail));
         FS.setDoc(D('accounts', uid), { email: String(email || ''), lastSeen: Date.now() }, { merge: true }).catch(() => {});
+        // Notifications : les miennes, et celles de l'administrateur si c'est moi.
+        live.push(FS.onSnapshot(FS.query(C('notifs'), FS.where('to', 'in', ADMIN ? [uid, 'admin'] : [uid])), s => {
+          raw.notifs.clear(); s.docs.forEach(d => raw.notifs.set(d.id, { ...d.data(), id: d.id })); emit();
+        }, e => console.warn('notifs', e)));
+        // Suggestions de modification : les miennes, ou toutes pour l'administrateur.
+        live.push(FS.onSnapshot(ADMIN ? FS.query(C('suggestions'), FS.where('status', '==', 'pending')) : FS.query(C('suggestions'), FS.where('by', '==', uid)), s => {
+          raw.sugg.clear(); s.docs.forEach(d => raw.sugg.set(d.id, { ...d.data(), id: d.id })); emit();
+        }, e => console.warn('suggestions', e)));
         live.push(FS.onSnapshot(FS.query(C('requests'), FS.where('toUid', '==', uid)), s => {
           raw.reqIn.clear(); s.docs.forEach(d => raw.reqIn.set(d.id, { ...d.data(), id: d.id })); emit();
         }, fail));
@@ -333,6 +343,29 @@ function makeShared(FS, db, uid, email) {
           raw.cat.set(cid, { ...nd, id: cid }); emit();
           await FS.setDoc(D('catalog', cid), clean(nd));
         },
+        async catalogUpdate(cid, fields) {
+          const c = raw.cat.get(cid); if (!c || c.createdBy !== uid || c.status !== 'pending') return;
+          const f = catFields(fields); raw.cat.set(cid, { ...c, ...f }); emit();
+          await FS.setDoc(D('catalog', cid), clean(f), { merge: true });
+        },
+        notify(to, type, text, ref) {
+          const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+          return FS.setDoc(D('notifs', id), { to, from: uid, type, text: String(text || '').slice(0, 200), ref: ref || '', at: Date.now(), read: false }).catch(e => console.warn('notif', e));
+        },
+        async readNotifs(ids) {
+          for (const id of ids) { const n = raw.notifs.get(id); if (n && !n.read) { raw.notifs.set(id, { ...n, read: true }); FS.updateDoc(D('notifs', id), { read: true }).catch(() => {}); } }
+          emit();
+          // ménage : notifications lues depuis plus de 30 jours
+          const lim = Date.now() - 30 * 864e5;
+          for (const n of [...raw.notifs.values()]) if (n.read && n.at < lim) { raw.notifs.delete(n.id); FS.deleteDoc(D('notifs', n.id)).catch(() => {}); }
+        },
+        async suggest(cid, gameId, changes, name) {
+          const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+          const d = { cid, gameId, name: String(name || ''), changes: clean(changes), by: uid, byPid: pid, status: 'pending', at: Date.now() };
+          raw.sugg.set(id, { ...d, id }); emit();
+          await FS.setDoc(D('suggestions', id), d);
+          return id;
+        },
         log(type, label, ref) {
           const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
           FS.setDoc(D('events', id), { uid, pid, type, label: String(label || '').slice(0, 200), ref: ref || '', at: Date.now() }).catch(() => {});
@@ -343,6 +376,12 @@ function makeShared(FS, db, uid, email) {
             await FS.setDoc(D('catalog', cid), clean(upd), { merge: true });
             const s = await FS.getDocs(FS.query(C('games'), FS.where('catalogId', '==', cid)));
             for (const d of s.docs) await FS.updateDoc(D('games', d.id), clean(f)).catch(e => console.warn(e));
+          },
+          async answerSuggestion(sid, ok, fields) {
+            const sg = raw.sugg.get(sid); if (!sg) return;
+            if (ok) await api.admin.saveCatalog(sg.cid, { ...catFields(raw.cat.get(sg.cid) || {}), ...catFields(fields || sg.changes) }, false);
+            await FS.updateDoc(D('suggestions', sid), { status: ok ? 'accepted' : 'refused', answeredAt: Date.now() });
+            raw.sugg.delete(sid); emit();
           },
           async setStatus(cid, status) { await FS.updateDoc(D('catalog', cid), { status, ...(status === 'ok' ? { validatedAt: Date.now() } : {}) }); },
           async merge(from, to) {
@@ -377,6 +416,7 @@ function makeShared(FS, db, uid, email) {
           },
           async counts() {
             const out = {};
+            try { const s = await FS.getDocs(FS.query(C('people'), FS.where('uid', '==', ''))); out.unlinked = s.docs.map(d => ({ id: d.id, name: d.data().name || '', createdBy: d.data().createdBy || '', deleted: !!d.data().deletedAt })); } catch (_) {}
             try { const d = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10); if (FS.getCountFromServer) out.plays30 = (await FS.getCountFromServer(FS.query(C('plays'), FS.where('date', '>=', d)))).data().count; } catch (_) {}
             return out;
           },
