@@ -19,9 +19,9 @@ function makeShared(FS, db, uid) {
       const bg = (p, onErr) => { p.catch(onErr); return Promise.resolve(); };
       const chunks = (a, n = 30) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
       let pid = '', circle = {}, started = false;
-      const raw = { games: new Map(), plays: new Map(), people: new Map(), config: new Map() };
+      const raw = { games: new Map(), plays: new Map(), people: new Map(), config: new Map(), gref: new Map() };
       const subsGames = new Map(), subsPlays = new Map(), subsPeople = new Map();
-      const fns = { games: [], plays: [], friends: [], config: [], ext: [] }, errs = [];
+      const fns = { games: [], plays: [], friends: [], config: [], ext: [], gref: [] }, errs = [];
       const live = [];
       const toUI = v => v === pid ? 'me' : v, toDB = v => v === 'me' ? pid : v;
       const mArr = (a, f) => Array.isArray(a) ? a.map(f) : a;
@@ -52,7 +52,8 @@ function makeShared(FS, db, uid) {
           const ext = [...raw.people.values()].filter(p => p.id !== pid && !circle[p.id]).map(p => ({ ...mapDoc('people', p, toUI), linked: !!p.uid }));
           const me = ppl(pid);
           const config = [...raw.config.values(), ...(me ? [{ ...mapDoc('people', me, toUI), id: 'profile' }] : [])];
-          const out = { games, plays, friends, config, ext };
+          const gref = [...raw.gref.values()].filter(g => !raw.games.has(g.id)).map(d => mapDoc('games', d, toUI));
+          const out = { games, plays, friends, config, ext, gref };
           for (const k in fns) fns[k].forEach(f => f(out[k], { fromCache: false }));
           fetchMissing();
         }, 30);
@@ -64,7 +65,15 @@ function makeShared(FS, db, uid) {
         const need = new Set();
         raw.games.forEach(g => (g.owners || []).forEach(o => need.add(o)));
         raw.plays.forEach(p => (p.players || []).forEach(o => need.add(o)));
+        raw.gref.forEach(g => (g.owners || []).forEach(o => need.add(o)));
         const miss = [...need].filter(id => typeof id === 'string' && id && id !== 'me' && !raw.people.has(id) && !asked.has(id));
+        const missG = [...new Set([...raw.plays.values()].map(p => p.gameId))].filter(id => typeof id === 'string' && id && !raw.games.has(id) && !raw.gref.has(id) && !asked.has('g:' + id));
+        for (const ch of chunks(missG)) {
+          ch.forEach(id => asked.add('g:' + id));
+          FS.getDocs(FS.query(C('games'), FS.where(FS.documentId(), 'in', ch))).then(s => {
+            s.docs.forEach(d => raw.gref.set(d.id, { ...d.data(), id: d.id })); if (s.size) emit();
+          }).catch(() => {});
+        }
         for (const ch of chunks(miss)) {
           ch.forEach(id => asked.add(id));
           FS.getDocs(FS.query(C('people'), FS.where(FS.documentId(), 'in', ch))).then(s => {

@@ -242,6 +242,11 @@ details code{font-size:12px;overflow-wrap:anywhere}
 .obp{width:100%;text-align:left}.obp .obr{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);flex:none}.obp[aria-pressed=true] .obr{box-shadow:inset 0 0 0 7px var(--acc)}
 .obsep{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px}.obsep::before,.obsep::after{content:'';flex:1;height:1px;background:var(--line)}
 .hist{display:grid;gap:10px}.hist>div{display:flex;gap:10px;align-items:center;font-size:14px}
+#instb{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:12;display:flex;align-items:center;gap:10px;padding:10px 8px 10px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18);max-width:560px;margin:0 auto}
+#instb img{width:40px;height:40px;border-radius:10px;flex:none}#instb .lt{display:grid;gap:1px;min-width:0;flex:1}#instb .lt b{font-size:15px}#instb .lt span{font-size:12.5px;color:var(--sub);line-height:1.3}
+#instb .btn{min-height:38px;padding:0 14px;font-size:14px;flex:none}#instb .x{flex:none}
+body.locked #instb{bottom:calc(16px + env(safe-area-inset-bottom))}body.insheet #instb,body.padopen #instb{display:none}
+.steps{margin:0;padding-left:22px;display:grid;gap:10px;font-size:16px;line-height:1.4}
 .pad.shake{animation:shk .3s}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .pad{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 30px rgba(0,0,0,.18);border-radius:20px 20px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
 .padh{display:flex;align-items:center;gap:6px}.padh b{flex:1;min-width:0;font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -421,7 +426,7 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <script type="module" src="fb.js"></script>
 <script>
 {
-const APPV='v25';
+const APPV='v26';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -434,7 +439,7 @@ const TYPES=['Stratégie','Plateau','Cartes','Dés','Ambiance','Coopératif','Fa
 const CX=['','Très simple','Simple','Moyen','Exigeant','Expert'];
 const SHM={categories:'Par catégories',rounds:'Par manches',total:'Score unique',counter:'Compteur'};
 const MONO=[['#fde3da','#8a2d12'],['#dcf1e8','#0b5a43'],['#e7e5fc','#3a3192'],['#fbedd0','#7a4a05'],['#dfeafa','#0f4a86'],['#f9e1ea','#8a2550'],['#e9f1dc','#3b5f10'],['#ece9e4','#4a4844']];
-const S={games:[],plays:[],friends:[],config:[],ext:[]};
+const S={games:[],plays:[],friends:[],config:[],ext:[],gref:[]};
 const UI={tab:'jeux',q:'',np:'',dur:'',age:'',cx:'',own:'',sort:'name',gtab:'mine',gview:'list',spl:'',types:[],never:false,pg:'',pp:'',period:'all',stab:'all',duelA:'',duelB:'',nf:'',sg:'',sp:['me']};
 try{const k=JSON.parse(localStorage.getItem('ludo-ui')||'{}');for(const x of ['sort','period','stab','gtab','gview'])if(typeof k[x]==='string')UI[x]=k[x]}catch(e){}
 const keepUI=()=>{try{localStorage.setItem('ludo-ui',JSON.stringify({sort:UI.sort,period:UI.period,stab:UI.stab,gtab:UI.gtab,gview:UI.gview}))}catch(e){}};
@@ -446,12 +451,14 @@ const myName=()=>String(obj(S.config.find(c=>c.id==='profile')).name||'Moi');
 const fr=id=>S.friends.find(f=>f.id===id)||S.ext.find(f=>f.id===id);
 const pName=id=>id==='me'?myName():(fr(id)?String(fr(id).name||'?'):'Ancien joueur');
 const pCol=id=>{if(id==='me')return '#2d2d35';const c=fr(id)?.color;return PCOL.includes(c)?c:'#59606e'};
-const gById=id=>S.games.find(g=>g.id===id);
+const gById=id=>S.games.find(g=>g.id===id)||S.gref.find(g=>g.id===id);
 const gName=id=>gById(id)?String(gById(id).name):'Jeu supprimé';
 const owners=g=>{const o=[...new Set(arr(g&&g.owners))];return o.length?o:[typeof(g&&g.owner)==='string'&&g.owner?g.owner:'me']};
 const joinFr=l=>l.length<2?(l[0]||''):l.slice(0,-1).join(', ')+' et '+l[l.length-1];
 const ownTxt=ids=>ids.includes('me')?(ids.length===1?'Ma collection':'À moi et '+joinFr(ids.filter(i=>i!=='me').map(pName))):'Chez '+joinFr(ids.map(pName));
-const hasOther=g=>{const p=partnerOf('me'),o=owners(g),m=o.includes('me');return o.some(i=>i!=='me'&&!(m&&i===p))};
+const isFriend=id=>S.friends.some(f=>f.id===id);
+const otherOwners=g=>{const p=partnerOf('me'),o=owners(g),m=o.includes('me');return o.filter(i=>i!=='me'&&isFriend(i)&&!(m&&i===p))};
+const hasOther=g=>otherOwners(g).length>0;
 const mineOnly=ids=>ids.length===1&&ids[0]==='me';
 const peopleIds=()=>['me',...S.friends.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'fr')).map(f=>f.id)];
 const rawPartner=id=>str(obj(id==='me'?S.config.find(c=>c.id==='profile'):fr(id)).partner,80);
@@ -700,7 +707,7 @@ function renderGames(){
  if(!total){main.innerHTML=head+tabs+(oth?empty('Aucun jeu d’ami pour l’instant','Ajoute les jeux de tes amis pour pouvoir les noter dans tes parties et tes statistiques.',`<button class="btn" data-act="newFriendGame">${ICON('plus')}Ajouter le jeu d’un ami</button>`):empty('Ta collection est vide','Ajoute tes propres jeux ici.',`<button class="btn" data-act="newGame">${ICON('plus')}Ajouter un jeu</button>`));return}
  let body;
  if(!list.length)body=empty('Aucun jeu ne correspond','Élargis un critère pour retrouver tes jeux.','<button class="btn sec" data-act="reset">Tout afficher</button>');
- else if(oth){const grp={},mp=partnerOf('me');list.forEach(g=>{const o0=owners(g),o=o0.filter(i=>i!=='me'&&!(i===mp&&o0.includes('me'))),k=o.slice().sort().join('|');(grp[k]=grp[k]||{o,games:[]}).games.push(g)});body=Object.values(grp).sort((a,b)=>ownTxt(a.o).localeCompare(ownTxt(b.o),'fr')).map(x=>`<div class="ghead">${avStack(x.o)}<h2>${esc(ownTxt(x.o))}</h2><span class="t3">${jeux(x.games.length)}</span></div>${gameList(x.games,gs,true)}`).join('')}
+ else if(oth){const grp={},mp=partnerOf('me');list.forEach(g=>{const o=otherOwners(g),k=o.slice().sort().join('|');(grp[k]=grp[k]||{o,games:[]}).games.push(g)});body=Object.values(grp).sort((a,b)=>ownTxt(a.o).localeCompare(ownTxt(b.o),'fr')).map(x=>`<div class="ghead">${avStack(x.o)}<h2>${esc(ownTxt(x.o))}</h2><span class="t3">${jeux(x.games.length)}</span></div>${gameList(x.games,gs,true)}`).join('')}
  else body=gameList(list,gs);
  main.innerHTML=head+tabs+`<div class="tools">
   <div class="srow"><label class="search">${ICON('search')}<input id="q" type="search" placeholder="Rechercher un jeu" value="${esc(UI.q)}" autocomplete="off" aria-label="Rechercher un jeu"></label><button class="btn sec" data-act="filters">${ICON('filter')}Filtres${n?` <span class="badge">${n}</span>`:''}</button></div>
@@ -1406,6 +1413,7 @@ function settings(){
  openDlg('Réglages',`<div class="db">
   <button class="li" data-f="me" style="background:var(--card);border:1px solid var(--line);border-radius:18px">${av('me','lg')}<span class="lt"><b class="t1">${esc(myName())}</b><span class="t3">Modifier ton prénom, ton avatar, ton couple</span></span>${ICON('chev')}</button>
   ${card('Apparence','',seg('thm',[['system','Système'],['light','Clair'],['dark','Sombre']],(()=>{try{return localStorage.getItem('ludo-theme')||'system'}catch(e){return 'system'}})()))}
+  ${!isStandalone()?card('Application','Installe Ludothèque sur ton téléphone pour l’ouvrir depuis son icône, en plein écran.',`<button type="button" class="btn sec wide" data-act="instShow">Installer l’application</button>`):''}
   ${typeof user!=='undefined'&&user?card('Compte',`Connecté avec ${esc(user.email||'')}.`,`<button type="button" class="btn sec" data-act="logout">Se déconnecter</button>`):''}
   ${card('Sauvegarde','Copie ce texte et garde-le dans tes notes : il contient tous tes jeux, joueurs et parties.',`<textarea id="exp" rows="3" readonly aria-label="Texte de sauvegarde">${esc(data)}</textarea><button type="button" class="btn sec" data-act="copy">Copier la sauvegarde</button>`)}
   ${card('Restaurer','Colle une sauvegarde : les éléments sont ajoutés ou mis à jour, rien n’est effacé.',`<textarea id="imp" rows="3" placeholder="Colle ici le texte de sauvegarde" aria-label="Texte à restaurer"></textarea><button type="button" class="btn sec" data-act="import">Importer</button>`)}
@@ -1479,6 +1487,9 @@ document.addEventListener('click',async e=>{
   case 'close':return closeDlg();
   case 'pkClose':if(ctx.kind==='game'&&ctx.sheetBak){ctx.sheet=JSON.parse(ctx.sheetBak);ctx.sheetBak=null}return closePk();
   case 'settings':return settings();
+  case 'instGo':return instGo();
+  case 'instOff':{try{localStorage.setItem('ludo-install-off','1')}catch(e){}const b=document.getElementById('instb');if(b)b.remove();return}
+  case 'instShow':{try{localStorage.removeItem('ludo-install-off')}catch(e){}closeDlg();return instGo()}
   case 'invite':return inviteFlow(d.id||'');
   case 'invMake':return invMake(t);
   case 'invShare':return invShare(t);
@@ -1596,6 +1607,31 @@ document.addEventListener('touchstart',e=>{const t=e.target;tOk=TABS.includes(UI
 document.addEventListener('touchend',e=>{if(!tOk)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>80&&Math.abs(dy)<Math.abs(dx)*.5){const i=TABS.indexOf(UI.tab)+(dx<0?1:-1);if(i>=0&&i<TABS.length)location.hash=TABS[i]}},{passive:true});
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 
+/* ---------- bandeau « Installer l'application » ---------- */
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+const isMobileDev=()=>/Android|iPhone|iPad|iPod|Mobi|Tablet/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isIOS=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let BIP=null,INSTALLED=false;
+const instOff=()=>{try{return localStorage.getItem('ludo-install-off')==='1'}catch(e){return false}};
+function instBanner(){
+ let b=document.getElementById('instb');
+ const show=isMobileDev()&&!isStandalone()&&!instOff();
+ if(!show){if(b)b.remove();return}
+ if(!b){b=document.createElement('div');b.id='instb';b.setAttribute('role','region');b.setAttribute('aria-label','Installer l’application');document.body.appendChild(b)}
+ b.innerHTML=INSTALLED
+  ?`<img src="icon-192.png" alt=""><span class="lt"><b>L’application est installée</b><span>Ouvre-la depuis ton écran d’accueil pour une utilisation plein écran.</span></span><button class="x" data-act="instOff" aria-label="Fermer">${ICON('x')}</button>`
+  :`<img src="icon-192.png" alt=""><span class="lt"><b>Installer l’application ?</b><span>Ludothèque sur ton écran d’accueil, comme une vraie appli.</span></span><button class="btn" data-act="instGo">Installer</button><button class="x" data-act="instOff" aria-label="Ne plus proposer">${ICON('x')}</button>`;
+}
+async function instGo(){
+ if(BIP){BIP.prompt();try{const r=await BIP.userChoice;if(r&&r.outcome==='accepted'){BIP=null;instBanner()}}catch(e){}return}
+ pkOpts=[];pkCb=null;
+ pkd.innerHTML=`<div class="dh"><h2>Installer l’application</h2><button class="x" data-act="pkClose" aria-label="Fermer">${ICON('x')}</button></div><div class="db"><ol class="steps">${isIOS()
+  ?'<li>Ouvre ce site dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut).</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li>'
+  :'<li>Ouvre ce site dans <b>Chrome</b>.</li><li>Touche le menu <b>⋮</b> en haut à droite.</li><li>Choisis <b>Installer l’application</b> (ou <b>Ajouter à l’écran d’accueil</b>).</li>'}</ol><p class="hint">L’application s’ouvre ensuite depuis son icône, en plein écran, et fonctionne même hors ligne.</p></div><div class="df"><button class="btn" data-act="pkClose">Compris</button></div>`;show(pkd)}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;INSTALLED=false;instBanner()});
+addEventListener('appinstalled',()=>{BIP=null;INSTALLED=true;instBanner()});
+(async()=>{try{if(navigator.getInstalledRelatedApps){const a=await navigator.getInstalledRelatedApps();if(a&&a.length){INSTALLED=true}}}catch(e){}instBanner()})();
+
 /* ---------- démarrage ---------- */
 let user=null,unsubs=[],FB=null;
 const AUTHERR={'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/invalid-email':'Adresse e-mail invalide.','auth/missing-password':'Indique un mot de passe.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d’essais, patiente quelques minutes.','auth/operation-not-allowed':'La connexion par e-mail n’est pas activée dans Firebase (voir le guide).'};
@@ -1619,7 +1655,7 @@ async function authAct(kind){
 function subscribeAll(remote){
  const ready=new Set();let timedOut=false;
  const tm=remote?setTimeout(()=>{timedOut=true;note(navigator.onLine?'Chargement de tes données… si rien n’apparaît, vérifie ta connexion.':'Hors ligne : tu peux continuer, tout sera synchronisé au retour du réseau.')},15000):0;
- const cols=['games','plays','friends','config',...(store.shared?['ext']:[])];
+ const cols=['games','plays','friends','config',...(store.shared?['ext','gref']:[])];
  for(const c of cols){
   const u=store.sub(c,(rows,meta)=>{S[c]=rows.filter(r=>r&&typeof r.id==='string');if(remote){ready.add(c);if(ready.size===cols.length){clearTimeout(tm);if(timedOut)note('')}}render()},
    e=>{clearTimeout(tm);note(String(e&&e.code).includes('permission')?'Accès refusé par la base : vérifie les règles Firestore (voir le guide).':'La connexion aux données a été interrompue. Recharge l’application.')});
@@ -1641,7 +1677,7 @@ async function init(){
  FB.onAuth(async u=>{
   user=u;unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];
   if(store&&store.api)try{store.api.stop()}catch(_){}
-  S.games=[];S.plays=[];S.friends=[];S.config=[];S.ext=[];SUGG=null;SH=null;closeDlg();note('');
+  S.games=[];S.plays=[];S.friends=[];S.config=[];S.ext=[];S.gref=[];SUGG=null;SH=null;closeDlg();note('');
   if(!u){store=null;document.body.classList.add('locked');renderAuth();return}
   const onErr=e=>toast(errMsg(e));
   const legacyStore=()=>{const raw=FB.store(u.uid);store={sub:raw.sub,set:(c,id,d)=>raw.set(c,id,d,onErr),del:(c,id)=>raw.del(c,id,onErr)};document.body.classList.remove('locked');route();subscribeAll(true)};
