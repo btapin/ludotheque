@@ -432,7 +432,7 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <script type="module" src="fb.js"></script>
 <script>
 {
-const APPV='v28';
+const APPV='v29';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1428,8 +1428,8 @@ function friendForm(id){
   ${card('Identité','',`<div class="avhead"><button type="button" class="avedit" id="avbtn" data-act="editAvatar" aria-label="Changer l’avatar">${avPreview()}<span class="badge2">${ICON('edit')}</span></button><label class="f">Prénom<input name="name" required maxlength="40" value="${esc(f.name)}" autocomplete="off"${canEditPerson(id)?'':' readonly'}></label></div>${canEditPerson(id)?'':`<p class="hint">${isLinked(id)?`${esc(f.name)} a son compte et gère son profil (prénom, avatar, genre).`:'Ce joueur a été créé par un ami : lui seul peut modifier son profil.'} Tu peux choisir sa couleur et le couple.</p>`}<label class="f">En couple avec<span id="pbtn">${partnerBtn()}</span></label><p class="hint">Les jeux d’un couple peuvent ensuite être attribués aux deux d’un seul geste.</p>${SHR()&&isMe?`<label class="f">Pseudo<span class="search" style="padding-left:12px"><span style="color:var(--mute);font-weight:800">@</span><input name="handle" maxlength="20" autocomplete="off" autocapitalize="none" value="${esc(prof().handle||'')}" placeholder="pseudo"></span></label><p class="hint">Unique : tes amis peuvent t’ajouter avec @pseudo.</p>`:SHR()&&handleOf(id)?`<p class="hint">Pseudo : <b>${esc(handleOf(id))}</b></p>`:''}<div class="f">Genre${seg('gnd',[['','Non précisé'],['m','Masculin'],['f','Féminin']],ctx.gender)}</div><p class="hint">Sert seulement à accorder les phrases, par exemple « Emma est la dernière en jeu ». Non précisé : l’appli utilise des tournures neutres.</p>`)}
   ${SHR()&&!isMe?card('Compte',isLinked(id)?`${esc(f.name)} est inscrit dans l’appli : vos parties communes apparaissent aussi chez lui ou chez elle.`:`${esc(f.name)} n’a pas encore de compte.`,isLinked(id)?'':`<button type="button" class="btn sec wide" data-act="invite" data-id="${esc(id)}">${ICON('share')}Inviter ${esc(f.name)}</button>`):''}
   ${isMe?'':card('Couleur dans les graphiques','',`<div class="chips">${PCOL.map(c=>`<button type="button" class="swatch" style="--c:${c}" data-col="${c}" aria-pressed="${ctx.color===c}" aria-label="Couleur ${c}"></button>`).join('')}</div>`)}
-  ${s?card('Ses statistiques','',`<div class="tiles">${tile('Parties',s.n,'','',det('Parties '+deWho(id),dPlays(S.plays.filter(p=>players(p).includes(id)))))}${tile('Victoires',s.wc,s.nc?pct(s.wc,s.nc):'','',det('Victoires '+deWho(id),dPlays(wonBy(S.plays,id),'Aucune victoire.')))}</div>${vs.length?bars(vs):''}`):''}
-  ${own.length?card(`${isMe?'Ta collection':'Sa collection'} (${own.length})`,'',`<div class="chips">${own.map(g=>`<button type="button" class="chip" data-g="${esc(g.id)}">${esc(g.name)}</button>`).join('')}</div>`):''}
+  ${s&&!isMe?card('Ses statistiques','',`<div class="tiles">${tile('Parties',s.n,'','',det('Parties '+deWho(id),dPlays(S.plays.filter(p=>players(p).includes(id)))))}${tile('Victoires',s.wc,s.nc?pct(s.wc,s.nc):'','',det('Victoires '+deWho(id),dPlays(wonBy(S.plays,id),'Aucune victoire.')))}</div>${vs.length?bars(vs):''}`):''}
+  ${own.length&&!isMe?card(`Sa collection (${own.length})`,'',`<div class="chips">${own.map(g=>`<button type="button" class="chip" data-g="${esc(g.id)}">${esc(g.name)}</button>`).join('')}</div>`):''}
   ${isMe?'':`<button type="button" class="btn danger wide" data-act="delFriend">${SHR()?'Retirer de mes joueurs':'Supprimer ce joueur'}</button>`}
  </form>`,`<button class="btn sec" data-act="close">Annuler</button><button class="btn" form="ff" type="submit">Enregistrer</button>`);
 }
@@ -1451,23 +1451,30 @@ async function saveFriend(f){
 /* ---------- réglages ---------- */
 function settings(){
  ctx={kind:'settings'};
- const data=JSON.stringify({app:'ludotheque',v:6,games:S.games,friends:S.friends,plays:S.plays,profile:prof()});
  openDlg('Réglages',`<div class="db">
   <button class="li" data-f="me" style="background:var(--card);border:1px solid var(--line);border-radius:18px">${av('me','lg')}<span class="lt"><b class="t1">${esc(myName())}</b><span class="t3">Modifier ton prénom, ton avatar, ton couple</span></span>${ICON('chev')}</button>
   ${card('Apparence','',seg('thm',[['system','Système'],['light','Clair'],['dark','Sombre']],(()=>{try{return localStorage.getItem('ludo-theme')||'system'}catch(e){return 'system'}})()))}
   ${!isStandalone()?card('Application','Installe Ludothèque sur ton téléphone pour l’ouvrir depuis son icône, en plein écran.',`<button type="button" class="btn sec wide" data-act="instShow">Installer l’application</button>`):''}
-  ${typeof user!=='undefined'&&user?card('Compte',`Connecté avec ${esc(user.email||'')}.`,`<button type="button" class="btn sec" data-act="logout">Se déconnecter</button><button type="button" class="btn danger wide" data-act="delAccount">Supprimer mon compte</button>`):''}
-  ${card('Sauvegarde','Copie ce texte et garde-le dans tes notes : il contient tous tes jeux, joueurs et parties.',`<textarea id="exp" rows="3" readonly aria-label="Texte de sauvegarde">${esc(data)}</textarea><button type="button" class="btn sec" data-act="copy">Copier la sauvegarde</button>`)}
-  ${card('Restaurer','Colle une sauvegarde : les éléments sont ajoutés ou mis à jour, rien n’est effacé.',`<textarea id="imp" rows="3" placeholder="Colle ici le texte de sauvegarde" aria-label="Texte à restaurer"></textarea><button type="button" class="btn sec" data-act="import">Importer</button>`)}
+  ${typeof user!=='undefined'&&user?card('Compte',`Connecté avec ${esc(user.email||'')}.`,`<button type="button" class="btn sec" data-act="logout">Se déconnecter</button>`):''}
+  <button class="li" data-act="advanced" style="background:var(--card);border:1px solid var(--line);border-radius:18px"><span class="rmic">${ICON('more')}</span><span class="lt"><b class="t1">Paramètres avancés</b><span class="t3">Sauvegarde, restauration${typeof user!=='undefined'&&user?', suppression du compte':''}</span></span>${ICON('chev')}</button>
   <p class="hint" style="text-align:center">Ludothèque · version ${APPV}</p>
  </div>`);
 }
-async function doImport(){
- let d;try{d=JSON.parse($('#imp').value)}catch(e){return toast('Ce texte n’est pas une sauvegarde lisible')}
+function advanced(){closeDlg();pkOpts=[];pkCb=null;
+ pkd.innerHTML=`<div class="dh"><h2>Paramètres avancés</h2><button class="x" data-act="pkClose" aria-label="Fermer">${ICON('x')}</button></div><div class="db">
+ ${card('Sauvegarde','Télécharge un fichier avec tous tes jeux, joueurs et parties. Garde-le en lieu sûr (Drive, mail, ordinateur).',`<button type="button" class="btn sec wide" data-act="expFile">${ICON('down')}Télécharger la sauvegarde</button>`)}
+ ${card('Restaurer','Choisis un fichier de sauvegarde : les éléments sont ajoutés ou mis à jour, rien n’est effacé.',`<label class="btn sec wide" style="cursor:pointer">${ICON('plus')}Choisir un fichier<input type="file" id="impfile" accept=".json,application/json" hidden></label>`)}
+ ${typeof user!=='undefined'&&user?card('Supprimer mon compte','Ton compte, ton pseudo et ton e-mail sont effacés. Tes amis gardent vos parties.',`<button type="button" class="btn danger wide" data-act="delAccount">Supprimer mon compte</button>`):''}
+ </div>`;show(pkd);pkd.scrollTop=0}
+function expFile(){const data=JSON.stringify({app:'ludotheque',v:7,date:new Date().toISOString(),games:S.games,friends:S.friends,plays:S.plays,profile:prof()},null,1);
+ const b=new Blob([data],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='ludotheque-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Sauvegarde téléchargée')}
+async function doImport(text){
+ let d;try{d=JSON.parse(text)}catch(e){return toast('Ce fichier n’est pas une sauvegarde lisible')}
+ if(!d||d.app!=='ludotheque')return toast('Ce fichier n’est pas une sauvegarde de Ludothèque')
  const ok=s=>typeof s==='string'&&/^[A-Za-z0-9_~:@+-]{1,100}$/.test(s);let n=0;
  for(const c of ['games','friends','plays'])for(const r of (Array.isArray(d&&d[c])?d[c]:[])){if(!r||!ok(r.id))continue;const{id,...rest}=r;if(await save(c,id,rest))n++;else return}
  if(d&&d.profile&&typeof d.profile==='object'){const{id,...rest}=d.profile;await save('config','profile',{...rest,name:str(rest.name,40)||'Moi'})}
- toast(n+' éléments importés');closeDlg();
+ toast(n+' éléments importés');closePk();closeDlg();
 }
 function arm(btn,label){if(btn.dataset.armed)return true;btn.dataset.armed='1';const t=btn.textContent;btn.textContent=label||'Touche encore pour confirmer';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t}},4000);return false}
 
@@ -1532,7 +1539,7 @@ document.addEventListener('click',async e=>{
   case 'close':return closeDlg();
   case 'pkClose':if(ctx.kind==='game'&&ctx.sheetBak){ctx.sheet=JSON.parse(ctx.sheetBak);ctx.sheetBak=null}return closePk();
   case 'settings':return settings();
-  case 'delAccount':{closeDlg();pkOpts=[];pkCb=null;pkd.innerHTML=`<div class="dh"><h2>Supprimer mon compte</h2><button class="x" data-act="pkClose" aria-label="Fermer">${ICON('x')}</button></div><div class="db"><p style="margin:0">Ton compte, ton pseudo et ton adresse e-mail seront supprimés. Tu ne pourras plus te connecter.</p><p style="margin:0">${SHR()?'Pour tes amis, tu restes présent dans vos parties et leurs statistiques, sous ton prénom, comme un joueur sans compte.':'Toutes tes données seront effacées.'}</p><p class="note" style="margin:0">Cette action est définitive.</p><label class="f">Ton mot de passe, pour confirmer<input id="delpw" type="password" autocomplete="current-password"></label><p id="delmsg" class="hint" role="alert" style="color:var(--danger)"></p></div><div class="df"><button class="btn sec" data-act="pkClose">Annuler</button><button class="btn danger" data-act="delAccountGo">Supprimer définitivement</button></div>`;show(pkd);return}
+  case 'delAccount':{closeDlg();closePk();pkOpts=[];pkCb=null;pkd.innerHTML=`<div class="dh"><h2>Supprimer mon compte</h2><button class="x" data-act="pkClose" aria-label="Fermer">${ICON('x')}</button></div><div class="db"><p style="margin:0">Ton compte, ton pseudo et ton adresse e-mail seront supprimés. Tu ne pourras plus te connecter.</p><p style="margin:0">${SHR()?'Pour tes amis, tu restes présent dans vos parties et leurs statistiques, sous ton prénom, comme un joueur sans compte.':'Toutes tes données seront effacées.'}</p><p class="note" style="margin:0">Cette action est définitive.</p><label class="f">Ton mot de passe, pour confirmer<input id="delpw" type="password" autocomplete="current-password"></label><p id="delmsg" class="hint" role="alert" style="color:var(--danger)"></p></div><div class="df"><button class="btn sec" data-act="pkClose">Annuler</button><button class="btn danger" data-act="delAccountGo">Supprimer définitivement</button></div>`;show(pkd);return}
   case 'delAccountGo':{const pw=($('#delpw')||{}).value||'',m=$('#delmsg');if(!pw){m.textContent='Indique ton mot de passe.';return}if(!arm(t,'Touche encore pour confirmer la suppression'))return;t.disabled=true;m.textContent='Suppression en cours…';
    try{await FB.deleteAccount(pw,SHR());closePk();toast('Ton compte a été supprimé')}catch(e){t.disabled=false;const c=String(e&&e.code||'');m.textContent=/wrong-password|invalid-credential/.test(c)?'Mot de passe incorrect.':c.includes('too-many')?'Trop d’essais, réessaie dans quelques minutes.':'La suppression a échoué ('+(c||'erreur')+').'}return}
   case 'instGo':return instGo();
@@ -1605,7 +1612,8 @@ document.addEventListener('click',async e=>{
   case 'delPlay':{if(!arm(t))return;if(await del('plays',ctx.id)){closeDlg();toast('Partie supprimée')}return}
   case 'delFriend':{if(!arm(t))return;const id=ctx.id,p=partnerOf(id);if(p)await savePerson(p,{partner:''});if(await del('friends',id)){closeDlg();toast(SHR()?'Retiré de tes joueurs':'Joueur supprimé')}return}
   case 'copy':{const x=$('#exp');try{await navigator.clipboard.writeText(x.value);toast('Sauvegarde copiée')}catch(err){x.focus();x.select();toast('Texte sélectionné : copie-le avec ton appareil')}return}
-  case 'import':return doImport();
+  case 'advanced':return advanced();
+  case 'expFile':return expFile();
   case 'logout':closeDlg();return FB&&FB.signOut();
   case 'signup':return authAct('signup');
   case 'resetpw':return authAct('reset');
@@ -1617,6 +1625,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',e=>{
  const id=e.target.id;
+ if(id==='impfile'&&e.target.files&&e.target.files[0]){const fl=e.target.files[0];fl.text().then(doImport).catch(()=>toast('Lecture du fichier impossible'));e.target.value='';return}
  if(SH&&SH.mode==='counter'&&e.target.dataset&&e.target.dataset.cell!==undefined&&rowFilled(SH.rows.length-1)){SH.rows.push(((SH.cfg&&SH.cfg.roundLabel)||'Tour')+' '+(SH.rows.length+(SH.rows[0]==='Départ'?0:1)));saveDraft();setTimeout(()=>{render(true);sheetEnd()},0)}
  {const t=e.target;if(SH&&t.dataset&&t.dataset.cell!==undefined){const bad=roundCap(t.dataset.cell,+t.dataset.i,t.value);if(bad){toast(bad);t.value='';t.dispatchEvent(new Event('input',{bubbles:true}));return}}}
  {const t=e.target,cf=SH&&SH.cfg;if(t.dataset&&t.dataset.cell!==undefined&&cf&&cf.roundTotal&&cf.autoLast&&SH.mode==='rounds'){const i=+t.dataset.i,empty=SH.players.filter(p=>String((SH.values[p]||[])[i]??'').trim()==='');if(empty.length&&SH.players.reduce((s,p)=>s+cellN((SH.values[p]||[])[i]),0)===cf.roundTotal){for(const p of empty){const a=SH.values[p]=SH.values[p]||[];a[i]='0';for(let k=0;k<a.length;k++)if(a[k]===undefined)a[k]='';const el=document.getElementById(`c-${p}-${i}`);if(el)el.value='0'}updTotals();saveDraft()}else if(empty.length===1){const sum=SH.players.reduce((s,p)=>s+cellN((SH.values[p]||[])[i]),0),v=String(Math.round((cf.roundTotal-sum)*100)/100),p=empty[0],a=SH.values[p]=SH.values[p]||[];a[i]=v;for(let k=0;k<a.length;k++)if(a[k]===undefined)a[k]='';const el=document.getElementById(`c-${p}-${i}`);if(el)el.value=v;updTotals();saveDraft()}}}
