@@ -1,7 +1,7 @@
 // Service worker : l'appli s'ouvre même sans réseau.
 // Change la version ci-dessous à chaque mise à jour des fichiers.
-const VERSION = 'ludo-v34';
-const SHELL = ['./', './index.html', './config.js', './fb.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './emo-fr.js', './gi.js'];
+const VERSION = 'ludo-v35';
+const SHELL = ['./', './index.html', './config.js', './fb.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './emo-fr.js', './ico.js'];
 const CDN = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'upload.wikimedia.org', 'cdn.jsdelivr.net'];
 
 self.addEventListener('install', e => {

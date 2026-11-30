@@ -107,6 +107,14 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // Notes des jeux : chacun note pour lui-même, tout le monde voit les moyennes.
+    match /ratings/{id} {
+      allow read: if signed();
+      allow create, update: if signed() && request.resource.data.uid == me() && id.matches('.*__' + me())
+        && request.resource.data.v is int && request.resource.data.v >= 1 && request.resource.data.v <= 5;
+      allow delete: if signed() && resource.data.uid == me();
+    }
+
     // Comptes (e-mail, dernière visite) : le titulaire et l'administrateur.
     match /accounts/{uid} {
       allow read: if isAdmin() || (request.auth != null && me() == uid);

@@ -20,9 +20,9 @@ function makeShared(FS, db, uid, email) {
       const bg = (p, onErr) => { p.catch(onErr); return Promise.resolve(); };
       const chunks = (a, n = 30) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
       let pid = '', circle = {}, started = false;
-      const raw = { games: new Map(), plays: new Map(), people: new Map(), config: new Map(), gref: new Map(), reqIn: new Map(), reqOut: new Map(), cat: new Map(), notifs: new Map(), sugg: new Map() };
+      const raw = { games: new Map(), plays: new Map(), people: new Map(), config: new Map(), gref: new Map(), reqIn: new Map(), reqOut: new Map(), cat: new Map(), notifs: new Map(), sugg: new Map(), rates: new Map() };
       const subsGames = new Map(), subsPlays = new Map(), subsPeople = new Map();
-      const fns = { games: [], plays: [], friends: [], config: [], ext: [], gref: [], pend: [], reqs: [], cat: [], notifs: [], sugg: [] }, errs = [];
+      const fns = { games: [], plays: [], friends: [], config: [], ext: [], gref: [], pend: [], reqs: [], cat: [], notifs: [], sugg: [], rates: [] }, errs = [];
       const live = [];
       const toUI = v => v === pid ? 'me' : v, toDB = v => v === 'me' ? pid : v;
       const mArr = (a, f) => Array.isArray(a) ? a.map(f) : a;
@@ -60,7 +60,8 @@ function makeShared(FS, db, uid, email) {
           const gref = [...raw.gref.values()].filter(g => !raw.games.has(g.id)).map(d => mapDoc('games', d, toUI));
           const cat = [...raw.cat.values()];
           const notifs = [...raw.notifs.values()].sort((a, b) => b.at - a.at), sugg = [...raw.sugg.values()];
-          const out = { games, plays, friends, config, ext, gref, pend, reqs, cat, notifs, sugg };
+          const rates = [...raw.rates.values()];
+          const out = { games, plays, friends, config, ext, gref, pend, reqs, cat, notifs, sugg, rates };
           for (const k in fns) fns[k].forEach(f => f(out[k], { fromCache: false }));
           fetchMissing();
         }, 30);
@@ -108,7 +109,7 @@ function makeShared(FS, db, uid, email) {
       }
       const gB = new Map(), pB = new Map(), peB = new Map();
       // Catalogue commun : chaque boîte est reliée à une fiche du catalogue.
-      const CATF = ['name', 'photo', 'minPlayers', 'maxPlayers', 'duration', 'durPer', 'minAge', 'complexity', 'types', 'year', 'designer', 'publisher', 'description', 'sheet', 'teams', 'teamsMin', 'teamsMax', 'tSizeMin', 'tSizeMax'];
+      const CATF = ['name', 'photo', 'minPlayers', 'maxPlayers', 'duration', 'durPer', 'minAge', 'complexity', 'types', 'year', 'designer', 'publisher', 'description', 'sheet', 'teams', 'teamsMin', 'teamsMax', 'tSizeMin', 'tSizeMax', 'teamsOpt', 'pCounts', 'strat', 'luck', 'inter'];
       const catFields = g => { const o = {}; CATF.forEach(k => { if (g[k] !== undefined) o[k] = g[k]; }); return o; };
       const nrm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
       let catReady = false, linking = false, linked = false;
@@ -155,6 +156,10 @@ function makeShared(FS, db, uid, email) {
           raw.cat.clear(); s.docs.forEach(d => raw.cat.set(d.id, { ...d.data(), id: d.id })); emit(); catReady = true; autoLink();
         }, fail));
         FS.setDoc(D('accounts', uid), { email: String(email || ''), lastSeen: Date.now() }, { merge: true }).catch(() => {});
+        // Notes des jeux (1 à 5 étoiles) : visibles de tous pour calculer les moyennes.
+        live.push(FS.onSnapshot(C('ratings'), s => {
+          raw.rates.clear(); s.docs.forEach(d => raw.rates.set(d.id, { ...d.data(), id: d.id })); emit();
+        }, e => console.warn('notes', e)));
         // Notifications : les miennes, et celles de l'administrateur si c'est moi.
         live.push(FS.onSnapshot(FS.query(C('notifs'), FS.where('to', 'in', ADMIN ? [uid, 'admin'] : [uid])), s => {
           raw.notifs.clear(); s.docs.forEach(d => raw.notifs.set(d.id, { ...d.data(), id: d.id })); emit();
@@ -358,6 +363,13 @@ function makeShared(FS, db, uid, email) {
           // ménage : notifications lues depuis plus de 30 jours
           const lim = Date.now() - 30 * 864e5;
           for (const n of [...raw.notifs.values()]) if (n.read && n.at < lim) { raw.notifs.delete(n.id); FS.deleteDoc(D('notifs', n.id)).catch(() => {}); }
+        },
+        async rate(key, v) {
+          const id = String(key).replace(/[^A-Za-z0-9_-]/g, '_') + '__' + uid;
+          if (!v) { raw.rates.delete(id); emit(); return FS.deleteDoc(D('ratings', id)); }
+          const d = { key: String(key), uid, v: Math.max(1, Math.min(5, Math.round(v))), at: Date.now() };
+          raw.rates.set(id, { ...d, id }); emit();
+          await FS.setDoc(D('ratings', id), d);
         },
         async suggest(cid, gameId, changes, name) {
           const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
