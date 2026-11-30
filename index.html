@@ -414,7 +414,7 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <script type="module" src="fb.js"></script>
 <script>
 {
-const APPV='v20';
+const APPV='v21';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -926,16 +926,17 @@ function catVal(k,v){if(!k)return cellN(v);if(k.kind==='check')return isOn(v)?k.
 const totals=()=>Object.fromEntries(SH.players.map(id=>[id,(SH.mode==='counter'?num(SH.cfg&&SH.cfg.start):0)+(SH.values[id]||[]).reduce((s,v,i)=>s+catVal(SH.cfg&&SH.cfg.cats&&SH.cfg.cats[i],v),0)]));
 const winBox=()=>{const cats=(SH.cfg&&SH.cfg.cats)||[];return SH.players.filter(id=>cats.some((k,i)=>k.kind==='win'&&isOn((SH.values[id]||[])[i])))};
 function leaders(t){const ids=Object.keys(t);if(!ids.length)return[];const w=winBox();if(w.length)return w;const v=ids.map(k=>t[k]),b=SH.lowerWins?Math.min(...v):Math.max(...v);let l=ids.filter(k=>t[k]===b);const cf=SH.cfg||{},ti=(cf.cats||[]).findIndex(k=>cf.tie&&k.id===cf.tie);if(l.length>1&&ti>=0){const r=id=>cellN((SH.values[id]||[])[ti]),m=Math.max(...l.map(r));l=l.filter(id=>r(id)===m)}return l}
+const aAvoir=ids=>{const o=ids.filter(x=>x!=='me').map(pName),me=ids.includes('me');return me?(o.length?`${joinFr(o)} et toi avez`:'Tu as'):`${joinFr(o)} ${o.length>1?'ont':'a'}`};
 const ctrOut=(id,t)=>{const cf=SH.cfg||{};return SH.mode==='counter'&&cf.elim!==false&&(SH.values[id]||[]).some(v=>String(v??'').trim()!=='')&&(t||totals())[id]<=0&&!(SH.keep||{})[id]};
 function updTotals(){updTotals0();if(SH&&SH.mode==='counter')ctrUpd()}
 function ctrUpd(){const t=totals(),cf=SH.cfg||{},out=SH.players.filter(id=>ctrOut(id,t));
- for(const id of SH.players){const o=out.includes(id),kept=t[id]<=0&&(SH.keep||{})[id]&&cf.elim!==false;document.querySelectorAll('[data-cell]').forEach(x=>{if(x.dataset.cell===id)x.closest('td').classList.toggle('out',o)});const th=document.querySelector(`th[data-pid="${CSS.escape(id)}"]`);if(th)th.classList.toggle('out',o);const e=document.getElementById('r-'+id);if(e&&(o||kept))e.innerHTML=`<b>${fmtN(t[id])}</b> · ${o?'éliminé':'réactivé'}${o?`<button type="button" class="rvb" data-act="revive" data-id="${esc(id)}">Réactiver</button>`:''}`}
- const eb=document.getElementById('endb');if(eb&&cf.elim!==false&&cf.lastOne!==false&&SH.players.length>1){const alive=SH.players.filter(id=>!out.includes(id));if(alive.length<=1){eb.hidden=false;eb.innerHTML=`<b>${alive.length?esc(pName(alive[0]))+(alive[0]==='me'?' es':' est')+' le dernier en jeu.':'Tous les joueurs sont éliminés.'}</b> <button class="link" data-act="finishSheet">Voir le résultat</button>`}}}
+ for(const id of SH.players){const o=out.includes(id),kept=t[id]<=0&&(SH.keep||{})[id]&&cf.elim!==false;document.querySelectorAll('[data-cell]').forEach(x=>{if(x.dataset.cell===id)x.closest('td').classList.toggle('out',o)});const th=document.querySelector(`th[data-pid="${CSS.escape(id)}"]`);if(th)th.classList.toggle('out',o);const e=document.getElementById('r-'+id);if(e&&(o||kept))e.innerHTML=`<b>${fmtN(t[id])}</b> · ${o?'hors jeu':'de retour'}${o?`<button type="button" class="rvb" data-act="revive" data-id="${esc(id)}">Réactiver</button>`:''}`}
+ const eb=document.getElementById('endb');if(eb&&cf.elim!==false&&cf.lastOne!==false&&SH.players.length>1){const alive=SH.players.filter(id=>!out.includes(id));if(alive.length<=1){eb.hidden=false;eb.innerHTML=`<b>${alive.length?(alive[0]==='me'?'Il ne reste que toi en jeu.':(n=>`Il ne reste ${/^[aeiouyàâäéèêëîïôöùûüœæh]/i.test(n)?'qu’':'que '}${esc(n)} en jeu.`)(pName(alive[0]))):'Plus personne n’est en jeu.'}</b> <button class="link" data-act="finishSheet">Voir le résultat</button>`}}}
 function updTotals0(){if(!SH)return;const t=totals(),l=leaders(t),any=SH.players.some(id=>(SH.values[id]||[]).some(v=>String(v).trim()!==''));
  {const R=ranksOf(t);for(const id of SH.players){const e=document.getElementById('r-'+id);if(!e)continue;if(!any){e.textContent='';e.className='rk';continue}const r=R[id];e.innerHTML=`<b>${fmtN(t[id])}</b> · ${r===1?'1er':r+'e'}`;e.className='rk'+(r===1?' r1':'')}}for(const id of SH.players){const c=document.getElementById('t-'+id);if(c){c.textContent=fmtN(t[id]);c.classList.toggle('lead',any&&l.includes(id))}}
  const cf=SH.cfg||{};
  if(cf.roundTotal&&SH.mode==='rounds')SH.rows.forEach((_,i)=>{const e=document.getElementById('rem-'+i);if(!e)return;const vals=SH.players.map(id=>(SH.values[id]||[])[i]),filled=vals.filter(v=>String(v??'').trim()!=='').length,sum=vals.reduce((s,v)=>s+cellN(v),0),rem=cf.roundTotal-sum;e.className='rm'+(rem<0?' warn':filled&&rem===0?' ok':'');e.textContent=!filled?`${fmtN(cf.roundTotal)} à répartir`:rem===0?'complet':rem>0?`reste ${fmtN(rem)}`:`${fmtN(-rem)} de trop`});
- const eb=document.getElementById('endb');if(eb){const w=winBox(),hit=cf.endScore?SH.players.filter(id=>t[id]>=cf.endScore):[];eb.hidden=!hit.length&&!w.length;const allDone=cf.fixed&&SH.rows.every((_,k)=>SH.players.every(p=>String((SH.values[p]||[])[k]??'').trim()!==''));if(allDone&&!w.length&&!hit.length){eb.hidden=false;eb.innerHTML=`<b>Toutes les ${esc((cf.roundLabel||'manche').toLowerCase())}s sont jouées.</b> <button class="link" data-act="finishSheet">Voir le résultat</button>`}if(w.length)eb.innerHTML=`<b>${esc(joinFr(w.map(pName)))} ${w.length>1?'ont':'a'} coché une case de victoire.</b> Touche « Terminer la partie » pour l’enregistrer.`;else if(hit.length)eb.innerHTML=`<b>${esc(joinFr(hit.map(pName)))} ${hit.length>1?'ont':'a'} atteint ${fmtN(cf.endScore)} points.</b> La partie est terminée : touche « Terminer la partie ».`}}
+ const eb=document.getElementById('endb');if(eb){const w=winBox(),hit=cf.endScore?SH.players.filter(id=>t[id]>=cf.endScore):[];eb.hidden=!hit.length&&!w.length;const allDone=cf.fixed&&SH.rows.every((_,k)=>SH.players.every(p=>String((SH.values[p]||[])[k]??'').trim()!==''));if(allDone&&!w.length&&!hit.length){eb.hidden=false;eb.innerHTML=`<b>Toutes les ${esc((cf.roundLabel||'manche').toLowerCase())}s sont jouées.</b> <button class="link" data-act="finishSheet">Voir le résultat</button>`}if(w.length)eb.innerHTML=`<b>${esc(aAvoir(w))} coché une case de victoire.</b> Touche « Terminer la partie » pour l’enregistrer.`;else if(hit.length)eb.innerHTML=`<b>${esc(aAvoir(hit))} atteint ${fmtN(cf.endScore)} points.</b> La partie est terminée : touche « Terminer la partie ».`}}
 async function aiFill(btn,exact){
  const name=(exact||$('#gname').value).trim(),box=$('#ai');if(!name){toast('Tape d’abord le nom du jeu');return}
  if(aiCtl)aiCtl.abort();aiCtl=new AbortController();const sig=aiCtl.signal;
@@ -1105,7 +1106,7 @@ function padKey(k){if(!PAD)return;
  else if(k===','){const last=e.split(/[+-]/).pop();if(PAD.fresh)e='0,';else if(!last.includes(','))e+=(last===''?'0':'')+','}
  else{e=(PAD.fresh?'':e)+k;e=e.replace(/(^|[+-])0(\d)/g,'$1$2')}
  PAD.fresh=false;PAD.exp=e.slice(0,24);padPaint()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pad]');if(b){e.preventDefault();return padKey(b.dataset.pad)}const c=e.target.closest('.sheet input[data-cell]');if(c&&SH&&ctrOut(c.dataset.cell)){e.preventDefault();toast(`${pName(c.dataset.cell)} est éliminé : touche « Réactiver » sous son nom en cas d’erreur`);return}if(c&&!kbdPref()){e.preventDefault();if(PAD)padCommit();openPad(c.dataset.cell,+c.dataset.i)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pad]');if(b){e.preventDefault();return padKey(b.dataset.pad)}const c=e.target.closest('.sheet input[data-cell]');if(c&&SH&&ctrOut(c.dataset.cell)){e.preventDefault();toast(c.dataset.cell==='me'?'Tu es hors jeu : touche « Réactiver » sous ton nom en cas d’erreur':`${pName(c.dataset.cell)} est hors jeu : touche « Réactiver » sous son nom en cas d’erreur`);return}if(c&&!kbdPref()){e.preventDefault();if(PAD)padCommit();openPad(c.dataset.cell,+c.dataset.i)}},true);
 addEventListener('hashchange',()=>{if(PAD){padCommit();closePad()}});
 /* ---------- options d'une ligne et fin de partie ---------- */
 function ranksOf(t){const l=leaders(t),others=SH.players.filter(id=>!l.includes(id)),better=(a,b)=>SH.lowerWins?a<b:a>b;return Object.fromEntries(SH.players.map(id=>[id,l.includes(id)?1:l.length+others.filter(o=>better(t[o],t[id])).length+1]))}
@@ -1127,7 +1128,7 @@ let recapRun=false;
 function showRecap(){
  const t=totals(),r=ranksOf(t),ids=[...SH.players].sort((a,b)=>r[a]-r[b]||(SH.lowerWins?t[a]-t[b]:t[b]-t[a])),w=ids.filter(id=>r[id]===1),best=t[w[0]],wb=winBox();
  const played=SH.rows.filter((_,i)=>rowFilled(i)).length,lab=SH.mode==='rounds'?((SH.cfg&&SH.cfg.roundLabel)||'Manche').toLowerCase():'';
- const head=w.length>1?`Égalité entre ${esc(joinFr(w.map(pName)))}`:(w[0]==='me'?'Tu gagnes':`${esc(pName(w[0]))} gagne`);
+ const head=w.length>1?`Égalité entre ${esc(joinFr(w.map(x=>x==='me'?'toi':pName(x))))}`:(w[0]==='me'?'Tu gagnes':`${esc(pName(w[0]))} gagne`);
  pkOpts=[];pkCb=null;
  pkd.innerHTML=`<div class="dh"><h2>Fin de la partie</h2><button class="x" data-act="recapBack" aria-label="Revenir à la feuille">${ICON('x')}</button></div><div class="db">
  <div class="recap"><div class="rcw">${w.slice(0,3).map(id=>av(id,'lg')).join('')}</div><b class="rct">${head}</b><span class="t3">${wb.length?'Case de victoire cochée':`${fmtN(best)} point${Math.abs(best)>1?'s':''}`} · ${clock(elapsed())}${lab&&played?` · ${played} ${lab}${played>1?'s':''}`:''}</span></div>
@@ -1394,7 +1395,7 @@ document.addEventListener('click',async e=>{
   case 'rmCat':{t.closest('.catrow').remove();if(!dlg.querySelector('#cats .catrow'))setCats([]);return numberCats()}
   case 'aiSheet':return aiSheet(t);
   case 'sheetEditor':return sheetEditor();
-  case 'revive':{SH.keep=SH.keep||{};SH.keep[d.id]=true;saveDraft();updTotals();toast(`${pName(d.id)} est de nouveau en jeu`);return}
+  case 'revive':{SH.keep=SH.keep||{};SH.keep[d.id]=true;saveDraft();updTotals();toast(d.id==='me'?'Tu es de nouveau en jeu':`${pName(d.id)} est de nouveau en jeu`);return}
   case 'rowMenu':return rowMenu(+d.i);
   case 'rowEnter':{closePk();const i=+d.i,id=SH.players.find(p=>String((SH.values[p]||[])[i]??'').trim()==='')||SH.players[0];if(kbdPref()){const c=document.getElementById(`c-${id}-${i}`);if(c)c.focus()}else openPad(id,i);return}
   case 'rowRename':return rowRename(+d.i);
