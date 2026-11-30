@@ -411,7 +411,7 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <script type="module" src="fb.js"></script>
 <script>
 {
-const APPV='v16';
+const APPV='v17';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1438,7 +1438,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',e=>{
  const id=e.target.id;
  {const t=e.target;if(SH&&t.dataset&&t.dataset.cell!==undefined){const bad=roundCap(t.dataset.cell,+t.dataset.i,t.value);if(bad){toast(bad);t.value='';t.dispatchEvent(new Event('input',{bubbles:true}));return}}}
- {const t=e.target,cf=SH&&SH.cfg;if(t.dataset&&t.dataset.cell!==undefined&&cf&&cf.roundTotal&&cf.autoLast&&SH.mode==='rounds'){const i=+t.dataset.i,empty=SH.players.filter(p=>String((SH.values[p]||[])[i]??'').trim()==='');if(empty.length===1){const sum=SH.players.reduce((s,p)=>s+cellN((SH.values[p]||[])[i]),0),v=String(Math.round((cf.roundTotal-sum)*100)/100),p=empty[0],a=SH.values[p]=SH.values[p]||[];a[i]=v;for(let k=0;k<a.length;k++)if(a[k]===undefined)a[k]='';const el=document.getElementById(`c-${p}-${i}`);if(el)el.value=v;updTotals();saveDraft()}}}
+ {const t=e.target,cf=SH&&SH.cfg;if(t.dataset&&t.dataset.cell!==undefined&&cf&&cf.roundTotal&&cf.autoLast&&SH.mode==='rounds'){const i=+t.dataset.i,empty=SH.players.filter(p=>String((SH.values[p]||[])[i]??'').trim()==='');if(empty.length&&SH.players.reduce((s,p)=>s+cellN((SH.values[p]||[])[i]),0)===cf.roundTotal){for(const p of empty){const a=SH.values[p]=SH.values[p]||[];a[i]='0';for(let k=0;k<a.length;k++)if(a[k]===undefined)a[k]='';const el=document.getElementById(`c-${p}-${i}`);if(el)el.value='0'}updTotals();saveDraft()}else if(empty.length===1){const sum=SH.players.reduce((s,p)=>s+cellN((SH.values[p]||[])[i]),0),v=String(Math.round((cf.roundTotal-sum)*100)/100),p=empty[0],a=SH.values[p]=SH.values[p]||[];a[i]=v;for(let k=0;k<a.length;k++)if(a[k]===undefined)a[k]='';const el=document.getElementById(`c-${p}-${i}`);if(el)el.value=v;updTotals();saveDraft()}}}
  if((id==='gfile'||id==='ffile')&&e.target.files&&e.target.files[0]){const file=e.target.files[0],sq=id==='ffile';blobToData(file,sq?320:800,sq).then(v=>{ctx.photo=v;sq?refreshAv():refreshGPhoto()}).catch(()=>toast('Impossible de lire cette image'))}
 });
 document.addEventListener('input',e=>{
