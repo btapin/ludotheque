@@ -249,6 +249,9 @@ body.locked #instb{bottom:calc(16px + env(safe-area-inset-bottom))}body.insheet 
 .steps{margin:0;padding-left:22px;display:grid;gap:10px;font-size:16px;line-height:1.4}
 .dday{font-size:15px;margin:14px 0 8px}.dday:first-child{margin-top:0}
 .hdl{display:block;font-size:12.5px;color:var(--mute);font-weight:600;margin-top:1px}.rqb{display:flex;gap:6px;flex:none}.rqb .btn{min-height:38px;padding:0 12px;font-size:14px}
+.rwrap{display:flex;justify-content:center;margin-top:8px}.radar{width:100%;max-width:360px;height:auto;overflow:visible}
+.radar .rlab{font-size:11.5px;font-weight:700;fill:var(--ink)}.radar .rtick{font-size:9.5px;fill:var(--mute)}
+.tlist .li{gap:10px}.tbar{width:70px;height:6px;border-radius:3px;background:var(--soft);overflow:hidden;flex:none}.tbar i{display:block;height:100%;border-radius:3px;background:var(--acc)}.tpct{width:44px;text-align:right;font-variant-numeric:tabular-nums;flex:none}
 .tpick{display:flex;gap:6px}.tpick button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 45%,var(--line));color:var(--tc)}
 .tpick button[aria-pressed=true]{background:var(--tc);color:#fff;box-shadow:none}
 .tdot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--tc);flex:none}
@@ -432,7 +435,7 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <script type="module" src="fb.js"></script>
 <script>
 {
-const APPV='v29';
+const APPV='v30';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -880,6 +883,19 @@ const STABS=[['all','Tout'],['over','Résumé'],['activity','Activité'],['games
 const whoName=id=>id==='me'?'toi':pName(id);
 const deWho=id=>{const n=whoName(id);return (/^[aeiouyàâäéèêëîïôöùûüœæh]/i.test(n)?'d’':'de ')+n};
 const whoCap=id=>id==='me'?'Toi':pName(id);
+// Styles de jeux gagnés : taux de victoire par style, en liste ou en radar
+function typeWins(P,who){const m={};P.forEach(p=>{if(p.mode==='coop'||!players(p).includes(who))return;const g=gById(p.gameId),w=winners(p).includes(who);arr(g&&g.types).forEach(t=>{if(t==='Coopératif')return;const x=m[t]||(m[t]={n:0,w:0,ps:[]});x.n++;if(w)x.w++;x.ps.push(p)})});return Object.entries(m).sort((a,b)=>b[1].n-a[1].n)}
+function radarSVG(rows){const n=rows.length,W=320,H=280,cx=W/2,cy=H/2+4,R=92,ang=i=>-Math.PI/2+i*2*Math.PI/n,pt=(i,r)=>[cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r];
+ const ring=f=>`<polygon points="${rows.map((_,i)=>pt(i,R*f).map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="var(--line)" stroke-width="1"/>`;
+ const poly=rows.map(([,x],i)=>pt(i,R*Math.max(.02,x.w/x.n)).map(v=>v.toFixed(1)).join(',')).join(' ');
+ return `<svg viewBox="0 0 ${W} ${H}" class="radar" role="img" aria-label="Taux de victoire par style de jeu">${[.25,.5,.75,1].map(ring).join('')}${rows.map((_,i)=>{const[x,y]=pt(i,R);return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`}).join('')}
+ <text x="${cx+4}" y="${(cy-R/2+4).toFixed(1)}" class="rtick">50 %</text><text x="${cx+4}" y="${(cy-R+4).toFixed(1)}" class="rtick">100 %</text>
+ <polygon points="${poly}" fill="color-mix(in srgb,var(--acc) 22%,transparent)" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>
+ ${rows.map(([t,x],i)=>{const[px,py]=pt(i,R*Math.max(.02,x.w/x.n)),[lx,ly]=pt(i,R+16),a=Math.cos(ang(i));return `<g class="rpt"><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="14" fill="transparent"><title>${esc(t)} : ${pct(x.w,x.n)} (${x.w} sur ${x.n})</title></circle><text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${a>.3?'start':a<-.3?'end':'middle'}" class="rlab">${esc(t.length>14?t.slice(0,13)+'…':t)}</text></g>`}).join('')}</svg>`}
+function typeCard(P,who){const rows=typeWins(P,who);if(!rows.length)return '';const view=UI.tview==='list'||rows.length<3?'list':'radar',top=rows.filter(([,x])=>x.n>=2).sort((a,b)=>b[1].w/b[1].n-a[1].w/a[1].n||b[1].n-a[1].n)[0];
+ const sub=`Taux de victoire par style de jeu, sur les parties compétitives.${top?` Point fort : ${top[0]} (${pct(top[1].w,top[1].n)}).`:''}`;
+ const list=`<div class="list tlist">${rows.map(([t,x])=>`<button type="button" class="li" data-det="${det(t+' · '+(who==='me'?'tes':'ses')+' parties',dPlays(x.ps))}"><span class="lt"><b class="t1">${esc(t)}</b><span class="t3">${plural(x.w,'victoire')} sur ${plural(x.n,'partie')}</span></span><span class="tbar"><i style="width:${(x.w/x.n*100).toFixed(0)}%"></i></span><b class="tpct">${pct(x.w,x.n)}</b></button>`).join('')}</div>`;
+ return card(who==='me'?'Les styles qui te réussissent':'Les styles qui '+agr(who,'lui','lui','lui')+' réussissent',sub,`${rows.length>=3?seg('tview',[['radar','Radar'],['list','Liste']],view):''}${view==='radar'?`<div class="rwrap">${radarSVG(rows.slice(0,8))}</div>${rows.length>8?'<p class="hint">Le radar montre les 8 styles les plus joués ; la liste les montre tous.</p>':''}`:list}`)}
 function streaks(list,who){const comp=list.filter(p=>p.mode!=='coop'&&players(p).includes(who)).sort((a,b)=>-byDate(a,b));let best=0,cur=0,run=[],bestRun=[];for(const p of comp){if(winners(p).includes(who)){cur++;run.push(p);if(cur>best){best=cur;bestRun=run.slice()}}else{cur=0;run=[]}}return{best,cur,curRun:run,bestRun}}
 function versus(list,who){const m={};list.forEach(p=>{if(p.mode==='coop'||!players(p).includes(who))return;const ws=winners(p);players(p).forEach(o=>{if(o===who)return;const x=m[o]||(m[o]={n:0,me:0,them:0});x.n++;const wm=ws.includes(who),wo=ws.includes(o);if(wm&&!wo)x.me++;else if(wo&&!wm)x.them++})});return m}
 function durStats(gid){const ps=S.plays.filter(p=>p.gameId===gid&&num(p.duration)>0);const by={};ps.forEach(p=>{const n=players(p).length;(by[n]=by[n]||[]).push(num(p.duration))});const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;return{n:ps.length,avg:ps.length?avg(ps.map(p=>num(p.duration))):0,by:Object.fromEntries(Object.entries(by).map(([k,a])=>[k,{n:a.length,avg:avg(a)}]))}}
@@ -911,6 +927,7 @@ function statsOver(P,who){
  const mate=me&&Object.entries(P.filter(p=>players(p).includes(who)).reduce((m,p)=>{players(p).forEach(o=>{if(o!==who)m[o]=(m[o]||0)+1});return m},{})).sort((a,b)=>b[1]-a[1])[0];
  const line=(ic,label,val,sub)=>`<div class="rec"><span class="ri">${ic}</span><span class="lt"><span class="t3">${label}</span><b class="t1" style="font-size:16px">${val}</b></span>${sub?`<span class="t3" style="text-align:right">${sub}</span>`:''}</div>`;
  return `<div class="tiles">${tile('Parties',P.length,'','',det('Parties',dPlays(P)))}${tile('Temps de jeu',mins?durTxt(mins):'–',timed?`${durTxt(mins/timed)} en moyenne`:'','',det('Parties les plus longues',dDur(P)))}${tile('Jeux différents',games,'','',det('Jeux joués',dGames(P)))}${tile('Jours de jeu',days,`${(P.length/Math.max(1,days)).toFixed(1).replace('.',',')} parties par jour joué`,'',det('Jours de jeu',dDays(P)))}</div>`
+ +typeCard(P,who)
  +(me?card(`Bilan ${esc(deWho(who))}`,'Sur les parties compétitives de la période.',`<div class="tiles">${tile('Victoires',me.wc,me.nc?`${pct(me.wc,me.nc)} des parties`:'','',det('Victoires '+deWho(who),dPlays(wonBy(P,who),'Aucune victoire sur la période.')))}${tile('Série en cours',st.cur,st.cur>1?'victoires d’affilée':st.cur===1?'victoire':'','',det('Série en cours',dPlays(st.curRun,'Pas de série en cours.')))}${tile('Meilleure série',st.best,'victoires d’affilée','',det('Meilleure série',dPlays(st.bestRun,'Aucune série.')))}${tile('Adversaires',people,'joueurs différents','',det('Adversaires',dPeople(vs)))}</div><div>
   ${fav?line(thumb(gById(fav[0])||{name:'?'},'xs'),'Jeu le plus joué',esc(gName(fav[0])),plural(fav[1],'partie')):''}
   ${best?line(thumb(gById(best[0])||{name:'?'},'xs'),'Jeu où '+(who==='me'?'tu gagnes':agr(who,'il gagne','elle gagne','il ou elle gagne'))+' le plus',esc(gName(best[0])),`${pct(best[1].w,best[1].n)} sur ${best[1].n}`):''}
@@ -1480,7 +1497,7 @@ function arm(btn,label){if(btn.dataset.armed)return true;btn.dataset.armed='1';c
 
 /* ---------- événements ---------- */
 document.addEventListener('click',async e=>{
- const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay],[data-thm],[data-gview],[data-sem],[data-cset],[data-seopen],[data-setie],[data-secol],[data-serm],[data-gnd],[data-obp],[data-tm],[data-wt],[data-det],[data-crm],[data-ck]');
+ const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay],[data-thm],[data-gview],[data-sem],[data-cset],[data-seopen],[data-setie],[data-secol],[data-serm],[data-tview],[data-gnd],[data-obp],[data-tm],[data-wt],[data-det],[data-crm],[data-ck]');
  if(!t)return;const d=t.dataset;
  if(d.opt!==undefined){const o=pkOpts[+d.opt];closePk();if(o&&pkCb)pkCb(o.v);return}
  if(d.g){closePk();return gameDetail(d.g)}
@@ -1492,6 +1509,7 @@ document.addEventListener('click',async e=>{
  if(d.ft){UI.types=UI.types.includes(d.ft)?UI.types.filter(x=>x!==d.ft):[...UI.types,d.ft];return render()}
  if(d.fnever){UI.never=!UI.never;return render()}
  if(d.rmf){const k=d.rmf;if(k.startsWith('t:'))UI.types=UI.types.filter(x=>x!==k.slice(2));else if(k==='never')UI.never=false;else UI[k]='';return render()}
+ if(d.tview){UI.tview=d.tview;return render()}
  if(d.period){UI.period=d.period;keepUI();return render()}
  if(d.stab){UI.stab=d.stab;keepUI();render();return window.scrollTo(0,0)}
  if(d.tg){t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')!=='true');return}
