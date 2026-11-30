@@ -414,7 +414,7 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <script type="module" src="fb.js"></script>
 <script>
 {
-const APPV='v21';
+const APPV='v22';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -528,6 +528,8 @@ function avSVG(a){
 const okPhoto=v=>typeof v==='string'&&((v.startsWith('data:image/')&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<900000)||/^https:\/\/upload\.wikimedia\.org\/[^"'<>\s]+$/.test(v))?v:'';
 const prof=()=>obj(S.config.find(c=>c.id==='profile'));
 const person=id=>id==='me'?prof():(fr(id)||{});
+const gOf=id=>{const g=(person(id)||{}).gender;return g==='m'||g==='f'?g:''};
+const agr=(id,m,f,n)=>{const g=gOf(id);return g==='m'?m:g==='f'?f:n};
 const avOf=id=>{const p=person(id);return p.avatar&&typeof p.avatar==='object'?p.avatar:avRand(hsh(id))};
 function av(id,cls){const p=person(id),ph=okPhoto(p.photo),c=cls?' '+cls:'';return ph?`<span class="av${c}"><img src="${esc(ph)}" alt="" loading="lazy"></span>`:`<span class="av${c}">${avSVG(avOf(id))}</span>`}
 function drawImg(im,max,square){let w=im.naturalWidth,h=im.naturalHeight,sx=0,sy=0,sw=w,sh=h;if(!w||!h)throw new Error('image');if(square){const m=Math.min(w,h);sx=(w-m)/2;sy=(h-m)/2;sw=sh=m;w=h=m}const k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
@@ -930,8 +932,8 @@ const aAvoir=ids=>{const o=ids.filter(x=>x!=='me').map(pName),me=ids.includes('m
 const ctrOut=(id,t)=>{const cf=SH.cfg||{};return SH.mode==='counter'&&cf.elim!==false&&(SH.values[id]||[]).some(v=>String(v??'').trim()!=='')&&(t||totals())[id]<=0&&!(SH.keep||{})[id]};
 function updTotals(){updTotals0();if(SH&&SH.mode==='counter')ctrUpd()}
 function ctrUpd(){const t=totals(),cf=SH.cfg||{},out=SH.players.filter(id=>ctrOut(id,t));
- for(const id of SH.players){const o=out.includes(id),kept=t[id]<=0&&(SH.keep||{})[id]&&cf.elim!==false;document.querySelectorAll('[data-cell]').forEach(x=>{if(x.dataset.cell===id)x.closest('td').classList.toggle('out',o)});const th=document.querySelector(`th[data-pid="${CSS.escape(id)}"]`);if(th)th.classList.toggle('out',o);const e=document.getElementById('r-'+id);if(e&&(o||kept))e.innerHTML=`<b>${fmtN(t[id])}</b> · ${o?'hors jeu':'de retour'}${o?`<button type="button" class="rvb" data-act="revive" data-id="${esc(id)}">Réactiver</button>`:''}`}
- const eb=document.getElementById('endb');if(eb&&cf.elim!==false&&cf.lastOne!==false&&SH.players.length>1){const alive=SH.players.filter(id=>!out.includes(id));if(alive.length<=1){eb.hidden=false;eb.innerHTML=`<b>${alive.length?(alive[0]==='me'?'Il ne reste que toi en jeu.':(n=>`Il ne reste ${/^[aeiouyàâäéèêëîïôöùûüœæh]/i.test(n)?'qu’':'que '}${esc(n)} en jeu.`)(pName(alive[0]))):'Plus personne n’est en jeu.'}</b> <button class="link" data-act="finishSheet">Voir le résultat</button>`}}}
+ for(const id of SH.players){const o=out.includes(id),kept=t[id]<=0&&(SH.keep||{})[id]&&cf.elim!==false;document.querySelectorAll('[data-cell]').forEach(x=>{if(x.dataset.cell===id)x.closest('td').classList.toggle('out',o)});const th=document.querySelector(`th[data-pid="${CSS.escape(id)}"]`);if(th)th.classList.toggle('out',o);const e=document.getElementById('r-'+id);if(e&&(o||kept))e.innerHTML=`<b>${fmtN(t[id])}</b> · ${o?agr(id,'éliminé','éliminée','hors jeu'):'de retour'}${o?`<button type="button" class="rvb" data-act="revive" data-id="${esc(id)}">Réactiver</button>`:''}`}
+ const eb=document.getElementById('endb');if(eb&&cf.elim!==false&&cf.lastOne!==false&&SH.players.length>1){const alive=SH.players.filter(id=>!out.includes(id));if(alive.length<=1){eb.hidden=false;eb.innerHTML=`<b>${alive.length?(alive[0]==='me'?agr('me','Tu es le dernier en jeu.','Tu es la dernière en jeu.','Il ne reste que toi en jeu.'):(n=>agr(alive[0],`${esc(n)} est le dernier en jeu.`,`${esc(n)} est la dernière en jeu.`,`Il ne reste ${/^[aeiouyàâäéèêëîïôöùûüœæh]/i.test(n)?'qu’':'que '}${esc(n)} en jeu.`))(pName(alive[0]))):'Plus personne n’est en jeu.'}</b> <button class="link" data-act="finishSheet">Voir le résultat</button>`}}}
 function updTotals0(){if(!SH)return;const t=totals(),l=leaders(t),any=SH.players.some(id=>(SH.values[id]||[]).some(v=>String(v).trim()!==''));
  {const R=ranksOf(t);for(const id of SH.players){const e=document.getElementById('r-'+id);if(!e)continue;if(!any){e.textContent='';e.className='rk';continue}const r=R[id];e.innerHTML=`<b>${fmtN(t[id])}</b> · ${r===1?'1er':r+'e'}`;e.className='rk'+(r===1?' r1':'')}}for(const id of SH.players){const c=document.getElementById('t-'+id);if(c){c.textContent=fmtN(t[id]);c.classList.toggle('lead',any&&l.includes(id))}}
  const cf=SH.cfg||{};
@@ -1106,7 +1108,7 @@ function padKey(k){if(!PAD)return;
  else if(k===','){const last=e.split(/[+-]/).pop();if(PAD.fresh)e='0,';else if(!last.includes(','))e+=(last===''?'0':'')+','}
  else{e=(PAD.fresh?'':e)+k;e=e.replace(/(^|[+-])0(\d)/g,'$1$2')}
  PAD.fresh=false;PAD.exp=e.slice(0,24);padPaint()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pad]');if(b){e.preventDefault();return padKey(b.dataset.pad)}const c=e.target.closest('.sheet input[data-cell]');if(c&&SH&&ctrOut(c.dataset.cell)){e.preventDefault();toast(c.dataset.cell==='me'?'Tu es hors jeu : touche « Réactiver » sous ton nom en cas d’erreur':`${pName(c.dataset.cell)} est hors jeu : touche « Réactiver » sous son nom en cas d’erreur`);return}if(c&&!kbdPref()){e.preventDefault();if(PAD)padCommit();openPad(c.dataset.cell,+c.dataset.i)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pad]');if(b){e.preventDefault();return padKey(b.dataset.pad)}const c=e.target.closest('.sheet input[data-cell]');if(c&&SH&&ctrOut(c.dataset.cell)){e.preventDefault();toast(c.dataset.cell==='me'?`Tu es ${agr('me','éliminé','éliminée','hors jeu')} : touche « Réactiver » sous ton nom en cas d’erreur`:`${pName(c.dataset.cell)} est ${agr(c.dataset.cell,'éliminé','éliminée','hors jeu')} : touche « Réactiver » sous son nom en cas d’erreur`);return}if(c&&!kbdPref()){e.preventDefault();if(PAD)padCommit();openPad(c.dataset.cell,+c.dataset.i)}},true);
 addEventListener('hashchange',()=>{if(PAD){padCommit();closePad()}});
 /* ---------- options d'une ligne et fin de partie ---------- */
 function ranksOf(t){const l=leaders(t),others=SH.players.filter(id=>!l.includes(id)),better=(a,b)=>SH.lowerWins?a<b:a>b;return Object.fromEntries(SH.players.map(id=>[id,l.includes(id)?1:l.length+others.filter(o=>better(t[o],t[id])).length+1]))}
@@ -1282,10 +1284,10 @@ function friendForm(id){
  const isMe=id==='me',f=isMe?{...prof(),name:myName()}:fr(id);if(!f)return;
  const s=pStats(S.plays)[id],own=S.games.filter(g=>owners(g).includes(id)).sort(byName);
  const ph=okPhoto(f.photo);
- ctx={kind:'friend',id,color:isMe?'':pCol(id),avatar:avNorm(avOf(id)),photo:ph,mode:ph?'photo':'illu',sugg:avSugg(),partner:partnerOf(id)};
+ ctx={kind:'friend',id,gender:f.gender==='m'||f.gender==='f'?f.gender:'',color:isMe?'':pCol(id),avatar:avNorm(avOf(id)),photo:ph,mode:ph?'photo':'illu',sugg:avSugg(),partner:partnerOf(id)};
  const vs=s?Object.entries(s.g).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([g,n])=>[gName(g),n]):[];
  openDlg(isMe?'Ton profil':String(f.name),`<form id="ff" class="db">
-  ${card('Identité','',`<div class="avhead"><button type="button" class="avedit" id="avbtn" data-act="editAvatar" aria-label="Changer l’avatar">${avPreview()}<span class="badge2">${ICON('edit')}</span></button><label class="f">Prénom<input name="name" required maxlength="40" value="${esc(f.name)}" autocomplete="off"></label></div><label class="f">En couple avec<span id="pbtn">${partnerBtn()}</span></label><p class="hint">Les jeux d’un couple peuvent ensuite être attribués aux deux d’un seul geste.</p>`)}
+  ${card('Identité','',`<div class="avhead"><button type="button" class="avedit" id="avbtn" data-act="editAvatar" aria-label="Changer l’avatar">${avPreview()}<span class="badge2">${ICON('edit')}</span></button><label class="f">Prénom<input name="name" required maxlength="40" value="${esc(f.name)}" autocomplete="off"></label></div><label class="f">En couple avec<span id="pbtn">${partnerBtn()}</span></label><p class="hint">Les jeux d’un couple peuvent ensuite être attribués aux deux d’un seul geste.</p><div class="f">Genre${seg('gnd',[['','Non précisé'],['m','Masculin'],['f','Féminin']],ctx.gender)}</div><p class="hint">Sert seulement à accorder les phrases, par exemple « Emma est la dernière en jeu ». Non précisé : l’appli utilise des tournures neutres.</p>`)}
   ${isMe?'':card('Couleur dans les graphiques','',`<div class="chips">${PCOL.map(c=>`<button type="button" class="swatch" style="--c:${c}" data-col="${c}" aria-pressed="${ctx.color===c}" aria-label="Couleur ${c}"></button>`).join('')}</div>`)}
   ${s?card('Ses statistiques','',`<div class="tiles">${tile('Parties',s.n)}${tile('Victoires',s.wc,s.nc?pct(s.wc,s.nc):'')}</div>${vs.length?bars(vs):''}`):''}
   ${own.length?card(`${isMe?'Ta collection':'Sa collection'} (${own.length})`,'',`<div class="chips">${own.map(g=>`<button type="button" class="chip" data-g="${esc(g.id)}">${esc(g.name)}</button>`).join('')}</div>`):''}
@@ -1294,7 +1296,7 @@ function friendForm(id){
 }
 async function saveFriend(f){
  const name=String(new FormData(f).get('name')||'').trim().slice(0,40);if(!name)return toast('Indique un prénom');
- const id=ctx.id,look={avatar:avNorm(ctx.avatar),photo:ctx.mode==='photo'?okPhoto(ctx.photo):'',partner:ctx.partner||''};
+ const id=ctx.id,look={avatar:avNorm(ctx.avatar),photo:ctx.mode==='photo'?okPhoto(ctx.photo):'',partner:ctx.partner||'',gender:ctx.gender==='m'||ctx.gender==='f'?ctx.gender:''};
  const prevP=rawPartner(id);
  const data=id==='me'?{...personDoc('me'),name,...look}:{...personDoc(id),name,color:PCOL.includes(ctx.color)?ctx.color:PCOL[0],...look,createdAt:num(fr(id)?.createdAt,Date.now())};
  if(!await save(id==='me'?'config':'friends',id==='me'?'profile':id,data))return;
@@ -1330,7 +1332,7 @@ function arm(btn,label){if(btn.dataset.armed)return true;btn.dataset.armed='1';c
 
 /* ---------- événements ---------- */
 document.addEventListener('click',async e=>{
- const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay],[data-thm],[data-gview],[data-sem],[data-cset],[data-seopen],[data-setie],[data-secol],[data-serm],[data-crm],[data-ck]');
+ const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay],[data-thm],[data-gview],[data-sem],[data-cset],[data-seopen],[data-setie],[data-secol],[data-serm],[data-gnd],[data-crm],[data-ck]');
  if(!t)return;const d=t.dataset;
  if(d.opt!==undefined){const o=pkOpts[+d.opt];closePk();if(o&&pkCb)pkCb(o.v);return}
  if(d.g){closePk();return gameDetail(d.g)}
@@ -1354,6 +1356,7 @@ document.addEventListener('click',async e=>{
  if(d.cset){const a=d.cset.indexOf('|'),b=d.cset.indexOf('|',a+1),x=ctx.sheet.cats[+d.cset.slice(0,a)],f=d.cset.slice(a+1,b),v=d.cset.slice(b+1);if(!x)return;if(f==='eff'){x.count=v!=='none';x.sign=v==='sub'?-1:1}else if(f==='icon')x.icon=x.icon===v?'':v;else x[f]=v;return renderSE()}
  if(d.seopen!==undefined){ctx.seOpen=ctx.seOpen===d.seopen?'':d.seopen;return renderSE()}
  if(d.setie!==undefined){ctx.sheet.tie=d.setie;return renderSE()}
+ if(d.gnd!==undefined&&ctx.kind==='friend'){ctx.gender=d.gnd;dlg.querySelectorAll('[data-gnd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gnd===d.gnd));return}
  if(d.serm){const c=ctx.sheet;if(d.serm==='free'){c.maxRounds=0;c.perPlayer=0}else if(d.serm==='fixed'){c.perPlayer=0;c.maxRounds=c.maxRounds||5}else{c.maxRounds=0;c.perPlayer=c.perPlayer||1}return renderSE()}
  if(d.secol!==undefined){ctx.sheet.color=d.secol;return renderSE()}
  if(d.ck&&SH){const a=SH.values[d.ck]=SH.values[d.ck]||[],i=+d.i,on=!isOn(a[i]);a[i]=on?'1':'';for(let k=0;k<a.length;k++)if(a[k]===undefined)a[k]='';t.setAttribute('aria-pressed',on);updTotals();saveDraft();return}
