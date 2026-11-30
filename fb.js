@@ -12,16 +12,16 @@ const CFG = window.LUDO_FIREBASE || {};
     // games/{id}            : un jeu, owners = joueurs qui le possèdent
     // plays/{id}            : une partie, visible par son auteur et ses participants
     // invites/{code}        : une invitation
-function makeShared(FS, db, uid) {
+function makeShared(FS, db, uid, email) {
       const D = (...p) => FS.doc(db, ...p), C = (...p) => FS.collection(db, ...p);
       const userRef = D('users', uid);
       const clean = d => JSON.parse(JSON.stringify(d));
       const bg = (p, onErr) => { p.catch(onErr); return Promise.resolve(); };
       const chunks = (a, n = 30) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
       let pid = '', circle = {}, started = false;
-      const raw = { games: new Map(), plays: new Map(), people: new Map(), config: new Map(), gref: new Map(), reqIn: new Map(), reqOut: new Map() };
+      const raw = { games: new Map(), plays: new Map(), people: new Map(), config: new Map(), gref: new Map(), reqIn: new Map(), reqOut: new Map(), cat: new Map() };
       const subsGames = new Map(), subsPlays = new Map(), subsPeople = new Map();
-      const fns = { games: [], plays: [], friends: [], config: [], ext: [], gref: [], pend: [], reqs: [] }, errs = [];
+      const fns = { games: [], plays: [], friends: [], config: [], ext: [], gref: [], pend: [], reqs: [], cat: [] }, errs = [];
       const live = [];
       const toUI = v => v === pid ? 'me' : v, toDB = v => v === 'me' ? pid : v;
       const mArr = (a, f) => Array.isArray(a) ? a.map(f) : a;
@@ -57,7 +57,8 @@ function makeShared(FS, db, uid) {
           const me = ppl(pid);
           const config = [...[...raw.config.values()].filter(c => !me || c.id !== 'profile'), ...(me ? [{ ...mapDoc('people', me, toUI), id: 'profile' }] : [])];
           const gref = [...raw.gref.values()].filter(g => !raw.games.has(g.id)).map(d => mapDoc('games', d, toUI));
-          const out = { games, plays, friends, config, ext, gref, pend, reqs };
+          const cat = [...raw.cat.values()];
+          const out = { games, plays, friends, config, ext, gref, pend, reqs, cat };
           for (const k in fns) fns[k].forEach(f => f(out[k], { fromCache: false }));
           fetchMissing();
         }, 30);
@@ -104,6 +105,33 @@ function makeShared(FS, db, uid) {
         }, fail);
       }
       const gB = new Map(), pB = new Map(), peB = new Map();
+      // Catalogue commun : chaque boîte est reliée à une fiche du catalogue.
+      const CATF = ['name', 'photo', 'minPlayers', 'maxPlayers', 'duration', 'durPer', 'minAge', 'complexity', 'types', 'year', 'designer', 'publisher', 'description', 'sheet', 'teams'];
+      const catFields = g => { const o = {}; CATF.forEach(k => { if (g[k] !== undefined) o[k] = g[k]; }); return o; };
+      const nrm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      let catReady = false, linking = false, linked = false;
+      async function autoLink() {
+        if (linked || linking || !catReady || !raw.games.size) return;
+        linking = true;
+        try {
+          for (const g of [...raw.games.values()]) {
+            if (g.catalogId || g.createdBy !== uid) continue;
+            let c = [...raw.cat.values()].find(x => nrm(x.name) === nrm(g.name) && x.status !== 'refused');
+            while (c && c.status === 'merged' && c.mergedInto && raw.cat.get(c.mergedInto)) c = raw.cat.get(c.mergedInto);
+            let cid = c && c.id;
+            if (!cid) {
+              cid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+              const nd = { ...catFields(g), status: 'pending', createdBy: uid, createdAt: Date.now(), fromBox: g.id };
+              raw.cat.set(cid, { ...nd, id: cid });
+              await FS.setDoc(D('catalog', cid), clean(nd));
+            }
+            raw.games.set(g.id, { ...g, catalogId: cid });
+            await FS.updateDoc(D('games', g.id), { catalogId: cid });
+          }
+          linked = true;
+        } catch (e) { console.warn('catalogue', e); }
+        linking = false; emit();
+      }
       function refreshCircle() {
         const ids = [...new Set([pid, ...Object.keys(circle)])];
         const ch = chunks(ids).map(c => c.slice().sort().join(','));
@@ -121,6 +149,10 @@ function makeShared(FS, db, uid) {
         resub(subsPlays, ['p', 'c'], k => watchQuery(k === 'p'
           ? FS.query(C('plays'), FS.where('players', 'array-contains', pid))
           : FS.query(C('plays'), FS.where('createdBy', '==', uid)), 'plays', pB, k));
+        live.push(FS.onSnapshot(C('catalog'), s => {
+          raw.cat.clear(); s.docs.forEach(d => raw.cat.set(d.id, { ...d.data(), id: d.id })); emit(); catReady = true; autoLink();
+        }, fail));
+        FS.setDoc(D('accounts', uid), { email: String(email || ''), lastSeen: Date.now() }, { merge: true }).catch(() => {});
         live.push(FS.onSnapshot(FS.query(C('requests'), FS.where('toUid', '==', uid)), s => {
           raw.reqIn.clear(); s.docs.forEach(d => raw.reqIn.set(d.id, { ...d.data(), id: d.id })); emit();
         }, fail));
@@ -179,6 +211,7 @@ function makeShared(FS, db, uid) {
           let s, server = true;
           try { s = await FS.getDocFromServer(userRef); } catch (e) { server = false; s = await FS.getDoc(userRef).catch(() => null); }
           const d = s && s.exists() ? s.data() : null;
+          try { const b = await FS.getDoc(D('blocked', uid)); if (b.exists()) throw { code: 'blocked' }; } catch (e) { if (e && e.code === 'blocked') throw e; }
           if (d && d.v === 2 && d.pid) { pid = d.pid; circle = d.circle || {}; }
           else if (!server) throw { code: 'unavailable' };
           else {
@@ -193,6 +226,7 @@ function makeShared(FS, db, uid) {
           if (c === 'games') {
             const base = raw.games.get(id), out = mapDoc('games', d, toDB);
             out.createdBy = base && base.createdBy || uid; delete out.id; delete out.history;
+            out.catalogId = d.catalogId || (base && base.catalogId) || '';
             raw.games.set(id, { ...out, id }); emit();
             return bg(FS.setDoc(D('games', id), clean(out)), onErr);
           }
@@ -291,6 +325,61 @@ function makeShared(FS, db, uid) {
             try { const s = await FS.getDocs(C('users', uid, c)); for (const d of s.docs) await FS.deleteDoc(D('users', uid, c, d.id)).catch(() => {}); } catch (_) {}
           }
           await FS.deleteDoc(userRef);
+        },
+        // ----- catalogue, journal, administration -----
+        catFields,
+        async catalogAdd(cid, fields) {
+          const nd = { ...catFields(fields), status: 'pending', createdBy: uid, createdAt: Date.now() };
+          raw.cat.set(cid, { ...nd, id: cid }); emit();
+          await FS.setDoc(D('catalog', cid), clean(nd));
+        },
+        log(type, label, ref) {
+          const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+          FS.setDoc(D('events', id), { uid, pid, type, label: String(label || '').slice(0, 200), ref: ref || '', at: Date.now() }).catch(() => {});
+        },
+        admin: {
+          async saveCatalog(cid, fields, validate) {
+            const f = catFields(fields), upd = { ...f, updatedAt: Date.now(), ...(validate ? { status: 'ok', validatedAt: Date.now() } : {}) };
+            await FS.setDoc(D('catalog', cid), clean(upd), { merge: true });
+            const s = await FS.getDocs(FS.query(C('games'), FS.where('catalogId', '==', cid)));
+            for (const d of s.docs) await FS.updateDoc(D('games', d.id), clean(f)).catch(e => console.warn(e));
+          },
+          async setStatus(cid, status) { await FS.updateDoc(D('catalog', cid), { status, ...(status === 'ok' ? { validatedAt: Date.now() } : {}) }); },
+          async merge(from, to) {
+            const t = raw.cat.get(to); if (!t) return;
+            const s = await FS.getDocs(FS.query(C('games'), FS.where('catalogId', '==', from)));
+            for (const d of s.docs) await FS.updateDoc(D('games', d.id), clean({ ...catFields(t), catalogId: to }));
+            await FS.updateDoc(D('catalog', from), { status: 'merged', mergedInto: to });
+          },
+          async accounts() {
+            const [a, u, b] = await Promise.all([FS.getDocs(C('accounts')), FS.getDocs(C('users')), FS.getDocs(C('blocked'))]);
+            const users = new Map(u.docs.map(d => [d.id, d.data()])), blocked = new Set(b.docs.map(d => d.id));
+            const ids = [...new Set([...a.docs.map(d => d.id), ...users.keys()])];
+            const pids = ids.map(i => (users.get(i) || {}).pid).filter(Boolean), ppl = new Map();
+            for (const ch of chunks(pids)) { const q = await FS.getDocs(FS.query(C('people'), FS.where(FS.documentId(), 'in', ch))); q.docs.forEach(d => ppl.set(d.id, d.data())); }
+            const acc = new Map(a.docs.map(d => [d.id, d.data()]));
+            const out = [];
+            for (const i of ids) {
+              const us = users.get(i) || {}, p = ppl.get(us.pid) || {}, ac = acc.get(i) || {};
+              let plays = null;
+              try { if (FS.getCountFromServer) plays = (await FS.getCountFromServer(FS.query(C('plays'), FS.where('createdBy', '==', i)))).data().count; } catch (_) {}
+              out.push({ uid: i, email: ac.email || '', lastSeen: ac.lastSeen || 0, joined: us.joinedAt || us.migratedAt || 0, name: p.name || '', handle: p.handle || '', friends: Object.keys(us.circle || {}).length, plays, blocked: blocked.has(i) });
+            }
+            return out.sort((x, y) => (y.lastSeen || 0) - (x.lastSeen || 0));
+          },
+          async block(target, on) { if (on) await FS.setDoc(D('blocked', target), { at: Date.now(), by: uid }); else await FS.deleteDoc(D('blocked', target)); },
+          async events() {
+            const lim = Date.now() - 90 * 864e5;
+            try { const old = await FS.getDocs(FS.query(C('events'), FS.where('at', '<', lim))); for (const d of old.docs) await FS.deleteDoc(D('events', d.id)).catch(() => {}); } catch (_) {}
+            const q = FS.orderBy && FS.limit ? FS.query(C('events'), FS.orderBy('at', 'desc'), FS.limit(600)) : C('events');
+            const s = await FS.getDocs(q);
+            return s.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => b.at - a.at);
+          },
+          async counts() {
+            const out = {};
+            try { const d = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10); if (FS.getCountFromServer) out.plays30 = (await FS.getCountFromServer(FS.query(C('plays'), FS.where('date', '>=', d)))).data().count; } catch (_) {}
+            return out;
+          },
         },
         async findHandle(h) {
           h = api.normHandle(h); if (!api.handleOk(h)) return null;
@@ -438,7 +527,7 @@ async function boot() {
         del: (c, id, onErr) => bg(FS.deleteDoc(FS.doc(col(c), id)), onErr),
       };
     },
-    shared: uid => makeShared(FS, db, uid),
+    shared: (uid, email) => makeShared(FS, db, uid, email),
     aiEnabled: CFG.ai !== false,
     async askJSON(prompt, opts = {}) {
       if (!navigator.onLine) throw { code: 'offline' };
