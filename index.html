@@ -226,6 +226,13 @@ details code{font-size:12px;overflow-wrap:anywhere}
 .sheetbox{overflow:auto;max-height:calc(100dvh - 300px - env(safe-area-inset-top));min-height:280px;border:1px solid var(--line);border-radius:16px;background:var(--card);overscroll-behavior:contain}
 .sheet small.rk{display:block;font-size:12px;font-weight:700;color:var(--sub);min-height:16px;margin-top:1px}.sheet small.rk b{font-size:14px;font-weight:800;color:var(--ink)}.sheet small.rk.r1{color:#9a6b00}
 .sheet input[readonly]{cursor:pointer;caret-color:transparent}.sheet input.cur{background:var(--accs);box-shadow:inset 0 0 0 2px var(--acc)}
+.sheet .rbtn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;width:100%;min-height:44px}
+.sheet .rbtn .rn{flex:1;min-width:0}.sheet .rdots{color:var(--mute);padding-right:6px;display:grid}.sheet .rdots .ico{width:16px;height:16px}
+.rmenu{display:grid;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}.rmenu .li:first-child{border-top:0}
+.rmic{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;flex:none}.rmic .ico{width:20px;height:20px}
+.rmi.dng .t1,.rmi.dng .rmic{color:var(--danger)}
+.recap{display:grid;justify-items:center;text-align:center;gap:6px;padding:8px 0 18px}.rcw{display:flex;gap:6px}.rct{font-size:24px;font-weight:800;line-height:1.2}
+.rkb{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--soft);flex:none}.rkb.r1{background:var(--gold);color:#3a2a00}
 .pad.shake{animation:shk .3s}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .pad{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 30px rgba(0,0,0,.18);border-radius:20px 20px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
 .padh{display:flex;align-items:center;gap:6px}.padh b{flex:1;min-width:0;font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -358,6 +365,9 @@ body.locked nav.tabs,body.locked .fab{display:none}
  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
  <symbol id="i-grid3" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
  <symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></g></symbol>
+ <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></g></symbol>
+ <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
  <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></symbol>
  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
@@ -401,7 +411,7 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <script type="module" src="fb.js"></script>
 <script>
 {
-const APPV='v15';
+const APPV='v16';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -874,10 +884,10 @@ function renderSheet(){
  main.innerHTML=appbar(esc(gName(SH.gameId)),`${esc(SHM[SH.mode])} · ${SH.lowerWins?'le plus bas gagne':'le plus haut gagne'}`,back)+`
  <div class="sbar${run?'':' paused'}"><span class="tm" title="${run?'Chronomètre':'Chronomètre en pause'}">${ICON('clock')}<b id="chrono">${clock(elapsed())}</b></span><button class="btn ${run?'sec':''}" data-act="chrono">${run?'Pause':'Reprendre'}</button><button class="btn" data-act="finishSheet">Terminer</button></div>
  <div class="sheetbox"><table class="sheet"><thead><tr data-dragbox="x" data-dragk="players"><th></th>${SH.players.map((id,j)=>`<th data-di="${j}" data-drag title="Faire glisser pour changer l’ordre">${av(id,'sm')}${esc(pName(id))}<small class="rk" id="r-${esc(id)}"></small></th>`).join('')}</tr></thead>
- <tbody>${SH.rows.map((r,i)=>{const cf=SH.cfg||{},k=cf.cats&&cf.cats[i],meta=k?catMeta(k):'',box=k&&(k.kind==='check'||k.kind==='win');return `<tr${rowTint(k||{},i,cf)}><th><div class="rh">${k?rowHead(k):''}${k?`<span class="rn">${esc(r)}</span>`:`<input class="rl" id="rl-${i}" data-rl="${i}" value="${esc(r)}" aria-label="Nom de la ligne ${i+1}">`}</div><small class="rm" id="rem-${i}">${esc(meta)}</small></th>${SH.players.map(id=>{const v=(SH.values[id]||[])[i];return `<td>${box?`<button type="button" class="ck" id="c-${esc(id)}-${i}" data-ck="${esc(id)}" data-i="${i}" aria-pressed="${isOn(v)}" aria-label="${esc(pName(id))}, ${esc(r)}"></button>`:`<input id="c-${esc(id)}-${i}" data-cell="${esc(id)}" data-i="${i}" ${kbdPref()?'inputmode="decimal"':'readonly inputmode="none"'} autocomplete="off" value="${esc(v??'')}" aria-label="${esc(pName(id))}, ${esc(r)}">`}</td>`}).join('')}</tr>`}).join('')}</tbody>
+ <tbody>${SH.rows.map((r,i)=>{const cf=SH.cfg||{},k=cf.cats&&cf.cats[i],meta=k?catMeta(k):'',box=k&&(k.kind==='check'||k.kind==='win');return `<tr${rowTint(k||{},i,cf)}><th><button type="button" class="rh rbtn" data-act="rowMenu" data-i="${i}" aria-label="Options de ${esc(r)}">${k?rowHead(k):''}<span class="rn">${esc(r)}</span><span class="rdots">${ICON('more')}</span></button><small class="rm" id="rem-${i}">${esc(meta)}</small></th>${SH.players.map(id=>{const v=(SH.values[id]||[])[i];return `<td>${box?`<button type="button" class="ck" id="c-${esc(id)}-${i}" data-ck="${esc(id)}" data-i="${i}" aria-pressed="${isOn(v)}" aria-label="${esc(pName(id))}, ${esc(r)}"></button>`:`<input id="c-${esc(id)}-${i}" data-cell="${esc(id)}" data-i="${i}" ${kbdPref()?'inputmode="decimal"':'readonly inputmode="none"'} autocomplete="off" value="${esc(v??'')}" aria-label="${esc(pName(id))}, ${esc(r)}">`}</td>`}).join('')}</tr>`}).join('')}</tbody>
  <tfoot><tr><th>Total</th>${SH.players.map(id=>`<td id="t-${esc(id)}">0</td>`).join('')}</tr></tfoot></table></div>
  <p class="hint shint" style="margin:8px 2px 0">Fais glisser un joueur pour changer l’ordre des colonnes.${kbdPref()?' <button class="link" data-act="usePad">Revenir au pavé de l’appli</button>':''}</p><p class="note" id="endb" hidden style="margin:12px 0 0"></p>
- <div class="actions" style="margin-top:14px">${SH.cfg&&SH.cfg.fixed?'':`<button class="btn sec" data-act="addRow">${ICON('plus')}${SH.mode==='rounds'?esc((SH.cfg&&SH.cfg.roundLabel)||'Manche')+' '+(SH.rows.length+1):'Ajouter une ligne'}</button>`}<button class="btn" data-act="finishSheet">Terminer la partie</button></div>
+ <div class="actions" style="margin-top:14px">${SH.cfg&&SH.cfg.fixed?'':`<button class="btn sec" data-act="addRow">${ICON('plus')}${SH.mode==='rounds'?esc((SH.cfg&&SH.cfg.roundLabel)||'Manche')+' '+(SH.rows.length+1):'Ajouter une ligne'}</button>`}<button class="btn" data-act="finishSheet"${SH.cfg&&SH.cfg.fixed?' style="grid-column:1/-1;width:100%"':''}>Terminer la partie</button></div>
  <div style="text-align:center;margin-top:10px"><button class="btn ghost" data-act="abandonSheet" style="color:var(--danger)">Abandonner la feuille</button></div>
  ${g?'':'<p class="hint">Le jeu de cette feuille a été supprimé.</p>'}`;
  updTotals();if(PAD)padPaint();
@@ -894,10 +904,12 @@ function startSheet(){
  SH={id:uid(),gameId:g.id,players:[...UI.sp],rows,values:{},mode:s.mode==='categories'&&!s.cats.length?'rounds':s.mode,lowerWins:s.lowerWins,cfg:{cats:s.mode==='categories'?s.cats:[],roundTotal:s.mode==='rounds'?s.roundTotal:0,endScore:s.endScore,autoLast:s.autoLast,roundLabel:lab,fixed:s.mode==='rounds'&&!!nR,color:s.color,stripes:s.stripes,tie:s.tie},startedAt:Date.now(),elapsed:0,run:Date.now()};
  save('config','sheet',SH);render(true);return true;
 }
-function finishSheet(){
+function finishSheet(skip){
  if(PAD){if(!padCommit())return;closePad()}
+ if(!skip)recapRun=!!SH.run;
  pauseChrono();
  const t=totals(),any=SH.players.some(id=>(SH.values[id]||[]).some(v=>String(v).trim()!==''));
+ if(any&&!skip){render(true);return showRecap()}
  const mins=Math.max(1,Math.round(elapsed()/60000));
  render(true);
  playForm({gameId:SH.gameId,date:today(),duration:mins<600?mins:'',timed:true,players:SH.players,winners:any?leaders(t):[],scores:any?t:{},mode:'comp',sheet:{rows:SH.rows,values:SH.values}},null,true);
@@ -912,10 +924,10 @@ const totals=()=>Object.fromEntries(SH.players.map(id=>[id,(SH.values[id]||[]).r
 const winBox=()=>{const cats=(SH.cfg&&SH.cfg.cats)||[];return SH.players.filter(id=>cats.some((k,i)=>k.kind==='win'&&isOn((SH.values[id]||[])[i])))};
 function leaders(t){const ids=Object.keys(t);if(!ids.length)return[];const w=winBox();if(w.length)return w;const v=ids.map(k=>t[k]),b=SH.lowerWins?Math.min(...v):Math.max(...v);let l=ids.filter(k=>t[k]===b);const cf=SH.cfg||{},ti=(cf.cats||[]).findIndex(k=>cf.tie&&k.id===cf.tie);if(l.length>1&&ti>=0){const r=id=>cellN((SH.values[id]||[])[ti]),m=Math.max(...l.map(r));l=l.filter(id=>r(id)===m)}return l}
 function updTotals(){if(!SH)return;const t=totals(),l=leaders(t),any=SH.players.some(id=>(SH.values[id]||[]).some(v=>String(v).trim()!==''));
- {const others=SH.players.filter(id=>!l.includes(id)),better=(a,b)=>SH.lowerWins?a<b:a>b;for(const id of SH.players){const e=document.getElementById('r-'+id);if(!e)continue;if(!any){e.textContent='';e.className='rk';continue}const r=l.includes(id)?1:l.length+others.filter(o=>better(t[o],t[id])).length+1;e.innerHTML=`<b>${fmtN(t[id])}</b> · ${r===1?'1er':r+'e'}`;e.className='rk'+(r===1?' r1':'')}}for(const id of SH.players){const c=document.getElementById('t-'+id);if(c){c.textContent=fmtN(t[id]);c.classList.toggle('lead',any&&l.includes(id))}}
+ {const R=ranksOf(t);for(const id of SH.players){const e=document.getElementById('r-'+id);if(!e)continue;if(!any){e.textContent='';e.className='rk';continue}const r=R[id];e.innerHTML=`<b>${fmtN(t[id])}</b> · ${r===1?'1er':r+'e'}`;e.className='rk'+(r===1?' r1':'')}}for(const id of SH.players){const c=document.getElementById('t-'+id);if(c){c.textContent=fmtN(t[id]);c.classList.toggle('lead',any&&l.includes(id))}}
  const cf=SH.cfg||{};
  if(cf.roundTotal&&SH.mode==='rounds')SH.rows.forEach((_,i)=>{const e=document.getElementById('rem-'+i);if(!e)return;const vals=SH.players.map(id=>(SH.values[id]||[])[i]),filled=vals.filter(v=>String(v??'').trim()!=='').length,sum=vals.reduce((s,v)=>s+cellN(v),0),rem=cf.roundTotal-sum;e.className='rm'+(rem<0?' warn':filled&&rem===0?' ok':'');e.textContent=!filled?`${fmtN(cf.roundTotal)} à répartir`:rem===0?'complet':rem>0?`reste ${fmtN(rem)}`:`${fmtN(-rem)} de trop`});
- const eb=document.getElementById('endb');if(eb){const w=winBox(),hit=cf.endScore?SH.players.filter(id=>t[id]>=cf.endScore):[];eb.hidden=!hit.length&&!w.length;const allDone=cf.fixed&&SH.rows.every((_,k)=>SH.players.every(p=>String((SH.values[p]||[])[k]??'').trim()!==''));if(allDone&&!w.length&&!hit.length){eb.hidden=false;eb.innerHTML=`<b>Toutes les ${esc((cf.roundLabel||'manche').toLowerCase())}s sont jouées.</b> Touche « Terminer la partie » pour l’enregistrer.`}if(w.length)eb.innerHTML=`<b>${esc(joinFr(w.map(pName)))} ${w.length>1?'ont':'a'} coché une case de victoire.</b> Touche « Terminer la partie » pour l’enregistrer.`;else if(hit.length)eb.innerHTML=`<b>${esc(joinFr(hit.map(pName)))} ${hit.length>1?'ont':'a'} atteint ${fmtN(cf.endScore)} points.</b> La partie est terminée : touche « Terminer la partie ».`}}
+ const eb=document.getElementById('endb');if(eb){const w=winBox(),hit=cf.endScore?SH.players.filter(id=>t[id]>=cf.endScore):[];eb.hidden=!hit.length&&!w.length;const allDone=cf.fixed&&SH.rows.every((_,k)=>SH.players.every(p=>String((SH.values[p]||[])[k]??'').trim()!==''));if(allDone&&!w.length&&!hit.length){eb.hidden=false;eb.innerHTML=`<b>Toutes les ${esc((cf.roundLabel||'manche').toLowerCase())}s sont jouées.</b> <button class="link" data-act="finishSheet">Voir le résultat</button>`}if(w.length)eb.innerHTML=`<b>${esc(joinFr(w.map(pName)))} ${w.length>1?'ont':'a'} coché une case de victoire.</b> Touche « Terminer la partie » pour l’enregistrer.`;else if(hit.length)eb.innerHTML=`<b>${esc(joinFr(hit.map(pName)))} ${hit.length>1?'ont':'a'} atteint ${fmtN(cf.endScore)} points.</b> La partie est terminée : touche « Terminer la partie ».`}}
 async function aiFill(btn,exact){
  const name=(exact||$('#gname').value).trim(),box=$('#ai');if(!name){toast('Tape d’abord le nom du jeu');return}
  if(aiCtl)aiCtl.abort();aiCtl=new AbortController();const sig=aiCtl.signal;
@@ -1086,6 +1098,31 @@ function padKey(k){if(!PAD)return;
  PAD.fresh=false;PAD.exp=e.slice(0,24);padPaint()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pad]');if(b){e.preventDefault();return padKey(b.dataset.pad)}const c=e.target.closest('.sheet input[data-cell]');if(c&&!kbdPref()){e.preventDefault();if(PAD)padCommit();openPad(c.dataset.cell,+c.dataset.i)}},true);
 addEventListener('hashchange',()=>{if(PAD){padCommit();closePad()}});
+/* ---------- options d'une ligne et fin de partie ---------- */
+function ranksOf(t){const l=leaders(t),others=SH.players.filter(id=>!l.includes(id)),better=(a,b)=>SH.lowerWins?a<b:a>b;return Object.fromEntries(SH.players.map(id=>[id,l.includes(id)?1:l.length+others.filter(o=>better(t[o],t[id])).length+1]))}
+const rowFilled=i=>SH.players.some(p=>String((SH.values[p]||[])[i]??'').trim()!=='');
+function rowMenu(i){if(!SH||i>=SH.rows.length)return;if(PAD){if(!padCommit())return;closePad()}
+ const k=SH.cfg&&SH.cfg.cats&&SH.cfg.cats[i],box=k&&(k.kind==='check'||k.kind==='win'),rounds=SH.mode==='rounds',lab=rounds?'manche':'ligne',f=rowFilled(i);
+ const it=(act,ic,t,sub,danger)=>`<button type="button" class="li rmi${danger?' dng':''}" data-act="${act}" data-i="${i}"><span class="rmic">${ICON(ic)}</span><span class="lt"><b class="t1">${t}</b>${sub?`<span class="t3">${sub}</span>`:''}</span></button>`;
+ pkOpts=[];pkCb=null;
+ pkd.innerHTML=`<div class="dh"><h2>${esc(SH.rows[i])}</h2><button class="x" data-act="pkClose" aria-label="Fermer">${ICON('x')}</button></div><div class="db"><div class="rmenu">
+ ${box?'':it('rowEnter','edit',f?'Modifier les scores':'Saisir les scores','Ouvre le pavé sur cette '+lab)}
+ ${it('rowRename','list','Renommer','')}
+ ${f?it('rowClear','undo',`Effacer les scores`,`Vide la ${lab} sans la supprimer`):''}
+ ${rounds&&!(SH.cfg&&SH.cfg.fixed)&&SH.rows.length>1?it('rowDel','trash',`Supprimer la ${lab}`,'Les manches suivantes sont renumérotées',true):''}
+ </div></div>`;show(pkd)}
+function rowRename(i){pkd.innerHTML=`<div class="dh"><h2>Renommer</h2><button class="x" data-act="pkClose" aria-label="Fermer">${ICON('x')}</button></div><div class="db"><label class="f">Nom<input id="rowname" value="${esc(SH.rows[i])}" maxlength="40"></label></div><div class="df"><button class="btn sec" data-act="pkClose">Annuler</button><button class="btn" data-act="rowRenameOk" data-i="${i}">Valider</button></div>`;const x=$('#rowname');if(x){x.focus();x.select()}}
+function rowDelete(i){const lab=(SH.cfg&&SH.cfg.roundLabel)||'Manche',re=new RegExp('^'+lab.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' \\d+$');SH.rows.splice(i,1);for(const p of Object.keys(SH.values)){const a=SH.values[p];if(Array.isArray(a)&&a.length>i)a.splice(i,1)}SH.rows=SH.rows.map((r,k)=>re.test(r)?lab+' '+(k+1):r)}
+let recapRun=false;
+function showRecap(){
+ const t=totals(),r=ranksOf(t),ids=[...SH.players].sort((a,b)=>r[a]-r[b]||(SH.lowerWins?t[a]-t[b]:t[b]-t[a])),w=ids.filter(id=>r[id]===1),best=t[w[0]],wb=winBox();
+ const played=SH.rows.filter((_,i)=>rowFilled(i)).length,lab=SH.mode==='rounds'?((SH.cfg&&SH.cfg.roundLabel)||'Manche').toLowerCase():'';
+ const head=w.length>1?`Égalité entre ${esc(joinFr(w.map(pName)))}`:(w[0]==='me'?'Tu gagnes':`${esc(pName(w[0]))} gagne`);
+ pkOpts=[];pkCb=null;
+ pkd.innerHTML=`<div class="dh"><h2>Fin de la partie</h2><button class="x" data-act="recapBack" aria-label="Revenir à la feuille">${ICON('x')}</button></div><div class="db">
+ <div class="recap"><div class="rcw">${w.slice(0,3).map(id=>av(id,'lg')).join('')}</div><b class="rct">${head}</b><span class="t3">${wb.length?'Case de victoire cochée':`${fmtN(best)} point${Math.abs(best)>1?'s':''}`} · ${clock(elapsed())}${lab&&played?` · ${played} ${lab}${played>1?'s':''}`:''}</span></div>
+ <div class="list">${ids.map(id=>`<div class="li" style="cursor:default"><span class="rkb${r[id]===1?' r1':''}">${r[id]}</span>${av(id,'sm')}<span class="lt"><b class="t1">${esc(pName(id))}</b>${r[id]>1&&!wb.length?`<span class="t3">${t[id]-best>0?'+':''}${fmtN(t[id]-best)} par rapport au 1er</span>`:''}</span><b style="font-size:20px;font-variant-numeric:tabular-nums">${fmtN(t[id])}</b></div>`).join('')}</div>
+ </div><div class="df"><button class="btn sec" data-act="recapBack">Revenir à la feuille</button><button class="btn" data-act="recapSave">Enregistrer la partie</button></div>`;show(pkd);pkd.scrollTop=0}
 /* ---------- glisser-déposer ---------- */
 let drg=null;
 document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-drag]');if(!h||e.button>0)return;const it=h.closest('[data-di]'),box=it&&it.parentElement;if(!box||!box.dataset.dragbox)return;e.preventDefault();drg={it,box,ax:box.dataset.dragbox,x0:e.clientX,y0:e.clientY,from:+it.dataset.di,to:+it.dataset.di,moved:false,id:e.pointerId};try{h.setPointerCapture(e.pointerId)}catch(_){}});
@@ -1347,6 +1384,14 @@ document.addEventListener('click',async e=>{
   case 'rmCat':{t.closest('.catrow').remove();if(!dlg.querySelector('#cats .catrow'))setCats([]);return numberCats()}
   case 'aiSheet':return aiSheet(t);
   case 'sheetEditor':return sheetEditor();
+  case 'rowMenu':return rowMenu(+d.i);
+  case 'rowEnter':{closePk();const i=+d.i,id=SH.players.find(p=>String((SH.values[p]||[])[i]??'').trim()==='')||SH.players[0];if(kbdPref()){const c=document.getElementById(`c-${id}-${i}`);if(c)c.focus()}else openPad(id,i);return}
+  case 'rowRename':return rowRename(+d.i);
+  case 'rowRenameOk':{const v=($('#rowname').value||'').trim().slice(0,40);if(v){SH.rows[+d.i]=v;saveDraft()}closePk();return render(true)}
+  case 'rowClear':{const i=+d.i;for(const p of SH.players){const a=SH.values[p];if(Array.isArray(a)&&a.length>i)a[i]=''}saveDraft();closePk();toast('Scores effacés');return render(true)}
+  case 'rowDel':{if(!arm(t,'Touche encore pour supprimer'))return;rowDelete(+d.i);saveDraft();closePk();toast('Manche supprimée');return render(true)}
+  case 'recapBack':{closePk();if(recapRun&&SH&&!SH.run){SH.run=Date.now();save('config','sheet',SH)}return render(true)}
+  case 'recapSave':{closePk();return finishSheet(true)}
   case 'leaveGo':{leaveOK=true;closePk();location.hash=d.h||'accueil';return}
   case 'usePad':{try{localStorage.removeItem('ludo-kbd')}catch(e){}return render(true)}
   case 'cadd':{const n=normCat({name:''});ctx.sheet.cats.push(n);ctx.seOpen=n.id;renderSE();const i=pkd.querySelectorAll('[data-cf$="|name"]');i[i.length-1].focus();return}
