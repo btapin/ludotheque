@@ -23,6 +23,7 @@ service cloud.firestore {
       allow update: if signed() && (
         // le joueur relié à ce compte (un pseudo doit lui appartenir)
         (resource.data.uid == me() && (request.resource.data.get('handle', '') == resource.data.get('handle', '')
+          || request.resource.data.get('handle', '') == ''
           || getAfter(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == me()))
         // son créateur, tant que personne ne s'y est relié
         || (resource.data.uid == '' && resource.data.createdBy == me() && request.resource.data.uid == '')

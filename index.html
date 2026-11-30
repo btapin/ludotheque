@@ -432,7 +432,7 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <script type="module" src="fb.js"></script>
 <script>
 {
-const APPV='v27';
+const APPV='v28';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1456,7 +1456,7 @@ function settings(){
   <button class="li" data-f="me" style="background:var(--card);border:1px solid var(--line);border-radius:18px">${av('me','lg')}<span class="lt"><b class="t1">${esc(myName())}</b><span class="t3">Modifier ton prénom, ton avatar, ton couple</span></span>${ICON('chev')}</button>
   ${card('Apparence','',seg('thm',[['system','Système'],['light','Clair'],['dark','Sombre']],(()=>{try{return localStorage.getItem('ludo-theme')||'system'}catch(e){return 'system'}})()))}
   ${!isStandalone()?card('Application','Installe Ludothèque sur ton téléphone pour l’ouvrir depuis son icône, en plein écran.',`<button type="button" class="btn sec wide" data-act="instShow">Installer l’application</button>`):''}
-  ${typeof user!=='undefined'&&user?card('Compte',`Connecté avec ${esc(user.email||'')}.`,`<button type="button" class="btn sec" data-act="logout">Se déconnecter</button>`):''}
+  ${typeof user!=='undefined'&&user?card('Compte',`Connecté avec ${esc(user.email||'')}.`,`<button type="button" class="btn sec" data-act="logout">Se déconnecter</button><button type="button" class="btn danger wide" data-act="delAccount">Supprimer mon compte</button>`):''}
   ${card('Sauvegarde','Copie ce texte et garde-le dans tes notes : il contient tous tes jeux, joueurs et parties.',`<textarea id="exp" rows="3" readonly aria-label="Texte de sauvegarde">${esc(data)}</textarea><button type="button" class="btn sec" data-act="copy">Copier la sauvegarde</button>`)}
   ${card('Restaurer','Colle une sauvegarde : les éléments sont ajoutés ou mis à jour, rien n’est effacé.',`<textarea id="imp" rows="3" placeholder="Colle ici le texte de sauvegarde" aria-label="Texte à restaurer"></textarea><button type="button" class="btn sec" data-act="import">Importer</button>`)}
   <p class="hint" style="text-align:center">Ludothèque · version ${APPV}</p>
@@ -1532,6 +1532,9 @@ document.addEventListener('click',async e=>{
   case 'close':return closeDlg();
   case 'pkClose':if(ctx.kind==='game'&&ctx.sheetBak){ctx.sheet=JSON.parse(ctx.sheetBak);ctx.sheetBak=null}return closePk();
   case 'settings':return settings();
+  case 'delAccount':{closeDlg();pkOpts=[];pkCb=null;pkd.innerHTML=`<div class="dh"><h2>Supprimer mon compte</h2><button class="x" data-act="pkClose" aria-label="Fermer">${ICON('x')}</button></div><div class="db"><p style="margin:0">Ton compte, ton pseudo et ton adresse e-mail seront supprimés. Tu ne pourras plus te connecter.</p><p style="margin:0">${SHR()?'Pour tes amis, tu restes présent dans vos parties et leurs statistiques, sous ton prénom, comme un joueur sans compte.':'Toutes tes données seront effacées.'}</p><p class="note" style="margin:0">Cette action est définitive.</p><label class="f">Ton mot de passe, pour confirmer<input id="delpw" type="password" autocomplete="current-password"></label><p id="delmsg" class="hint" role="alert" style="color:var(--danger)"></p></div><div class="df"><button class="btn sec" data-act="pkClose">Annuler</button><button class="btn danger" data-act="delAccountGo">Supprimer définitivement</button></div>`;show(pkd);return}
+  case 'delAccountGo':{const pw=($('#delpw')||{}).value||'',m=$('#delmsg');if(!pw){m.textContent='Indique ton mot de passe.';return}if(!arm(t,'Touche encore pour confirmer la suppression'))return;t.disabled=true;m.textContent='Suppression en cours…';
+   try{await FB.deleteAccount(pw,SHR());closePk();toast('Ton compte a été supprimé')}catch(e){t.disabled=false;const c=String(e&&e.code||'');m.textContent=/wrong-password|invalid-credential/.test(c)?'Mot de passe incorrect.':c.includes('too-many')?'Trop d’essais, réessaie dans quelques minutes.':'La suppression a échoué ('+(c||'erreur')+').'}return}
   case 'instGo':return instGo();
   case 'instOff':{try{localStorage.setItem('ludo-install-off','1')}catch(e){}const b=document.getElementById('instb');if(b)b.remove();return}
   case 'instShow':{try{localStorage.removeItem('ludo-install-off')}catch(e){}closeDlg();return instGo()}

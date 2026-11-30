@@ -277,6 +277,21 @@ function makeShared(FS, db, uid) {
           await b.commit();
           raw.people.set(pid, { ...me, handle: h }); emit();
         },
+        // Suppression du compte : le joueur reste dans les parties de ses amis, sans pseudo ni compte relié.
+        async wipe() {
+          api.stop();
+          let me = raw.people.get(pid);
+          if (!me && pid) { const s = await FS.getDoc(D('people', pid)); me = s.exists() ? s.data() : {}; }
+          if (me && me.handle) await FS.deleteDoc(D('handles', me.handle)).catch(() => {});
+          if (pid) await FS.updateDoc(D('people', pid), { uid: '', handle: '', deletedAt: Date.now() }).catch(() => {});
+          for (const q of [FS.query(C('requests'), FS.where('from', '==', uid)), FS.query(C('requests'), FS.where('toUid', '==', uid))]) {
+            try { const s = await FS.getDocs(q); for (const d of s.docs) await FS.deleteDoc(D('requests', d.id)).catch(() => {}); } catch (_) {}
+          }
+          for (const c of ['config', 'games', 'plays', 'friends']) {
+            try { const s = await FS.getDocs(C('users', uid, c)); for (const d of s.docs) await FS.deleteDoc(D('users', uid, c, d.id)).catch(() => {}); } catch (_) {}
+          }
+          await FS.deleteDoc(userRef);
+        },
         async findHandle(h) {
           h = api.normHandle(h); if (!api.handleOk(h)) return null;
           const s = await FS.getDoc(D('handles', h)); if (!s.exists()) return null;
@@ -407,6 +422,12 @@ async function boot() {
     signUp: (e, p) => AU.createUserWithEmailAndPassword(auth, e, p),
     reset: e => AU.sendPasswordResetEmail(auth, e),
     signOut: () => AU.signOut(auth),
+    async deleteAccount(pw, sh) {
+      const u = auth.currentUser; if (!u) throw { code: 'auth/no-current-user' };
+      await AU.reauthenticateWithCredential(u, AU.EmailAuthProvider.credential(u.email, pw));
+      if (sh) await sh.wipe();
+      await AU.deleteUser(u);
+    },
     store(uid) {
       const col = c => FS.collection(db, 'users', uid, c);
       // Les écritures sont appliquées tout de suite en local, puis envoyées dès que le réseau le permet.
