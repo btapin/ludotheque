@@ -414,7 +414,7 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <script type="module" src="fb.js"></script>
 <script>
 {
-const APPV='v22';
+const APPV='v23';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -754,6 +754,7 @@ function launchGame(id){if(SH||draft()){closeDlg();toast('Une feuille est déjà
 /* ---------- statistiques ---------- */
 const STABS=[['all','Tout'],['over','Résumé'],['activity','Activité'],['games','Jeux'],['people','Joueurs'],['records','Records'],['time','Durées']];
 const whoName=id=>id==='me'?'toi':pName(id);
+const deWho=id=>{const n=whoName(id);return (/^[aeiouyàâäéèêëîïôöùûüœæh]/i.test(n)?'d’':'de ')+n};
 const whoCap=id=>id==='me'?'Toi':pName(id);
 function streaks(list,who){const comp=list.filter(p=>p.mode!=='coop'&&players(p).includes(who)).sort((a,b)=>-byDate(a,b));let best=0,cur=0;for(const p of comp){if(winners(p).includes(who)){cur++;best=Math.max(best,cur)}else cur=0}return{best,cur}}
 function versus(list,who){const m={};list.forEach(p=>{if(p.mode==='coop'||!players(p).includes(who))return;const ws=winners(p);players(p).forEach(o=>{if(o===who)return;const x=m[o]||(m[o]={n:0,me:0,them:0});x.n++;const wm=ws.includes(who),wo=ws.includes(o);if(wm&&!wo)x.me++;else if(wo&&!wm)x.them++})});return m}
@@ -786,12 +787,12 @@ function statsOver(P,who){
  const mate=me&&Object.entries(P.filter(p=>players(p).includes(who)).reduce((m,p)=>{players(p).forEach(o=>{if(o!==who)m[o]=(m[o]||0)+1});return m},{})).sort((a,b)=>b[1]-a[1])[0];
  const line=(ic,label,val,sub)=>`<div class="rec"><span class="ri">${ic}</span><span class="lt"><span class="t3">${label}</span><b class="t1" style="font-size:16px">${val}</b></span>${sub?`<span class="t3" style="text-align:right">${sub}</span>`:''}</div>`;
  return `<div class="tiles">${tile('Parties',P.length)}${tile('Temps de jeu',mins?durTxt(mins):'–',timed?`${durTxt(mins/timed)} en moyenne`:'')}${tile('Jeux différents',games)}${tile('Jours de jeu',days,`${(P.length/Math.max(1,days)).toFixed(1).replace('.',',')} parties par jour joué`)}</div>`
- +(me?card(`Bilan de ${esc(whoName(who))}`,'Sur les parties compétitives de la période.',`<div class="tiles">${tile('Victoires',me.wc,me.nc?`${pct(me.wc,me.nc)} des parties`:'')}${tile('Série en cours',st.cur,st.cur>1?'victoires d’affilée':st.cur===1?'victoire':'')}${tile('Meilleure série',st.best,'victoires d’affilée')}${tile('Adversaires',people,'joueurs différents')}</div><div>
+ +(me?card(`Bilan ${esc(deWho(who))}`,'Sur les parties compétitives de la période.',`<div class="tiles">${tile('Victoires',me.wc,me.nc?`${pct(me.wc,me.nc)} des parties`:'')}${tile('Série en cours',st.cur,st.cur>1?'victoires d’affilée':st.cur===1?'victoire':'')}${tile('Meilleure série',st.best,'victoires d’affilée')}${tile('Adversaires',people,'joueurs différents')}</div><div>
   ${fav?line(thumb(gById(fav[0])||{name:'?'},'xs'),'Jeu le plus joué',esc(gName(fav[0])),plural(fav[1],'partie')):''}
-  ${best?line(thumb(gById(best[0])||{name:'?'},'xs'),'Jeu où '+(who==='me'?'tu gagnes':'il ou elle gagne')+' le plus',esc(gName(best[0])),`${pct(best[1].w,best[1].n)} sur ${best[1].n}`):''}
-  ${nem?line(av(nem[0],'md'),'Némésis : la personne qui '+(who==='me'?'te':'le ou la')+' bat le plus',esc(whoCap(nem[0])),`${plural(nem[1].them,'défaite')}`):''}
+  ${best?line(thumb(gById(best[0])||{name:'?'},'xs'),'Jeu où '+(who==='me'?'tu gagnes':agr(who,'il gagne','elle gagne','il ou elle gagne'))+' le plus',esc(gName(best[0])),`${pct(best[1].w,best[1].n)} sur ${best[1].n}`):''}
+  ${nem?line(av(nem[0],'md'),'Némésis : la personne qui '+(who==='me'?'te':agr(who,'le','la','le ou la'))+' bat le plus',esc(whoCap(nem[0])),`${plural(nem[1].them,'défaite')}`):''}
   ${vic?line(av(vic[0],'md'),'Victime préférée',esc(whoCap(vic[0])),`${plural(vic[1].me,'victoire')}`):''}
-  ${mate?line(av(mate[0],'md'),'Partenaire de jeu le plus fréquent',esc(whoCap(mate[0])),`${plural(mate[1],'partie')}`):''}
+  ${mate?line(av(mate[0],'md'),agr(mate[0],'Partenaire de jeu le plus fréquent','Partenaire de jeu la plus fréquente','Partenaire de jeu n° 1'),esc(whoCap(mate[0])),`${plural(mate[1],'partie')}`):''}
  </div>`):'');
 }
 function statsActivity(P,who){
@@ -838,8 +839,8 @@ function statsPeople(P,who){
  const st=ids.map(i=>[i,streaks(P,i).best]).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,6);
  const sc={};P.forEach(p=>{const s=obj(p.scores);Object.entries(s).forEach(([i,v])=>{v=num(v,NaN);if(!Number.isFinite(v))return;const g=gById(p.gameId);(sc[i]=sc[i]||[]).push(v)})});
  return card('Classement','Taux de victoire sur les parties compétitives (hors coopératif).',`<div>${lead.map(([id,s],i)=>`<button class="li" data-f="${esc(id)}" style="padding:10px 0;border-top:${i?'1px solid var(--line)':'0'}"><span class="rank${i===0?' r1':''}">${i+1}</span>${av(id,'md')}<span class="lt"><b class="t1" style="font-size:16px">${esc(whoCap(id))}</b><span class="t3">${plural(s.wc,'victoire')} sur ${plural(s.nc,'partie')}</span></span><span class="pctv">${pct(s.wc,s.nc)}</span></button>`).join('')||'<p class="hint">Aucune partie compétitive sur la période.</p>'}</div>`)
- +card('Duel','Choisis deux joueurs pour comparer leurs victoires quand ils jouent ensemble.',duel)
- +(vrows.length?card(`Face à face de ${esc(whoName(who))}`,'Pour chaque adversaire : parties ensemble, puis qui a gagné.',`<div class="scroll"><table class="tb"><thead><tr><th>Adversaire</th><th class="n">Parties</th><th class="n">${who==='me'?'Toi':esc(whoCap(who))}</th><th class="n">Lui/elle</th></tr></thead><tbody>${vrows.map(([o,x])=>`<tr><td><span style="display:inline-flex;align-items:center;gap:8px">${av(o,'sm')}${esc(whoCap(o))}</span></td><td class="n">${x.n}</td><td class="n"><b>${x.me}</b></td><td class="n">${x.them}</td></tr>`).join('')}</tbody></table></div>`):'')
+ +card('Duel','Choisis deux personnes pour comparer leurs victoires sur leurs parties en commun.',duel)
+ +(vrows.length?card(`Face à face ${esc(deWho(who))}`,'Pour chaque adversaire : parties ensemble, puis qui a gagné.',`<div class="scroll"><table class="tb"><thead><tr><th>Adversaire</th><th class="n">Parties</th><th class="n">${who==='me'?'Toi':esc(whoCap(who))}</th><th class="n">En face</th></tr></thead><tbody>${vrows.map(([o,x])=>`<tr><td><span style="display:inline-flex;align-items:center;gap:8px">${av(o,'sm')}${esc(whoCap(o))}</span></td><td class="n">${x.n}</td><td class="n"><b>${x.me}</b></td><td class="n">${x.them}</td></tr>`).join('')}</tbody></table></div>`):'')
  +(st.length?card('Plus longues séries de victoires','Victoires d’affilée sur les parties compétitives.',bars(st.map(([i,n])=>[whoCap(i),n,pCol(i),av(i,'sm')]))):'');
 }
 function statsRecords(P,who){
