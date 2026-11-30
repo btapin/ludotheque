@@ -55,7 +55,7 @@ function makeShared(FS, db, uid) {
           });
           const ext = [...raw.people.values()].filter(p => p.id !== pid && (!circle[p.id] || circle[p.id].pending)).map(p => ({ ...mapDoc('people', p, toUI), linked: !!p.uid }));
           const me = ppl(pid);
-          const config = [...raw.config.values(), ...(me ? [{ ...mapDoc('people', me, toUI), id: 'profile' }] : [])];
+          const config = [...[...raw.config.values()].filter(c => !me || c.id !== 'profile'), ...(me ? [{ ...mapDoc('people', me, toUI), id: 'profile' }] : [])];
           const gref = [...raw.gref.values()].filter(g => !raw.games.has(g.id)).map(d => mapDoc('games', d, toUI));
           const out = { games, plays, friends, config, ext, gref, pend, reqs };
           for (const k in fns) fns[k].forEach(f => f(out[k], { fromCache: false }));
