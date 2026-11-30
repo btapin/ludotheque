@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "ma-ludotheque",
+    "site": "maludotheque",
     "public": ".",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "LISEZMOI.md", "README.md", "firestore.rules"],
     "headers": [

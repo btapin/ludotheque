@@ -1,4 +1,4 @@
-# Publie l'application sur https://ma-ludotheque.web.app à chaque mise à jour.
+# Publie l'application sur https://maludotheque.web.app à chaque mise à jour.
 name: Publication Firebase Hosting
 on:
   push:
