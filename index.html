@@ -414,7 +414,7 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <script type="module" src="fb.js"></script>
 <script>
 {
-const APPV='v23';
+const APPV='v24';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -444,6 +444,7 @@ const gName=id=>gById(id)?String(gById(id).name):'Jeu supprimé';
 const owners=g=>{const o=[...new Set(arr(g&&g.owners))];return o.length?o:[typeof(g&&g.owner)==='string'&&g.owner?g.owner:'me']};
 const joinFr=l=>l.length<2?(l[0]||''):l.slice(0,-1).join(', ')+' et '+l[l.length-1];
 const ownTxt=ids=>ids.includes('me')?(ids.length===1?'Ma collection':'À moi et '+joinFr(ids.filter(i=>i!=='me').map(pName))):'Chez '+joinFr(ids.map(pName));
+const hasOther=g=>{const p=partnerOf('me');return owners(g).some(i=>i!=='me'&&i!==p)};
 const mineOnly=ids=>ids.length===1&&ids[0]==='me';
 const peopleIds=()=>['me',...S.friends.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'fr')).map(f=>f.id)];
 const rawPartner=id=>str(obj(id==='me'?S.config.find(c=>c.id==='profile'):fr(id)).partner,80);
@@ -581,7 +582,7 @@ function render(force){
 /* ---------- jeux ---------- */
 const NPS=[['','Tous'],['1','Solo'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6+']];
 const npOk=(g,np)=>!np||(np==='6'?num(g.maxPlayers,0)>=6:(num(g.minPlayers,1)<=+np&&+np<=num(g.maxPlayers,99)));
-function ownMatch(g,v){const o=owners(g);if(!v)return true;if(v==='mine')return o.includes('me');if(v==='friends')return !o.includes('me');if(v.startsWith('p:'))return o.includes(v.slice(2));if(v.startsWith('c:')){const [a,b]=v.slice(2).split('|');return o.includes(a)&&o.includes(b)}return true}
+function ownMatch(g,v){const o=owners(g);if(!v)return true;if(v==='mine')return o.includes('me');if(v==='friends')return hasOther(g);if(v.startsWith('p:'))return o.includes(v.slice(2));if(v.startsWith('c:')){const [a,b]=v.slice(2).split('|');return o.includes(a)&&o.includes(b)}return true}
 function ownOpts(){const set=new Set();S.games.forEach(g=>owners(g).forEach(o=>set.add(o)));return [['','Tous les jeux'],['mine','Mes jeux'],['friends','Jeux des amis'],...couples().map(([a,b])=>['c:'+a+'|'+b,pName(a)+' et '+pName(b)]),...[...set].filter(o=>o!=='me'&&(fr(o))).map(o=>['p:'+o,'Chez '+pName(o)])]}
 const FDEF=()=>[
  ['np','Nombre de joueurs',[['','Peu importe'],['1','Solo'],['2','2 joueurs'],['3','3 joueurs'],['4','4 joueurs'],['5','5 joueurs'],['6','6 et plus']]],
@@ -591,7 +592,7 @@ const FDEF=()=>[
 const SORTS=[['name','Nom'],['most','Plus joués'],['recent','Joués récemment'],['never','Jamais joués d’abord'],['short','Plus courts'],['long','Plus longs'],['simple','Plus simples'],['complex','Plus complexes'],['added','Ajoutés récemment']];
 function filtered(){
  const gs=gStats(),dur=num(UI.dur),age=num(UI.age),cx=num(UI.cx),q=normTxt(UI.q.trim());
- const list=S.games.filter(g=>(!q||normTxt(g.name).includes(q))&&npOk(g,UI.np)&&(UI.gtab==='others'?!owners(g).includes('me'):owners(g).includes('me'))&&(!dur||(num(g.duration)&&boxDur(g,UI.np&&UI.np!=='6'?+UI.np:num(g.minPlayers,1))<=dur))&&(!age||num(g.minAge)<=age)&&(!cx||Math.round(num(g.complexity))===cx)&&(!UI.types.length||UI.types.every(t=>arr(g.types).includes(t)))&&(!UI.never||!gs[g.id]));
+ const list=S.games.filter(g=>(!q||normTxt(g.name).includes(q))&&npOk(g,UI.np)&&(UI.gtab==='others'?hasOther(g):owners(g).includes('me'))&&(!dur||(num(g.duration)&&boxDur(g,UI.np&&UI.np!=='6'?+UI.np:num(g.minPlayers,1))<=dur))&&(!age||num(g.minAge)<=age)&&(!cx||Math.round(num(g.complexity))===cx)&&(!UI.types.length||UI.types.every(t=>arr(g.types).includes(t)))&&(!UI.never||!gs[g.id]));
  const st=g=>gs[g.id]||{n:0,last:''};
  const sorts={name:byName,most:(a,b)=>st(b).n-st(a).n||byName(a,b),recent:(a,b)=>st(b).last.localeCompare(st(a).last)||byName(a,b),never:(a,b)=>(st(a).n?1:0)-(st(b).n?1:0)||st(a).last.localeCompare(st(b).last)||byName(a,b),long:(a,b)=>num(b.duration)-num(a.duration),simple:(a,b)=>num(a.complexity,9)-num(b.complexity,9)||byName(a,b),complex:(a,b)=>num(b.complexity)-num(a.complexity)||byName(a,b),short:(a,b)=>num(a.duration,9999)-num(b.duration,9999),added:(a,b)=>num(b.createdAt)-num(a.createdAt)};
  list.sort(sorts[UI.sort]||byName);
@@ -609,14 +610,14 @@ function gameList(list,gs,noOwn){return UI.gview==='grid'?`<div class="ggrid">${
 function renderGames(){
  const head=appbar('Jeux');
  if(!S.games.length){main.innerHTML=head+empty('Commence ta ludothèque','Tape le nom d’un jeu : ses infos et la photo de la boîte peuvent être retrouvées automatiquement. Tu peux aussi ajouter les jeux de tes amis.',`<button class="btn" data-act="newGame">${ICON('plus')}Ajouter un jeu</button>`);return}
- const mineN=S.games.filter(g=>owners(g).includes('me')).length,othN=S.games.length-mineN,oth=UI.gtab==='others';
+ const mineN=S.games.filter(g=>owners(g).includes('me')).length,othN=S.games.filter(hasOther).length,oth=UI.gtab==='others';
  const {list,gs}=filtered(),n=activeCount(),total=oth?othN:mineN;
  const tabs=`<div class="seg" style="margin-bottom:14px">${[['mine','Mes jeux',mineN],['others','Autres jeux',othN]].map(([k,t,c])=>`<button type="button" data-gtab="${k}" aria-pressed="${UI.gtab===k}">${t}<span class="cnt">${c}</span></button>`).join('')}</div>`;
  const fab=oth?`<button class="fab" data-act="newFriendGame">${ICON('plus')}Ajouter le jeu d’un ami</button>`:`<button class="fab" data-act="newGame">${ICON('plus')}Ajouter un jeu</button>`;
  if(!total){main.innerHTML=head+tabs+(oth?empty('Aucun jeu d’ami pour l’instant','Ajoute les jeux de tes amis pour pouvoir les noter dans tes parties et tes statistiques.',`<button class="btn" data-act="newFriendGame">${ICON('plus')}Ajouter le jeu d’un ami</button>`):empty('Ta collection est vide','Ajoute tes propres jeux ici.',`<button class="btn" data-act="newGame">${ICON('plus')}Ajouter un jeu</button>`));return}
  let body;
  if(!list.length)body=empty('Aucun jeu ne correspond','Élargis un critère pour retrouver tes jeux.','<button class="btn sec" data-act="reset">Tout afficher</button>');
- else if(oth){const grp={};list.forEach(g=>{const o=owners(g),k=o.slice().sort().join('|');(grp[k]=grp[k]||{o,games:[]}).games.push(g)});body=Object.values(grp).sort((a,b)=>ownTxt(a.o).localeCompare(ownTxt(b.o),'fr')).map(x=>`<div class="ghead">${avStack(x.o)}<h2>${esc(ownTxt(x.o))}</h2><span class="t3">${jeux(x.games.length)}</span></div>${gameList(x.games,gs,true)}`).join('')}
+ else if(oth){const grp={},mp=partnerOf('me');list.forEach(g=>{const o=owners(g).filter(i=>i!=='me'&&i!==mp),k=o.slice().sort().join('|');(grp[k]=grp[k]||{o,games:[]}).games.push(g)});body=Object.values(grp).sort((a,b)=>ownTxt(a.o).localeCompare(ownTxt(b.o),'fr')).map(x=>`<div class="ghead">${avStack(x.o)}<h2>${esc(ownTxt(x.o))}</h2><span class="t3">${jeux(x.games.length)}</span></div>${gameList(x.games,gs,true)}`).join('')}
  else body=gameList(list,gs);
  main.innerHTML=head+tabs+`<div class="tools">
   <div class="srow"><label class="search">${ICON('search')}<input id="q" type="search" placeholder="Rechercher un jeu" value="${esc(UI.q)}" autocomplete="off" aria-label="Rechercher un jeu"></label><button class="btn sec" data-act="filters">${ICON('filter')}Filtres${n?` <span class="badge">${n}</span>`:''}</button></div>
