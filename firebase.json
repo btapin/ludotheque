@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "site": "ma-ludotheque",
+    "public": ".",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "LISEZMOI.md", "README.md", "firestore.rules"],
+    "headers": [
+      { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+      { "source": "/index.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+    ]
+  }
+}
