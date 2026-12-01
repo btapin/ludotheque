@@ -1,6 +1,6 @@
 // Service worker : l'appli s'ouvre même sans réseau.
-// Change la version ci-dessous à chaque mise à jour des fichiers.
-const VERSION = 'ludo-v41';
+// Version de l'appli (même numéro que version.json et index.html, voir LISEZMOI).
+const VERSION = 'ludo-1.0.0';
 const SHELL = ['./', './index.html', './config.js', './fb.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './emo-fr.js', './ico.js'];
 const CDN = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'upload.wikimedia.org', 'cdn.jsdelivr.net'];
 
@@ -14,6 +14,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.origin === self.location.origin && url.pathname.endsWith('/version.json')) return; // toujours le réseau
   if (url.origin === self.location.origin) {
     // Fichiers de l'appli : réseau d'abord (pour recevoir les mises à jour), sinon cache.
     e.respondWith(fetch(req).then(res => {

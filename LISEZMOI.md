@@ -89,3 +89,20 @@ Au premier lancement, touche **Créer mon compte** avec ton e-mail et un mot de 
 | L'icône ou le plein écran ne marchent pas | Sur iPhone, l'installation doit se faire depuis Safari. |
 
 Fonctionnement hors ligne : l'application s'ouvre et reste utilisable sans réseau (dans une salle sans 4G, par exemple). Les modifications sont envoyées dès que la connexion revient.
+
+## Numéro de version
+
+L'appli suit le format **Majeur.Mineur.Correctif** (ex. 1.4.2) :
+
+- **Majeur** : grosse refonte ou changement incompatible (1.x → 2.0.0) ;
+- **Mineur** : nouvelles fonctionnalités (1.4.2 → 1.5.0) ;
+- **Correctif** : corrections sans nouveauté visible (1.4.2 → 1.4.3).
+
+À chaque publication, le même numéro est mis à jour à quatre endroits :
+
+1. `index.html` : `data-appv="…"` sur la balise `<html>`, `const APPV='…'`, et `fb.js?v=…` ;
+2. `index.html` : la liste `CHANGES` (nouveautés affichées dans « Quoi de neuf ? ») ;
+3. `sw.js` : `const VERSION = 'ludo-…'` ;
+4. `version.json` : `"version": "…"`.
+
+Les appareils qui ont une ancienne version ouverte vérifient `version.json` au démarrage, au retour dans l'appli et toutes les 30 minutes. Ils affichent alors le bandeau « Nouvelle version », puis « Quoi de neuf ? » après la mise à jour.
