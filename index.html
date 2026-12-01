@@ -475,10 +475,10 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <dialog id="pk"></dialog>
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
-<script type="module" src="fb.js?v=38"></script>
+<script type="module" src="fb.js?v=39"></script>
 <script>
 {
-const APPV='v38';
+const APPV='v39';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -529,7 +529,8 @@ const today=()=>iso(new Date());
 const boxDur=(g,n)=>{const d=num(g&&g.duration),p=num(g&&g.durPer),a=num(g&&g.minPlayers,1);return d?d+(p&&n?Math.max(0,n-a)*p:0):0};
 const durRange=g=>{const d=num(g.duration);if(!d)return'';const b=num(g.maxPlayers,0),hi=num(g.durPer)&&b>num(g.minPlayers,1)?boxDur(g,b):d;return hi>d?durTxt(d)+' à '+durTxt(hi):durTxt(d)};
 const durTxt=m=>{m=Math.round(num(m));if(!m)return '';return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'')};
-const pcOf=g=>[...new Set(arr(g&&g.pCounts).map(Number).filter(n=>n>0&&n<=20))].sort((a,b)=>a-b);
+const nums=v=>Array.isArray(v)?v.map(Number).filter(Number.isFinite):[];
+const pcOf=g=>[...new Set(nums(g&&g.pCounts).filter(n=>n>0&&n<=20))].sort((a,b)=>a-b);
 const joinOu=l=>l.length<2?(l[0]||''):l.slice(0,-1).join(', ')+' ou '+l[l.length-1];
 const okN=(g,n)=>{const pc=pcOf(g);return pc.length?pc.includes(n):n>=num(g.minPlayers,1)&&n<=num(g.maxPlayers,99)};
 const playersTxt=g=>{const pc=pcOf(g);if(pc.length)return joinOu(pc.map(String));const a=num(g.minPlayers),b=num(g.maxPlayers);return a&&b&&a!==b?a+'–'+b:String(a||b||'?')};
@@ -733,6 +734,9 @@ async function addPerson(id){const r=await SHR().addToCircle(id);logEv(r==='requ
 /* ---------- catalogue commun ---------- */
 const ADMIN_EMAIL='tapin.baptiste@gmail.com';
 const isAdmin=()=>!!(SHR()&&user&&String(user.email||'').toLowerCase()===ADMIN_EMAIL);
+/* Un jeu validé reprend toujours la fiche du catalogue (la boîte garde ses propriétaires et notes). */
+const RAWG={games:[],gref:[]};
+function catSync(){const m=new Map(S.cat.filter(c=>c.status==='ok').map(c=>[c.id,c]));['games','gref'].forEach(k=>{S[k]=RAWG[k].map(g=>{const c=g.catalogId&&m.get(g.catalogId);return c?{...g,...catPick(c)}:g})})}
 const catOf=g=>g&&g.catalogId?S.cat.find(c=>c.id===g.catalogId):null;
 const catBadge=g=>{const c=catOf(g);return c&&c.status==='pending'?'<span class="cbadge">en attente de validation</span>':c&&c.status==='refused'?'<span class="cbadge rf">refusé</span>':''};
 const logEv=(type,label,ref)=>{try{SHR()&&SHR().log(type,label,ref)}catch(e){}};
@@ -804,8 +808,8 @@ function notifGo(id){const n=S.notifs.find(x=>x.id===id);closeDlg();if(!n)return
  const g=S.games.find(x=>x.catalogId===n.ref);if(g)gameDetail(g.id);else location.hash='jeux'}
 /* ---------- suggestions de modification ---------- */
 const FLAB={name:'Nom',photo:'Photo',minPlayers:'Joueurs min',maxPlayers:'Joueurs max',duration:'Durée',durPer:'Minutes par joueur en plus',minAge:'Âge minimum',complexity:'Complexité',types:'Styles',year:'Année',designer:'Auteur(s)',publisher:'Éditeur',description:'Description',sheet:'Feuille de score',teams:'En équipes',teamsOpt:'Équipes au choix',pCounts:'Nombres de joueurs',strat:'Stratégie',luck:'Chance',inter:'Interaction',teamsMin:'Équipes min',teamsMax:'Équipes max',tSizeMin:'Joueurs par équipe min',tSizeMax:'Joueurs par équipe max'};
-const normF=(k,v,tm)=>k==='sheet'?JSON.stringify(sheetDoc(sheetOf({sheet:v,teams:tm}))):k==='types'?arr(v).slice().sort().join('|'):k==='pCounts'?arr(v).map(Number).sort((a,b)=>a-b).join(','):k==='teams'||k==='teamsOpt'?String(!!v):['name','photo','designer','publisher','description'].includes(k)?String(v||'').trim():String(num(v)||0);
-const fmtF=(k,v)=>k==='photo'?(v?`<img class="sgph" src="${esc(okPhoto(v))}" alt="">`:'Aucune'):k==='sheet'?esc(sheetSummary(sheetOf({sheet:v}))):k==='types'?esc(arr(v).join(', ')||'—'):k==='teams'||k==='teamsOpt'?(v?'Oui':'Non'):k==='pCounts'?(arr(v).length?esc(joinOu(arr(v).map(String))):'Tous'):['strat','luck','inter'].includes(k)?(num(v)?num(v)+'/5':'—'):k==='complexity'?esc(CX[Math.round(num(v))]||'—'):k==='duration'||k==='durPer'?(num(v)?num(v)+' min':'—'):esc(String(v===undefined||v===''||v===null?'—':v));
+const normF=(k,v,tm)=>k==='sheet'?JSON.stringify(sheetDoc(sheetOf({sheet:v,teams:tm}))):k==='types'?arr(v).slice().sort().join('|'):k==='pCounts'?nums(v).sort((a,b)=>a-b).join(','):k==='teams'||k==='teamsOpt'?String(!!v):['name','photo','designer','publisher','description'].includes(k)?String(v||'').trim():String(num(v)||0);
+const fmtF=(k,v)=>k==='photo'?(v?`<img class="sgph" src="${esc(okPhoto(v))}" alt="">`:'Aucune'):k==='sheet'?esc(sheetSummary(sheetOf({sheet:v}))):k==='types'?esc(arr(v).join(', ')||'—'):k==='teams'||k==='teamsOpt'?(v?'Oui':'Non'):k==='pCounts'?(nums(v).length?esc(joinOu(nums(v).map(String))):'Tous'):['strat','luck','inter'].includes(k)?(num(v)?num(v)+'/5':'—'):k==='complexity'?esc(CX[Math.round(num(v))]||'—'):k==='duration'||k==='durPer'?(num(v)?num(v)+' min':'—'):esc(String(v===undefined||v===''||v===null?'—':v));
 const SECF={pCounts:3,teamsOpt:3,strat:4,luck:4,inter:4,name:0,photo:1,minPlayers:3,maxPlayers:3,duration:3,durPer:3,minAge:3,teams:3,teamsMin:3,teamsMax:3,tSizeMin:3,tSizeMax:3,complexity:4,types:5,sheet:6,year:7,designer:7,publisher:7,description:7};
 function gameFormPost(g,isNew){
  ctx.sug=null;const c=!isNew&&g&&catOf(g);
@@ -2060,7 +2064,7 @@ function subscribeAll(remote){
  const tm=remote?setTimeout(()=>{timedOut=true;note(navigator.onLine?'Chargement de tes données… si rien n’apparaît, vérifie ta connexion.':'Hors ligne : tu peux continuer, tout sera synchronisé au retour du réseau.')},15000):0;
  const cols=['games','plays','friends','config',...(store.shared?['ext','gref','pend','reqs','cat','notifs','sugg','rates']:[])];
  for(const c of cols){
-  const u=store.sub(c,(rows,meta)=>{S[c]=rows.filter(r=>r&&typeof r.id==='string');if(c==='notifs')notifHook(S.notifs);if(remote){ready.add(c);if(ready.size===cols.length){clearTimeout(tm);if(timedOut)note('')}}render()},
+  const u=store.sub(c,(rows,meta)=>{S[c]=rows.filter(r=>r&&typeof r.id==='string');if(c==='notifs')notifHook(S.notifs);if(c==='games'||c==='gref'){RAWG[c]=S[c]}if(['games','gref','cat'].includes(c))catSync();if(remote){ready.add(c);if(ready.size===cols.length){clearTimeout(tm);if(timedOut)note('')}}render()},
    e=>{clearTimeout(tm);note(String(e&&e.code).includes('permission')?'Accès refusé par la base : vérifie les règles Firestore (voir le guide).':'La connexion aux données a été interrompue. Recharge l’application.')});
   if(typeof u==='function')unsubs.push(u);
  }
