@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-appv="1.0.0">
+<html lang="fr" data-appv="1.1.0">
 <head>
 <meta charset="utf-8">
 <script>try{var t=localStorage.getItem("ludo-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -478,11 +478,11 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <dialog id="pk"></dialog>
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
-<script type="module" src="fb.js?v=1.0.0"></script>
+<script type="module" src="fb.js?v=1.1.0"></script>
 <script>
 {
-const APPV='1.0.0';
-const CHANGES={'1.0.0':['Numéro de version et proposition de mise à jour quand une nouvelle version est prête','Modes de jeu par nombre de joueurs : un contre un, chacun pour soi, en coopération, en équipes','Critères du profil de jeu à choisir parmi une liste plus large','Lignes de score qui ajoutent ou retirent des points, avec un bouton ± sur le pavé']};
+const APPV='1.1.0';
+const CHANGES={'1.1.0':['Nouvelle icône : une étagère remplie de jeux'],'1.0.0':['Numéro de version et proposition de mise à jour quand une nouvelle version est prête','Modes de jeu par nombre de joueurs : un contre un, chacun pour soi, en coopération, en équipes','Critères du profil de jeu à choisir parmi une liste plus large','Lignes de score qui ajoutent ou retirent des points, avec un bouton ± sur le pavé']};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
