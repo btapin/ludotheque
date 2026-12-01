@@ -109,7 +109,7 @@ function makeShared(FS, db, uid, email) {
       }
       const gB = new Map(), pB = new Map(), peB = new Map();
       // Catalogue commun : chaque boîte est reliée à une fiche du catalogue.
-      const CATF = ['name', 'photo', 'minPlayers', 'maxPlayers', 'duration', 'durPer', 'minAge', 'complexity', 'types', 'year', 'designer', 'publisher', 'description', 'sheet', 'teams', 'teamsMin', 'teamsMax', 'tSizeMin', 'tSizeMax', 'teamsOpt', 'pCounts', 'strat', 'luck', 'inter'];
+      const CATF = ['name', 'photo', 'minPlayers', 'maxPlayers', 'duration', 'durPer', 'minAge', 'complexity', 'types', 'year', 'designer', 'publisher', 'description', 'sheet', 'teams', 'teamsMin', 'teamsMax', 'tSizeMin', 'tSizeMax', 'teamsOpt', 'modes', 'pCounts', 'strat', 'luck', 'inter'];
       const catFields = g => { const o = {}; CATF.forEach(k => { if (g[k] !== undefined) o[k] = g[k]; }); return o; };
       const nrm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
       let catReady = false, linking = false, linked = false;
