@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-appv="1.1.6">
+<html lang="fr" data-appv="1.1.7">
 <head>
 <meta charset="utf-8">
 <script>try{var t=localStorage.getItem("ludo-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -478,11 +478,11 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <dialog id="pk"></dialog>
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
-<script type="module" src="fb.js?v=1.1.6"></script>
+<script type="module" src="fb.js?v=1.1.7"></script>
 <script>
 {
-const APPV='1.1.6';
-const CHANGES={'1.1.6':['Icônes dessinées : si l’appli ne peut pas les fournir, elles sont chargées depuis un serveur de secours'],'1.1.5':['Affichage des icônes dessinées plus fiable : sélection préchargée, téléchargement à l’affichage, nouveaux essais automatiques'],'1.1.4':['Descriptions de ligne plus longues (300 caractères)'],'1.1.3':['Les dessins d’icônes sont hébergés par l’appli : chargement plus rapide et fiable','Plus de bouton « Ajouter une ligne » sur les feuilles par catégories'],'1.1.2':['En coopération ou chacun pour soi, la feuille n’affiche plus d’équipes'],'1.1.1':['Nombre de joueurs affiché « de 2 à 8 » quand tous les nombres sont possibles','Avec un nombre pair de joueurs, les équipes doivent être égales','Nouvelle icône aussi dans le bandeau d’installation'],'1.1.0':['Nouvelle icône : une étagère remplie de jeux'],'1.0.0':['Numéro de version et proposition de mise à jour quand une nouvelle version est prête','Modes de jeu par nombre de joueurs : un contre un, chacun pour soi, en coopération, en équipes','Critères du profil de jeu à choisir parmi une liste plus large','Lignes de score qui ajoutent ou retirent des points, avec un bouton ± sur le pavé']};
+const APPV='1.1.7';
+const CHANGES={'1.1.7':['Diagnostic affiché si des icônes ne se chargent pas'],'1.1.6':['Icônes dessinées : si l’appli ne peut pas les fournir, elles sont chargées depuis un serveur de secours'],'1.1.5':['Affichage des icônes dessinées plus fiable : sélection préchargée, téléchargement à l’affichage, nouveaux essais automatiques'],'1.1.4':['Descriptions de ligne plus longues (300 caractères)'],'1.1.3':['Les dessins d’icônes sont hébergés par l’appli : chargement plus rapide et fiable','Plus de bouton « Ajouter une ligne » sur les feuilles par catégories'],'1.1.2':['En coopération ou chacun pour soi, la feuille n’affiche plus d’équipes'],'1.1.1':['Nombre de joueurs affiché « de 2 à 8 » quand tous les nombres sont possibles','Avec un nombre pair de joueurs, les équipes doivent être égales','Nouvelle icône aussi dans le bandeau d’installation'],'1.1.0':['Nouvelle icône : une étagère remplie de jeux'],'1.0.0':['Numéro de version et proposition de mise à jour quand une nouvelle version est prête','Modes de jeu par nombre de joueurs : un contre un, chacun pour soi, en coopération, en équipes','Critères du profil de jeu à choisir parmi une liste plus large','Lignes de score qui ajoutent ou retirent des points, avec un bouton ± sur le pavé']};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -858,7 +858,8 @@ const icoCDN=p=>p.startsWith('ti:')?`https://cdn.jsdelivr.net/npm/@tabler/icons@
 /* File d'attente : 6 téléchargements à la fois, un nouvel essai en cas d'échec. */
 const ICQ=[];let ICN=0;
 const icoGet=(u,tries=2)=>new Promise((ok,ko)=>{ICQ.push({u,tries,ok,ko});icoPump()});
-function icoPump(){while(ICN<6&&ICQ.length){const j=ICQ.shift();ICN++;fetch(j.u).then(r=>r.ok?r.text():Promise.reject(r.status)).then(j.ok,e=>{if(--j.tries>0)ICQ.push(j);else j.ko(e)}).finally(()=>{ICN--;icoPump()})}}
+let ICOERR='';
+function icoPump(){while(ICN<6&&ICQ.length){const j=ICQ.shift();ICN++;fetch(j.u).then(r=>r.ok?r.text():Promise.reject('HTTP '+r.status)).catch(e=>{ICOERR=(j.u.startsWith('http')?'secours':'appli')+' : '+String(e&&e.message||e);const b=$('#icoerr');if(b){b.textContent='Diagnostic : '+ICOERR;b.hidden=false}throw e}).then(j.ok,e=>{if(--j.tries>0)ICQ.push(j);else j.ko(e)}).finally(()=>{ICN--;icoPump()})}}
 const icoParse=(p,t)=>{if(p.startsWith('ti:')){const m=t.match(/<svg[^>]*>([\s\S]*)<\/svg>/);return m?m[1].replace(/<!--[\s\S]*?-->/g,'').replace(/<path stroke="none" d="M0 0h24v24H0z" fill="none"\s*\/>/,'').trim():''}
  return [...t.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map(m=>m[1]).filter(d=>!/^M0 0h512v512H0z$/i.test(d.trim())).map(d=>`<path d="${d}"/>`).join('')};
 /* Dessins : préchargés (sélection), en mémoire, ou téléchargés uniquement quand ils sont visibles ; nouvel essai en cas d'échec. */
@@ -881,7 +882,7 @@ let ICP=null;
 async function iconPicker(cur,cb){
  let el=$('#icp');if(!el){el=document.createElement('dialog');el.id='icp';document.body.appendChild(el)}
  ICP={cur:cur||'',cb,tab:isDraw(cur)?'gi':'emo',q:'',grp:0};
- el.innerHTML=`<div class="dh"><h2>Choisir une icône</h2><button class="x" data-act="icpClose" aria-label="Fermer">${ICON('x')}</button></div><div class="db"><label class="search">${ICON('search')}<input id="icpq" autocomplete="off" placeholder="Rechercher : pièce, épée, mouton, blé…" aria-label="Rechercher une icône"></label><div id="icpt">${seg('icpt',[['emo','Emojis'],['gi','Dessins de jeux']],ICP.tab)}</div><div id="icpr"><p class="hint">Chargement…</p></div></div><div class="df"><button class="btn sec" data-act="icpNone">Aucune icône</button><button class="btn" data-act="icpClose">Fermer</button></div>`;
+ el.innerHTML=`<div class="dh"><h2>Choisir une icône</h2><button class="x" data-act="icpClose" aria-label="Fermer">${ICON('x')}</button></div><div class="db"><label class="search">${ICON('search')}<input id="icpq" autocomplete="off" placeholder="Rechercher : pièce, épée, mouton, blé…" aria-label="Rechercher une icône"></label><div id="icpt">${seg('icpt',[['emo','Emojis'],['gi','Dessins de jeux']],ICP.tab)}</div><div id="icpr"><p class="hint">Chargement…</p></div><p id="icoerr" class="hint" style="font-size:12px" hidden></p></div><div class="df"><button class="btn sec" data-act="icpNone">Aucune icône</button><button class="btn" data-act="icpClose">Fermer</button></div>`;
  show(el);
  await Promise.allSettled([loadJS('emo-fr.js'),loadJS('ico.js'),loadJS('ico-pre.js')]);icpRender()}
 function icpClose(){const el=$('#icp');if(el&&el.open)el.close();ICP=null}
