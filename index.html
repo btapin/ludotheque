@@ -475,10 +475,10 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <dialog id="pk"></dialog>
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
-<script type="module" src="fb.js?v=39"></script>
+<script type="module" src="fb.js?v=40"></script>
 <script>
 {
-const APPV='v39';
+const APPV='v40';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -829,9 +829,11 @@ document.addEventListener('click',()=>{if(ctx&&ctx.sug)setTimeout(sugMark,30)},t
 /* ---------- équipes : contraintes du jeu ---------- */
 const tLim=g=>{g=g||{};const a=Math.min(6,Math.max(2,num(g.teamsMin)||2)),b=Math.max(a,Math.min(6,num(g.teamsMax)||6));return{a,b,pa:num(g.tSizeMin),pb:num(g.tSizeMax)}};
 const tLimTxt=L=>{const p=[];if(L.a===L.b)p.push(`${L.a} équipes`);else if(L.a>2||L.b<6)p.push(`de ${L.a} à ${L.b} équipes`);if(L.pa&&L.pb)p.push(L.pa===L.pb?`${L.pa} joueur${L.pa>1?'s':''} par équipe`:`de ${L.pa} à ${L.pb} joueurs par équipe`);else if(L.pa)p.push(`au moins ${L.pa} joueur${L.pa>1?'s':''} par équipe`);else if(L.pb)p.push(`${L.pb} joueur${L.pb>1?'s':''} maximum par équipe`);return p.join(', ')};
+const fillTeams=(pl,tms,n)=>{for(const k of Object.keys(tms))if(!pl.includes(k)||!(+tms[k]>=1&&+tms[k]<=n))delete tms[k];for(const id of pl){if(tms[id])continue;const c=range(1,n).map(k=>[k,pl.filter(x=>String(tms[x])===String(k)).length]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);tms[id]=String(c[0][0])}};
+const tBad=(L,tms,pl,n)=>(L.pa||L.pb)?range(1,n).filter(k=>{const c=pl.filter(id=>String(tms[id])===String(k)).length;return (L.pa&&c<L.pa)||(L.pb&&c>L.pb)}):[];
 const tAuto=(L,n)=>L.pb?Math.ceil(n/L.pb):L.a;
 function tNote(L,tms,pl,n){const t=tLimTxt(L);if(!t)return '';
- const bad=(L.pa||L.pb)?range(1,n).filter(k=>{const c=pl.filter(id=>String(tms[id])===String(k)).length;return (L.pa&&c<L.pa)||(L.pb&&c>L.pb)}):[];
+ const bad=tBad(L,tms,pl,n);
  return bad.length?`<p class="twarn">${ICON('spark')}<span>${bad.length>1?'Les équipes '+joinFr(bad.map(String))+' ne respectent':'L’équipe '+bad[0]+' ne respecte'} pas la règle : ${esc(t)}.</span></p>`:`<p class="hint">Règle du jeu : ${esc(t)}.</p>`}
 /* ---------- icônes : emojis et dessins game-icons.net ---------- */
 const okIcon=v=>{v=String(v||'').trim();return /^gi:[a-z0-9-]+\/[a-z0-9-]+$/.test(v)||/^ti:[a-z0-9-]+$/.test(v)?v:/^(gi|ti):/.test(v)?'':[...v].length<=8?v:''};
@@ -1242,7 +1244,7 @@ function renderSheet(){
  const back=`<a class="back" href="#parties" aria-label="Retour aux parties">${ICON('left')}</a>`;
  if(!SH){
   const g=gById(UI.sg),s=g?sheetOf(g):null,n=UI.sp.length;
-  const ok=g&&okN(g,n);
+  const ok=g&&okN(g,n)&&!(sheetOf(g).mode==='teams'&&n>=2&&stBad().length);
   main.innerHTML=appbar('Feuille de score','',back)+`<div class="stack">
    ${card('Jeu','La feuille reprend les lignes de score définies dans la fiche du jeu.',`<button class="pickbtn" data-act="pickSheetGame">${g?thumb(g,'xs')+`<span>${esc(g.name)}</span>`:'<span class="ph">Choisir un jeu…</span>'}<span class="sp"></span>${ICON('down')}</button>${g?`<p class="hint">${esc(SHM[s.mode])}${s.mode==='categories'&&s.rows.length?' : '+esc(s.rows.join(', ')):''}${s.lowerWins?' · le score le plus bas gagne':''}. <button class="link" data-act="editGame" data-id="${esc(g.id)}">Modifier la feuille</button></p>`:''}`)}
    ${card('Joueurs',g?`${esc(g.name)} se joue ${pcOf(g).length?'à':'de'} ${esc(limitTxt(g)).replace(/^(\d+) à/,'$1 à')} · ${plural(n,'joueur')} choisi${n>1?'s':''}.`:'Touche les joueurs autour de la table.',`${g&&n&&!okN(g,n)&&n>=num(g.minPlayers,1)&&n<=num(g.maxPlayers,99)?`<p class="twarn">${ICON('spark')}<span>Pas de partie à ${n} : ${esc(g.name)} se joue à ${esc(limitTxt(g))}.</span></p>`:''}<div class="chips">${peopleIds().map(id=>{const on=UI.sp.includes(id),full=g&&!on&&n>=num(g.maxPlayers,99);return `<button type="button" class="chip pick" data-spick="${esc(id)}" aria-pressed="${on}"${full?' style="opacity:.45"':''}>${av(id,'sm')}${esc(pName(id))}</button>`}).join('')}</div>`)}
@@ -1273,7 +1275,7 @@ function startSheet(){
  if(n>b){toast(`${g.name} se joue à ${b} maximum : retire ${n-b} joueur${n-b>1?'s':''}`);return false}
  if(!okN(g,n)){toast(`${g.name} se joue à ${limitTxt(g)}`);return false}
  const s=sheetOf(g),lab=s.roundLabel;
- if(s.mode==='teams'){stFix();const used=new Set(UI.sp.map(id=>UI.stm[id]));if(used.size<2){toast('Il faut au moins deux équipes avec des joueurs');return false}
+ if(s.mode==='teams'){stFix();if(stBad().length){toast(`Équipes à revoir : ${tLimTxt(tLim(g))}`);return false}const used=new Set(UI.sp.map(id=>UI.stm[id]));if(used.size<2){toast('Il faut au moins deux équipes avec des joueurs');return false}
   SH={id:uid(),gameId:g.id,players:[...UI.sp],rows:[],values:{},mode:'teams',solo:stSolo(g),lowerWins:false,teams:{...UI.stm},tN:UI.stN,cfg:{cats:[]},startedAt:Date.now(),elapsed:0,run:Date.now()};save('config','sheet',SH);render(true);return true}
  const nR=s.perPlayer?s.perPlayer*UI.sp.length:s.maxRounds,rows=s.mode==='categories'&&s.cats.length?s.cats.map(c=>c.name):s.mode==='total'?['Score']:s.mode==='counter'?[s.start?lab+' 1':'Départ']:range(1,Math.max(1,nR||1)).map(i=>lab+' '+i);
  SH={id:uid(),gameId:g.id,players:[...UI.sp],rows,values:{},mode:s.mode==='categories'&&!s.cats.length?'rounds':s.mode,lowerWins:s.lowerWins,cfg:{cats:s.mode==='categories'?s.cats:[],roundTotal:s.mode==='rounds'?s.roundTotal:0,endScore:s.endScore,autoLast:s.autoLast,roundLabel:lab,fixed:s.mode==='rounds'&&!!nR,start:s.mode==='counter'?s.start:0,elim:s.elim,lastOne:s.lastOne,color:s.color,stripes:s.stripes,tie:s.tie,tieDir:s.tieDir,desc:s.desc},startedAt:Date.now(),elapsed:0,run:Date.now()};
@@ -1535,7 +1537,8 @@ function playView(p){
  </div>`;show(pkd);pkd.scrollTop=0}
 /* ---------- feuille « équipes » ---------- */
 const stSolo=g=>!!(g&&g.teamsOpt)&&(UI.stsolo!==undefined?UI.stsolo:UI.sp.length<4);
-function stFix(){if(stSolo(gById(UI.sg))){UI.stN=UI.sp.length;UI.stm={};UI.sp.forEach((id,i)=>UI.stm[id]=String(i+1));return}const L=tLim(gById(UI.sg));UI.stN=Math.min(L.b,Math.max(L.a,UI.stN||tAuto(L,UI.sp.length)));UI.stm=UI.stm||{};let i=0;for(const id of UI.sp){const v=+UI.stm[id];if(!(v>=1&&v<=UI.stN))UI.stm[id]=String(i%UI.stN+1);i++}for(const k of Object.keys(UI.stm))if(!UI.sp.includes(k))delete UI.stm[k]}
+function stFix(){if(stSolo(gById(UI.sg))){if(!UI.stmT)UI.stmT={m:{...(UI.stm||{})},n:UI.stN};UI.stN=UI.sp.length;UI.stm={};UI.sp.forEach((id,i)=>UI.stm[id]=String(i+1));return}if(UI.stmT){UI.stm=UI.stmT.m;UI.stN=UI.stmT.n;UI.stmT=null}const L=tLim(gById(UI.sg));UI.stN=Math.min(L.b,Math.max(L.a,UI.stN||tAuto(L,UI.sp.length)));UI.stm=UI.stm||{};fillTeams(UI.sp,UI.stm,UI.stN)}
+const stBad=()=>{const g=gById(UI.sg);if(!g||stSolo(g))return[];stFix();return tBad(tLim(g),UI.stm,UI.sp,UI.stN)};
 function stSetup(){if(UI.sp.length<2)return '';stFix();const ks=range(1,UI.stN).map(String),g=gById(UI.sg);
  const opt=g&&g.teamsOpt?seg('stsolo',[['1','Chacun pour soi'],['0','En équipes']],stSolo(g)?'1':'0'):'';
  if(stSolo(g))return card('Comment on joue ?','',opt+'<p class="hint" style="margin-top:8px">Chacun joue pour soi : à la fin, tu indiques qui a gagné.</p>');
@@ -1646,7 +1649,7 @@ async function saveGame(f){
 
 /* ---------- formulaire de partie ---------- */
 const TCOL=['#2b59c3','#d1493b','#23895f','#c48a00','#7b4bc4','#14869a'];
-function teamFix(){const L=tLim(gById(ctx.gameId));ctx.tN=Math.min(L.b,Math.max(L.a,ctx.tN||tAuto(L,ctx.players.length)));ctx.tms=ctx.tms||{};let i=0;for(const id of ctx.players){const v=+ctx.tms[id];if(!(v>=1&&v<=ctx.tN))ctx.tms[id]=String(i%ctx.tN+1);i++}for(const k of Object.keys(ctx.tms))if(!ctx.players.includes(k))delete ctx.tms[k]}
+function teamFix(){const L=tLim(gById(ctx.gameId));ctx.tN=Math.min(L.b,Math.max(L.a,ctx.tN||tAuto(L,ctx.players.length)));ctx.tms=ctx.tms||{};fillTeams(ctx.players,ctx.tms,ctx.tN)}
 const teamName=(k,tms,pl)=>{const m=pl.filter(id=>String(tms[id])===String(k));return m.length?joinFr(m.map(i=>i==='me'?'toi':pName(i))):'Équipe '+k};
 function teamZone(){teamFix();const ks=range(1,ctx.tN).map(String);
  return card('Équipes','Touche un numéro pour placer chaque joueur dans son équipe.',`<div class="prows">${ctx.players.map(id=>`<div class="prow">${av(id,'md')}<span>${esc(pName(id))}</span><div class="tpick">${ks.map(k=>`<button type="button" data-tm="${esc(id)}|${k}" aria-pressed="${ctx.tms[id]===k}" style="--tc:${TCOL[(k-1)%TCOL.length]}" aria-label="${esc(pName(id))} dans l’équipe ${k}">${k}</button>`).join('')}</div></div>`).join('')}</div><div class="row" style="gap:8px">${ctx.tN<tLim(gById(ctx.gameId)).b?`<button type="button" class="btn sec" data-act="tAdd">${ICON('plus')}Équipe</button>`:''}${ctx.tN>tLim(gById(ctx.gameId)).a?`<button type="button" class="btn sec" data-act="tDel">Retirer une équipe</button>`:''}</div>${tNote(tLim(gById(ctx.gameId)),ctx.tms,ctx.players,ctx.tN)}`)
@@ -1682,7 +1685,7 @@ async function savePlay(f){
  const lw=sheetOf(gById(gameId)).lowerWins;
  let w=ctx.mode==='coop'?(ctx.result==='win'?[...ctx.players]:[]):ctx.winners.filter(x=>ctx.players.includes(x));
  let team=null;
- if(ctx.mode==='team'){teamFix();const ts={};for(const [k,v] of Object.entries(ctx.tsc||{})){const n=String(v).replace(',','.').trim();if(n!==''&&Number.isFinite(+n)&&+k<=ctx.tN)ts[k]=+n}
+ if(ctx.mode==='team'){teamFix();{const L=tLim(gById(ctx.gameId));if(tBad(L,ctx.tms,ctx.players,ctx.tN).length)return toast(`Équipes à revoir : ${tLimTxt(L)}`)}const ts={};for(const [k,v] of Object.entries(ctx.tsc||{})){const n=String(v).replace(',','.').trim();if(n!==''&&Number.isFinite(+n)&&+k<=ctx.tN)ts[k]=+n}
   let wt=ctx.wt;if(!wt&&Object.keys(ts).length){const v=Object.values(ts),b=lw?Math.min(...v):Math.max(...v),best=Object.keys(ts).filter(k=>ts[k]===b);if(best.length===1)wt=best[0]}
   w=wt?ctx.players.filter(id=>ctx.tms[id]===wt):[];team={teams:{...ctx.tms},teamScores:ts,winTeam:wt||''}}
  if(ctx.mode!=='coop'&&!w.length&&Object.keys(scores).length){const v=Object.values(scores),b=lw?Math.min(...v):Math.max(...v);w=Object.keys(scores).filter(k=>scores[k]===b)}
