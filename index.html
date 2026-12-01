@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-appv="1.1.2">
+<html lang="fr" data-appv="1.1.3">
 <head>
 <meta charset="utf-8">
 <script>try{var t=localStorage.getItem("ludo-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -478,11 +478,11 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <dialog id="pk"></dialog>
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
-<script type="module" src="fb.js?v=1.1.2"></script>
+<script type="module" src="fb.js?v=1.1.3"></script>
 <script>
 {
-const APPV='1.1.2';
-const CHANGES={'1.1.2':['En coopération ou chacun pour soi, la feuille n’affiche plus d’équipes'],'1.1.1':['Nombre de joueurs affiché « de 2 à 8 » quand tous les nombres sont possibles','Avec un nombre pair de joueurs, les équipes doivent être égales','Nouvelle icône aussi dans le bandeau d’installation'],'1.1.0':['Nouvelle icône : une étagère remplie de jeux'],'1.0.0':['Numéro de version et proposition de mise à jour quand une nouvelle version est prête','Modes de jeu par nombre de joueurs : un contre un, chacun pour soi, en coopération, en équipes','Critères du profil de jeu à choisir parmi une liste plus large','Lignes de score qui ajoutent ou retirent des points, avec un bouton ± sur le pavé']};
+const APPV='1.1.3';
+const CHANGES={'1.1.3':['Les dessins d’icônes sont hébergés par l’appli : chargement plus rapide et fiable','Plus de bouton « Ajouter une ligne » sur les feuilles par catégories'],'1.1.2':['En coopération ou chacun pour soi, la feuille n’affiche plus d’équipes'],'1.1.1':['Nombre de joueurs affiché « de 2 à 8 » quand tous les nombres sont possibles','Avec un nombre pair de joueurs, les équipes doivent être égales','Nouvelle icône aussi dans le bandeau d’installation'],'1.1.0':['Nouvelle icône : une étagère remplie de jeux'],'1.0.0':['Numéro de version et proposition de mise à jour quand une nouvelle version est prête','Modes de jeu par nombre de joueurs : un contre un, chacun pour soi, en coopération, en équipes','Critères du profil de jeu à choisir parmi une liste plus large','Lignes de score qui ajoutent ou retirent des points, avec un bouton ± sur le pavé']};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -853,11 +853,15 @@ const icRec=()=>{try{const a=JSON.parse(localStorage.getItem('ludo-icrec')||'[]'
 const icPush=v=>{if(!v)return;try{localStorage.setItem('ludo-icrec',JSON.stringify([v,...icRec().filter(x=>x!==v)].slice(0,18)))}catch(e){}};
 const GIC=(()=>{try{return JSON.parse(localStorage.getItem('ludo-ico')||'{}')||{}}catch(e){return{}}})(),GIP={};
 const giSvg=p=>p.startsWith('ti:')?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GIC[p]}</svg>`:`<svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">${GIC[p]}</svg>`;
-const icoURL=p=>p.startsWith('ti:')?`https://cdn.jsdelivr.net/npm/@tabler/icons@3/icons/outline/${p.slice(3)}.svg`:`https://cdn.jsdelivr.net/gh/game-icons/icons@master/${p.slice(3)}.svg`;
+const icoURL=p=>p.startsWith('ti:')?`ico/ti/${p.slice(3)}.svg`:`ico/gi/${p.slice(3)}.svg`;
+/* File d'attente : 6 téléchargements à la fois, un nouvel essai en cas d'échec. */
+const ICQ=[];let ICN=0;
+const icoGet=(u,tries=2)=>new Promise((ok,ko)=>{ICQ.push({u,tries,ok,ko});icoPump()});
+function icoPump(){while(ICN<6&&ICQ.length){const j=ICQ.shift();ICN++;fetch(j.u).then(r=>r.ok?r.text():Promise.reject(r.status)).then(j.ok,e=>{if(--j.tries>0)ICQ.push(j);else j.ko(e)}).finally(()=>{ICN--;icoPump()})}}
 const icoParse=(p,t)=>{if(p.startsWith('ti:')){const m=t.match(/<svg[^>]*>([\s\S]*)<\/svg>/);return m?m[1].replace(/<!--[\s\S]*?-->/g,'').replace(/<path stroke="none" d="M0 0h24v24H0z" fill="none"\s*\/>/,'').trim():''}
  return [...t.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map(m=>m[1]).filter(d=>!/^M0 0h512v512H0z$/i.test(d.trim())).map(d=>`<path d="${d}"/>`).join('')};
 function giFill(){document.querySelectorAll('.gi:not([data-ok])').forEach(el=>{let p=el.dataset.gi;if(!p)return;if(!isDraw(p))p='gi:'+p;if(GIC[p]){el.innerHTML=giSvg(p);el.dataset.ok='1';return}
- if(!GIP[p])GIP[p]=fetch(icoURL(p)).then(r=>r.ok?r.text():Promise.reject(r.status)).then(t=>{const h=icoParse(p,t);if(!h)return;GIC[p]=h;try{const k=Object.keys(GIC);if(k.length>400)delete GIC[k[0]];localStorage.setItem('ludo-ico',JSON.stringify(GIC))}catch(e){}}).catch(()=>{delete GIP[p]});
+ if(!GIP[p])GIP[p]=icoGet(icoURL(p)).then(t=>{const h=icoParse(p,t);if(!h)return;GIC[p]=h;try{const k=Object.keys(GIC);if(k.length>400)delete GIC[k[0]];localStorage.setItem('ludo-ico',JSON.stringify(GIC))}catch(e){}}).catch(()=>{delete GIP[p]});
  GIP[p].then(()=>{if(GIC[p])document.querySelectorAll('.gi:not([data-ok])').forEach(e=>{const q=isDraw(e.dataset.gi)?e.dataset.gi:'gi:'+e.dataset.gi;if(q===p){e.innerHTML=giSvg(p);e.dataset.ok='1'}})})})}
 new MutationObserver(()=>{clearTimeout(window._gif);window._gif=setTimeout(giFill,40)}).observe(document.body,{childList:true,subtree:true});
 const JSP={};const loadJS=src=>JSP[src]||(JSP[src]=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete JSP[src];ko()};document.head.appendChild(s)}));
@@ -888,7 +892,7 @@ const icoName=v=>String(v).replace(/^gi:[^/]+\//,'').replace(/^ti:/,'').replace(
 let ICOALL=null;
 function icoAll(){if(ICOALL)return ICOALL;const G=window.GICONS||{},T=window.TICONS||{};if(!Object.keys(G).length&&!Object.keys(T).length)return[];
  ICOALL=[...Object.entries(G).flatMap(([a,l])=>String(l).split(',').map(n=>({v:'gi:'+a+'/'+n,w:n.split('-'),t:''}))),...Object.entries(T).map(([n,t])=>({v:'ti:'+n,w:n.split('-'),t:String(t)}))];return ICOALL}
-function icoSearch(all,terms){const out=[];for(const x of all){let sc=99;for(const [t,wt] of terms){if(x.w.includes(t))sc=Math.min(sc,wt);else if(x.w.join('-').includes(t))sc=Math.min(sc,wt+2);else if(x.t&&(' '+x.t+' ').includes(' '+t+' '))sc=Math.min(sc,wt+3)}if(sc<99)out.push([sc+(x.v.startsWith('ti:')?.5:0)+x.w.length*.1,x.v])}return out.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+function icoSearch(all,terms){const out=[],raw=terms.filter(t=>t[1]===0).map(t=>t[0]),full=(ICP&&normTxt(ICP.q).trim().replace(/\s+/g,'-'))||'';for(const x of all){let sc=99,hit=0;for(const [t,wt] of terms){let v=99;if(x.w.includes(t))v=wt;else if(x.w.join('-').includes(t))v=wt+2;else if(x.t&&(' '+x.t+' ').includes(' '+t+' '))v=wt+3;if(v<99){sc=Math.min(sc,v);if(raw.includes(t))hit++}}if(sc<99){const nm=x.w.join('-');if(nm===full)sc-=10;else sc-=Math.max(0,hit-1)*1.5;out.push([sc+(x.v.startsWith('ti:')?.5:0)+x.w.length*.1,x.v])}}return out.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
 const ICOSEL=['gi:delapouite/meeple','ti:meeple','gi:delapouite/perspective-dice-six','gi:delapouite/rolling-dices','ti:dice-5','gi:faithtoken/card-random','gi:lorc/poker-hand','ti:cards','gi:delapouite/two-coins','gi:delapouite/coins','ti:coin','gi:delapouite/token','gi:willdabeast/gold-bar','gi:lorc/crown','gi:lorc/laurel-crown','gi:delapouite/trophy-cup','ti:trophy','ti:medal','gi:lorc/broadsword','gi:lorc/crossed-swords','gi:sbed/shield','gi:lorc/wheat','gi:delapouite/wood-pile','gi:lorc/stone-block','gi:delapouite/stone-pile','gi:delapouite/brick-wall','gi:faithtoken/ore','gi:lorc/metal-bar','gi:delapouite/sheep','gi:delapouite/cow','gi:skoll/pig','gi:delapouite/chicken','gi:lorc/grapes','gi:delapouite/bread','gi:lorc/honeycomb','gi:lorc/shiny-apple','gi:lorc/hourglass','gi:skoll/open-treasure-chest','gi:zeromancer/heart-plus','ti:heart','ti:star','gi:delapouite/castle','gi:delapouite/tower-flag','gi:delapouite/village','gi:delapouite/house','gi:delapouite/temple-gate','gi:lorc/scroll-unfurled','gi:delapouite/book-cover','gi:lorc/key','gi:lorc/gems','gi:lorc/diamond-hard','gi:lorc/potion-ball','gi:lorc/anvil','gi:lorc/gear-hammer','gi:delapouite/sailboat','gi:delapouite/steam-locomotive','gi:delapouite/road','gi:lorc/pine-tree','gi:lorc/mountains','gi:sbed/water-drop','gi:sbed/fire','gi:lorc/sun','gi:lorc/moon','gi:delapouite/star-formation','gi:lorc/lightning-helix','gi:lorc/pawn','gi:skoll/chess-knight','gi:lorc/trade','gi:lorc/target-arrows','gi:lorc/compass','gi:lorc/anchor','gi:lorc/rocket','gi:faithtoken/dragon-head','gi:lorc/wizard-staff','gi:lorc/ghost','gi:lorc/crown-coin','ti:puzzle','ti:clover','ti:flag','ti:clock','ti:map'];
 /* ---------- profil du jeu et notes ---------- */
 const GZB=['cx','strat','luck','inter'];
@@ -1276,7 +1280,7 @@ function renderSheet(){
  <tbody>${SH.rows.map((r,i)=>{const cf=SH.cfg||{},k=cf.cats&&cf.cats[i],meta=k?catMeta(k):'',box=k&&(k.kind==='check'||k.kind==='win');return `<tr${rowTint(k||{},i,cf)}><th><button type="button" class="rh rbtn" data-act="rowMenu" data-i="${i}" aria-label="Options de ${esc(r)}">${k?rowHead(k):''}<span class="rn">${esc(r)}</span>${k&&k.desc?'<span class="rinfo" aria-label="Explication disponible">i</span>':''}<span class="rdots">${ICON('more')}</span></button><small class="rm" id="rem-${i}">${esc(meta)}</small></th>${SH.players.map(id=>{const v=(SH.values[id]||[])[i];return `<td>${box?`<button type="button" class="ck" id="c-${esc(id)}-${i}" data-ck="${esc(id)}" data-i="${i}" aria-pressed="${isOn(v)}" aria-label="${esc(pName(id))}, ${esc(r)}"></button>`:`<input id="c-${esc(id)}-${i}" data-cell="${esc(id)}" data-i="${i}" ${kbdPref()?'inputmode="decimal"':'readonly inputmode="none"'} autocomplete="off" value="${esc(v??'')}" aria-label="${esc(pName(id))}, ${esc(r)}">`}</td>`}).join('')}</tr>`}).join('')}</tbody>
  <tfoot><tr><th>${SH.mode==='counter'?'Score':'Total'}</th>${SH.players.map(id=>`<td id="t-${esc(id)}">0</td>`).join('')}</tr></tfoot></table></div>
  <p class="hint shint" style="margin:8px 2px 0">Fais glisser un joueur pour changer l’ordre des colonnes.${kbdPref()?' <button class="link" data-act="usePad">Revenir au pavé de l’appli</button>':''}</p><p class="note" id="endb" hidden style="margin:12px 0 0"></p>
- <div class="actions" style="margin-top:14px">${SH.cfg&&SH.cfg.fixed||SH.mode==='counter'?'':`<button class="btn sec" data-act="addRow">${ICON('plus')}${SH.mode==='rounds'?esc((SH.cfg&&SH.cfg.roundLabel)||'Manche')+' '+(SH.rows.length+1):'Ajouter une ligne'}</button>`}<button class="btn" data-act="finishSheet"${SH.cfg&&SH.cfg.fixed||SH.mode==='counter'?' style="grid-column:1/-1;width:100%"':''}>Terminer la partie</button></div>
+ <div class="actions" style="margin-top:14px">${SH.cfg&&SH.cfg.fixed||SH.mode==='counter'||SH.mode==='categories'&&SH.cfg&&SH.cfg.cats&&SH.cfg.cats.length?'':`<button class="btn sec" data-act="addRow">${ICON('plus')}${SH.mode==='rounds'?esc((SH.cfg&&SH.cfg.roundLabel)||'Manche')+' '+(SH.rows.length+1):'Ajouter une ligne'}</button>`}<button class="btn" data-act="finishSheet"${SH.cfg&&SH.cfg.fixed||SH.mode==='counter'?' style="grid-column:1/-1;width:100%"':''}>Terminer la partie</button></div>
  <div style="text-align:center;margin-top:10px"><button class="btn ghost" data-act="abandonSheet" style="color:var(--danger)">Abandonner la feuille</button></div>
  ${g?'':'<p class="hint">Le jeu de cette feuille a été supprimé.</p>'}`;
  updTotals();if(PAD)padPaint();
