@@ -98,11 +98,49 @@ L'appli suit le format **Majeur.Mineur.Correctif** (ex. 1.4.2) :
 - **Mineur** : nouvelles fonctionnalités (1.4.2 → 1.5.0) ;
 - **Correctif** : corrections sans nouveauté visible (1.4.2 → 1.4.3).
 
-À chaque publication, le même numéro est mis à jour à quatre endroits :
+Pour changer de version, une seule commande met tout à jour (numéro dans `src/page.html`, `src/js/01-socle.js`, `sw.js`, `version.json`, puis reconstruction d'`index.html`) :
 
-1. `index.html` : `data-appv="…"` sur la balise `<html>`, `const APPV='…'`, et `fb.js?v=…` ;
-2. `index.html` : la liste `CHANGES` (nouveautés affichées dans « Quoi de neuf ? ») ;
-3. `sw.js` : `const VERSION = 'ludo-…'` ;
-4. `version.json` : `"version": "…"`.
+```
+python3 scripts/version.py 1.3.0 "Première nouveauté" "Deuxième nouveauté"
+```
 
 Les appareils qui ont une ancienne version ouverte vérifient `version.json` au démarrage, au retour dans l'appli et toutes les 30 minutes. Ils affichent alors le bandeau « Nouvelle version », puis « Quoi de neuf ? » après la mise à jour.
+
+## Organisation du code
+
+`index.html` est **généré** : on ne le modifie pas à la main. Les sources sont dans `src/` :
+
+- `src/page.html` : la structure de la page ;
+- `src/styles.css` : l'apparence ;
+- `src/js/01-socle.js` … `13-demarrage-et-versions.js` : le code, découpé par thème.
+
+Après une modification, reconstruire avec `python3 scripts/build.py`. La publication refuse un `index.html` qui ne correspond pas aux sources (`python3 scripts/build.py --verifier`).
+
+## Tests automatiques
+
+À chaque envoi sur GitHub, trois étapes s'enchaînent ; la publication n'a lieu que si les deux premières réussissent :
+
+1. **Tests de l'appli** : `python3 tests/run.py` ouvre l'appli dans Chrome sans écran, avec une fausse base de données, et rejoue les parcours principaux (assistant, feuilles de score, équipes, icônes, administration…). En local il faut seulement Python 3, Node et Chrome.
+2. **Tests des règles Firestore** : `tests/rules/` vérifie dans l'émulateur Firebase qui peut lire ou écrire quoi (`npm install` puis `npm test` dans ce dossier ; Java nécessaire).
+3. **Publication** sur Firebase Hosting.
+
+## Sauvegardes
+
+Chaque dimanche à 3 h 17 (UTC), l'action « Sauvegarde » exporte toute la base, la compresse et la **chiffre** (le dépôt est public). Le fichier est gardé 90 jours dans les « Artifacts » de l'exécution. On peut aussi la lancer à la main : onglet *Actions* → *Sauvegarde* → *Run workflow*.
+
+Prérequis (une seule fois) :
+
+- secret GitHub `BACKUP_PASSPHRASE` : une phrase de passe longue, **à conserver précieusement** (sans elle, la sauvegarde est illisible) ;
+- le compte de service de `FIREBASE_SERVICE_ACCOUNT` doit avoir le rôle **Lecteur Cloud Datastore** (console Google Cloud → IAM).
+
+Restaurer :
+
+```
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in sauvegarde.json.gz.enc -out sauvegarde.json.gz
+gunzip sauvegarde.json.gz
+cd scripts/sauvegarde && npm install
+FIREBASE_SERVICE_ACCOUNT="$(cat cle.json)" node restaurer.mjs ../../sauvegarde.json            # simulation
+FIREBASE_SERVICE_ACCOUNT="$(cat cle.json)" node restaurer.mjs ../../sauvegarde.json --ecrire   # écriture réelle
+```
+
+`--seulement=games` limite la restauration à une collection. La restauration écrit avec un compte ayant le droit d'écriture (pas le compte de sauvegarde, qui est en lecture seule).
