@@ -191,7 +191,7 @@ document.addEventListener('click',async e=>{
   case 'fbView':return fbView(d.id);
   case 'fbNoPh':{const i=pkd.querySelector('#fbtx');if(i)FBN.text=i.value;FBN.photo='';return fbForm()}
   case 'fbSend':{const sh=SHR(),i=pkd.querySelector('#fbtx'),v=i?i.value.trim():'';if(!sh)return;if(v.length<5){const m=pkd.querySelector('#fbmsg');if(m)m.textContent='Écris quelques mots.';return}
-   t.disabled=true;try{await sh.feedback(FBN.type,v,okPhoto(FBN.photo),{appv:APPV,ua:navigator.userAgent.slice(0,200)});closePk();toast('Message envoyé, merci !');if(dlg.open&&ctx.kind==='settings')settings()}catch(e){t.disabled=false;toast(errMsg(e))}return}
+   t.disabled=true;try{await sh.feedback(FBN.type,v,okPhoto(FBN.photo),{appv:APPV,ua:navigator.userAgent.slice(0,200)});closePk();toast('Message envoyé, merci !');if(dlg.open&&ctx.kind==='settings')settings()}catch(e){t.disabled=false;const m=pkd.querySelector('#fbmsg');if(m)m.textContent=errMsg(e)+(String(e&&e.code).includes('permission')?' (règles à republier ?)':'');toast(errMsg(e))}return}
   case 'fbReply':{const sh=SHR(),i=pkd.querySelector('#fbre'),v=i?i.value.trim():'';if(!sh||!v)return;i.value='';try{await sh.fbReply(d.id,v)}catch(e){toast(errMsg(e))}return setTimeout(()=>fbView(d.id),60)}
   case 'drawFirst':return drawFirst(t);
   case 'ttGo':{const sec=ttSync();if(!sec)return;if(TT.run){TT.left=ttLeft();TT.run=false;clearInterval(TT.iv);TT.iv=0}else{if(TT.over||TT.left<=0)TT.left=sec*1000;TT.over=false;TT.run=true;TT.end=Date.now()+TT.left}return render(true)}
