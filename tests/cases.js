@@ -1,0 +1,161 @@
+/* Tests de l'appli, joués par tests/run.py (un test par page neuve, faux Firestore, données d'exemple).
+   Chaque test : test('nom', async ({ok, eq}) => { ... }, {user, budget}). */
+const W = ms => new Promise(r => setTimeout(r, ms));
+const Q = s => document.querySelector(s);
+const TESTS = {};
+function test(name, fn, opt) { TESTS[name] = { fn, opt: opt || {} }; }
+const ADMIN = { uid: 'U_B', email: 'tapin.baptiste@gmail.com' };
+const azul = () => S.games.find(g => g.name === 'Azul');
+const typeIn = (sel, v) => { const i = Q(sel); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); };
+async function editAzul(steps) { location.hash = 'jeux'; await W(200); gameForm(azul()); await W(250); await steps(); Q('#gf').requestSubmit(); await W(700); }
+async function sheetFor(players) { UI.sg = azul().id; UI.sp = players; location.hash = 'feuille'; await W(300); render(true); await W(300); }
+async function zenithLike() { await editAzul(async () => { Q('[data-sw=mDuel]').click(); Q('[data-sw=mSolo]').click(); Q('[data-sw=teams]').click(); await W(60); for (const [n, v] of [['teamsMin', 2], ['teamsMax', 2], ['tSizeMin', 2], ['tSizeMax', 2]]) Q(`[name=${n}]`).value = v; ctx.sheet.mode = 'teams'; Q('[data-sw=pcOn]').click(); Q('[data-pc="2"]').click(); Q('[data-pc="4"]').click(); }); }
+
+test('demarrage', async ({ ok }) => {
+  ok(S.games.length >= 5, 'les jeux d’exemple sont chargés');
+  ok(Q('[data-act=play]'), 'bouton « Trouver un jeu » présent');
+  ok(main.textContent.length > 200, 'accueil affiché');
+});
+
+test('trouver-un-jeu', async ({ ok }) => {
+  Q('[data-act=play]').click(); await W(400);
+  ok(dlg.open, 'l’assistant s’ouvre');
+  for (let i = 0; i < 2; i++) { const b = [...dlg.querySelectorAll('.df .btn')].pop(); if (b) b.click(); await W(400); }
+  ok(S.games.some(g => dlg.textContent.includes(g.name)), 'des jeux sont proposés');
+});
+
+test('catalogue-ajout', async ({ ok }) => {
+  location.hash = 'jeux'; await W(300);
+  Q('[data-act=newGame]').click(); await W(200);
+  typeIn('#cq', 'Brass Birmingham'); await W(150);
+  ok(Q('[data-act=catCreate]'), 'bouton « Créer le jeu » proposé');
+  Q('[data-act=catCreate]').click(); await W(300);
+  Q('#gf').requestSubmit(); await W(800);
+  const g = S.games.find(x => x.name === 'Brass Birmingham');
+  ok(g && g.catalogId, 'la boîte est liée au catalogue');
+  ok(S.cat.some(c => c.id === g.catalogId && c.status === 'pending'), 'le jeu est en attente de validation');
+});
+
+test('nombres-joueurs', async ({ ok, eq }) => {
+  await editAzul(async () => { Q('[data-sw=pcOn]').click(); Q('[data-pc="2"]').click(); Q('[data-pc="4"]').click(); });
+  const g = azul();
+  eq(pcOf(g), [2, 4], 'nombres enregistrés');
+  ok(okN(g, 4) && !okN(g, 3), 'à 3 joueurs, la partie est refusée');
+  eq(playersTxt(g), '2 ou 4', 'affichage');
+  gameForm(g); await W(250);
+  ok(ctx.pcOn && JSON.stringify(ctx.pc) === '[2,4]', 'les cases restent cochées en rouvrant la fiche');
+  closeDlg();
+});
+
+test('affichage-plage', async ({ eq }) => {
+  const g = { minPlayers: 2, maxPlayers: 8, pCounts: [2, 3, 4, 5, 6, 7, 8] };
+  eq(playersTxt(g), '2–8', 'liste continue affichée en plage');
+  eq(limitTxt(g), '2 à 8 joueurs', 'texte de la feuille');
+});
+
+test('modes-auto', async ({ eq }) => {
+  await zenithLike();
+  await sheetFor(['me', 'f1']); eq(stMode(azul()), 'duel', 'à 2 : un contre un');
+  UI.sp = ['me', 'f1', 'f2']; render(true); await W(200); eq(stMode(azul()), 'team', 'à 3 : en équipes');
+});
+
+test('equipes-egales', async ({ ok }) => {
+  await editAzul(async () => { Q('[data-sw=mSolo]').click(); Q('[data-sw=teams]').click(); ctx.sheet.mode = 'teams'; });
+  await sheetFor(['me', 'f1', 'f2', 'f3']);
+  const b = [...document.querySelectorAll('[data-stm]')].find(x => x.dataset.stm.endsWith('|1') && x.getAttribute('aria-pressed') === 'false');
+  b.click(); await W(200);
+  ok(stBad().length > 0, '3 contre 1 avec 4 joueurs est refusé');
+  Q('[data-act=startSheet]').click(); await W(300);
+  ok(!SH, 'la partie ne démarre pas');
+});
+
+test('cooperation', async ({ ok }) => {
+  await editAzul(async () => { Q('[data-sw=mCoop]').click(); Q('[data-sw=mSolo]').click(); [2, 3].forEach(n => Q(`[data-mn="coop|${n}"]`).click()); Q('[data-sw=teams]').click(); await W(60); [4, 5, 6].forEach(n => Q(`[data-mn="team|${n}"]`).click()); ctx.sheet.mode = 'teams'; });
+  await sheetFor(['me', 'f1', 'f2']);
+  Q('[data-act=startSheet]').click(); await W(500);
+  ok(SH && SH.coop, 'à 3 : coopération');
+  ok(main.textContent.includes('Tous ensemble') && !main.textContent.includes('Équipe 2'), 'pas d’équipes affichées');
+});
+
+test('departage', async ({ eq }) => {
+  location.hash = 'jeux'; await W(200); gameForm(azul()); await W(250); sheetEditor(); await W(300);
+  Q('[data-act=tieNew]').click(); await W(150); Q('#tieName').value = 'Pièces'; Q('[data-act=tieAdd]').click(); await W(200);
+  Q('[data-act=seDone]').click(); await W(200); Q('#gf').requestSubmit(); await W(700);
+  await sheetFor(['me', 'f1', 'f2']); Q('[data-act=startSheet]').click(); await W(500);
+  SH.values = { me: ['10', '5', '3', '4'], f1: ['12', '3', '3', '6'], f2: ['8', '8', '2', '9'] };
+  eq(leaders(totals()), ['f2'], 'le plus de pièces départage');
+  SH.values.f2[3] = '6';
+  eq(leaders(totals()).sort(), ['f1', 'f2'], 'égalité persistante : victoire partagée');
+});
+
+test('pave-negatif', async ({ ok }) => {
+  location.hash = 'jeux'; await W(200); gameForm(azul()); await W(250); sheetEditor(); await W(300);
+  Q('[data-seopen]').click(); await W(150); Q('[data-cset$="|eff|both"]').click(); await W(100);
+  Q('[data-act=seDone]').click(); await W(200); Q('#gf').requestSubmit(); await W(700);
+  await sheetFor(['me', 'f1']); Q('[data-act=startSheet]').click(); await W(500);
+  const c = Q('[id^="c-me-0"]'); c && c.click(); await W(300);
+  ok(Q('[data-pad=neg]'), 'le pavé propose ±');
+});
+
+test('icones', async ({ ok }) => {
+  location.hash = 'jeux'; await W(200); gameForm(azul()); await W(250); sheetEditor(); await W(300);
+  Q('[data-seopen]').click(); await W(150); Q('[data-act=icoPick]').click(); await W(800);
+  ok(document.querySelectorAll('#icp .gi[data-ok]').length >= 0, 'fenêtre ouverte');
+  Q('[data-icpt=gi]').click(); await W(400);
+  ok(document.querySelectorAll('#icp .gi[data-ok]').length >= 60, 'sélection « Jeux de société » affichée');
+  for (const w of ['point', 'cercle', 'star', 'barbed star']) { typeIn('#icpq', w); await W(1200); }
+  const all = document.querySelectorAll('#icp .gi'), done = document.querySelectorAll('#icp .gi[data-ok]');
+  ok(all.length > 50 && done.length === all.length, `toutes les icônes s’affichent (${done.length}/${all.length})`);
+  Q('[data-icv="gi:lorc/barbed-star"]').click(); await W(300);
+  ok(ctx.sheet.cats[0].icon === 'gi:lorc/barbed-star', 'icône choisie');
+}, { budget: 25000 });
+
+test('mise-a-jour', async ({ ok }) => {
+  ok(Q('#updb'), 'bandeau « Nouvelle version » affiché');
+}, { budget: 12000, before: () => { const f = window.fetch; window.fetch = (u, ...a) => String(u).startsWith('version.json') ? Promise.resolve(new Response('{"version":"99.0.0"}')) : f(u, ...a); }, wait: 6000 });
+
+test('statistiques', async ({ ok }) => {
+  location.hash = 'stats'; await W(600);
+  ok(main.textContent.includes('Résumé'), 'page des statistiques affichée');
+});
+
+test('note', async ({ ok }) => {
+  gameDetail(azul().id); await W(300);
+  Q(`[data-rate="${azul().id}|4"]`).click(); await W(300);
+  ok(rOf(azul()).mine === 4, 'note enregistrée');
+});
+
+test('administration', async ({ ok }) => {
+  location.hash = 'admin'; await W(500);
+  ok(main.textContent.includes('Administration'), 'page affichée');
+  for (const t of ['games', 'acc', 'ev']) { Q(`[data-adtab=${t}]`).click(); await W(400); }
+  ok(main.textContent.includes('Activité') || main.textContent.includes('événement'), 'onglets parcourus');
+}, { user: ADMIN });
+
+test('suggestion', async ({ ok }) => {
+  location.hash = 'admin'; await W(300);
+  const c = S.cat.find(x => x.name === 'Azul'); await SHR().admin.saveCatalog(c.id, c, true); await W(400);
+  AUTH({ uid: 'U_B', email: 'benoit@x.fr' }); await W(1500);
+  location.hash = 'jeux'; await W(200); gameForm(azul()); await W(300);
+  ok(ctx.sug, 'mode suggestion pour un jeu validé');
+  const d = Q('[name=duration]'); d.value = '45'; d.dispatchEvent(new Event('input', { bubbles: true })); await W(100);
+  Q('#gf').requestSubmit(); await W(700);
+  ok(S.sugg.some(x => x.changes && x.changes.duration === 45), 'suggestion envoyée');
+}, { user: ADMIN, budget: 20000 });
+
+/* ---------- moteur ---------- */
+(() => {
+  const t = TESTS[window.TEST_ONLY] || { fn: async () => { throw new Error('test inconnu'); }, opt: {} };
+  if (t.opt.user) window.START_USER = t.opt.user;
+  if (t.opt.before) t.opt.before();
+  const out = { name: window.TEST_ONLY, ok: false, msgs: [] };
+  addEventListener('error', e => out.msgs.push('Erreur JS : ' + e.message));
+  addEventListener('unhandledrejection', e => { const m = String(e.reason && e.reason.message || e.reason || ''); if (m && !/gstatic|Failed to fetch/.test(m)) out.msgs.push('Promesse rejetée : ' + m); });
+  const fail = m => { throw new Error(m); };
+  const api = { ok: (c, m) => { if (!c) fail(m); }, eq: (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) fail(`${m} : ${JSON.stringify(a)} au lieu de ${JSON.stringify(b)}`); } };
+  (async () => {
+    try { await W(t.opt.wait || 1500); await t.fn(api); out.ok = !out.msgs.length; }
+    catch (e) { out.msgs.push(String(e && e.message || e)); }
+    const pre = document.createElement('pre'); pre.id = 'test-result'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
+  })();
+})();

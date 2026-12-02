@@ -1,11 +1,44 @@
-# Publie l'application sur https://maludotheque.web.app à chaque mise à jour.
+# Publie l'application sur https://maludotheque.web.app à chaque mise à jour,
+# seulement si les tests de l'appli et des règles de sécurité réussissent.
 name: Publication Firebase Hosting
 on:
   push:
     branches: [main]
+  pull_request: {}
   workflow_dispatch: {}
 jobs:
+  tests:
+    name: Tests de l'appli
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntaxe et parcours dans Chrome
+        run: python3 tests/run.py
+  regles:
+    name: Tests des règles Firestore
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Installer l'émulateur et les outils de test
+        working-directory: tests/rules
+        run: npm install --no-audit --no-fund
+      - name: Lancer les tests dans l'émulateur
+        working-directory: tests/rules
+        run: npm test
   deploy:
+    name: Publication
+    needs: [tests, regles]
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

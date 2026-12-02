@@ -1,0 +1,43 @@
+# Sauvegarde chiffrée de toute la base Firestore, chaque dimanche (et à la demande).
+# Le fichier est chiffré avec la phrase secrète BACKUP_PASSPHRASE avant d'être conservé 90 jours
+# dans les « artifacts » de GitHub Actions (le dépôt est public : sans chiffrement, tout le monde pourrait le lire).
+name: Sauvegarde de la base
+on:
+  schedule:
+    - cron: '17 3 * * 0'
+  workflow_dispatch: {}
+jobs:
+  sauvegarde:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vérifier la phrase secrète
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$BACKUP_PASSPHRASE" ]; then echo "::error::Ajoute le secret BACKUP_PASSPHRASE (voir LISEZMOI)"; exit 1; fi
+      - name: Installer
+        working-directory: scripts/sauvegarde
+        run: npm install --no-audit --no-fund
+      - name: Exporter la base
+        working-directory: scripts/sauvegarde
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node exporter.mjs "$RUNNER_TEMP/sauvegarde.json"
+      - name: Compresser et chiffrer
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          gzip -9 "$RUNNER_TEMP/sauvegarde.json"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:BACKUP_PASSPHRASE \
+            -in "$RUNNER_TEMP/sauvegarde.json.gz" -out "$RUNNER_TEMP/ludotheque-$(date +%Y-%m-%d).json.gz.enc"
+          rm "$RUNNER_TEMP/sauvegarde.json.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sauvegarde-${{ github.run_number }}
+          path: ${{ runner.temp }}/ludotheque-*.json.gz.enc
+          retention-days: 90
+          if-no-files-found: error

@@ -1,0 +1,9 @@
+{
+  "name": "ludotheque-sauvegarde",
+  "private": true,
+  "type": "module",
+  "description": "Sauvegarde et restauration de la base Firestore (lancées par GitHub Actions ou à la main).",
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

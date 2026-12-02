@@ -8,7 +8,11 @@
       "**/node_modules/**",
       "LISEZMOI.md",
       "README.md",
-      "firestore.rules"
+      "firestore.rules",
+      "tests/**",
+      "scripts/**",
+      "_test.html",
+      "**/package*.json"
     ],
     "headers": [
       {
