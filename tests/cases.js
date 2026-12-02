@@ -88,6 +88,18 @@ test('departage', async ({ eq }) => {
   eq(leaders(totals()).sort(), ['f1', 'f2'], 'égalité persistante : victoire partagée');
 });
 
+test('limite-atteinte', async ({ ok }) => {
+  const g = S.games.find(x => x.name === '6 qui prend !');
+  UI.sg = g.id; UI.sp = ['me', 'f1']; location.hash = 'feuille'; await W(300); render(true); await W(200);
+  Q('[data-act=startSheet]').click(); await W(400);
+  SH.mode = 'rounds'; SH.cfg.fixed = false; SH.cfg.endScore = 66; SH.rows = ['Manche 1']; render(true); await W(200);
+  ok(Q('[data-act=addRow]') && !Q('[data-act=addRow]').hidden, 'manche suivante possible avant la limite');
+  SH.values = { me: ['70'], f1: ['20'] }; updTotals(); await W(100);
+  ok(Q('[data-act=addRow]').hidden, 'plus de manche une fois la limite atteinte');
+  SH.values.me[0] = '30'; updTotals(); await W(100);
+  ok(!Q('[data-act=addRow]').hidden, 'le bouton revient si on corrige le score');
+});
+
 test('pave-negatif', async ({ ok }) => {
   location.hash = 'jeux'; await W(200); gameForm(azul()); await W(250); sheetEditor(); await W(300);
   Q('[data-seopen]').click(); await W(150); Q('[data-cset$="|eff|both"]').click(); await W(100);

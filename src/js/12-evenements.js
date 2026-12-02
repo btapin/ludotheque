@@ -175,7 +175,7 @@ document.addEventListener('click',async e=>{
   case 'openSheet':if(!S.games.length){location.hash='jeux';return toast('Ajoute d’abord un jeu')}location.hash='feuille';return;
   case 'sheetFor':closeDlg();if(!SH&&!draft())UI.sg=d.game;else toast('Une feuille est déjà en cours');if(location.hash==='#feuille')render(true);else location.hash='feuille';return;
   case 'startSheet':return startSheet();
-  case 'addRow':{if(PAD&&!padCommit())return;const n=SH.rows.length+1;SH.rows.push(SH.mode==='rounds'?((SH.cfg&&SH.cfg.roundLabel)||'Manche')+' '+n:'Ligne '+n);saveDraft();render(true);sheetEnd();if(!kbdPref())openPad(SH.players[0],n-1);else{const c=document.getElementById(`c-${SH.players[0]}-${n-1}`);if(c)c.focus()}return}
+  case 'addRow':{if(PAD&&!padCommit())return;if(t.hidden)return;const n=SH.rows.length+1;SH.rows.push(SH.mode==='rounds'?((SH.cfg&&SH.cfg.roundLabel)||'Manche')+' '+n:'Ligne '+n);saveDraft();render(true);sheetEnd();if(!kbdPref())openPad(SH.players[0],n-1);else{const c=document.getElementById(`c-${SH.players[0]}-${n-1}`);if(c)c.focus()}return}
   case 'finishSheet':return finishSheet();
   case 'abandonSheet':{if(!arm(t,'Touche encore pour abandonner'))return;if(PAD)closePad();dropDraft();del('config','sheet');toast('Feuille abandonnée');return render(true)}
   case 'reset':Object.assign(UI,{q:'',np:'',dur:'',age:'',cx:'',own:'',types:[],never:false});return render();
