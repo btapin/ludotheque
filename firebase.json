@@ -12,7 +12,8 @@
       "tests/**",
       "scripts/**",
       "_test.html",
-      "**/package*.json"
+      "**/package*.json",
+      "src/**"
     ],
     "headers": [
       {
