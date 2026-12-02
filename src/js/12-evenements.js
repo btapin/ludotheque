@@ -1,6 +1,6 @@
 /* ---------- événements ---------- */
 document.addEventListener('click',async e=>{
- const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay],[data-thm],[data-gview],[data-sem],[data-cset],[data-seopen],[data-setie],[data-setd],[data-pc],[data-mn],[data-crit],[data-gz],[data-gzq],[data-rate],[data-adcf],[data-stmode],[data-icol],[data-icv],[data-icg],[data-icpt],[data-adina],[data-secol],[data-serm],[data-adtab],[data-adfp],[data-wnp],[data-stm],[data-tview],[data-gnd],[data-obp],[data-tm],[data-wt],[data-det],[data-crm],[data-ck]');
+ const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay],[data-thm],[data-gview],[data-sem],[data-cset],[data-seopen],[data-setie],[data-setd],[data-pc],[data-mn],[data-crit],[data-gz],[data-gzq],[data-rate],[data-adcf],[data-stmode],[data-icol],[data-icv],[data-icg],[data-icpt],[data-adina],[data-secol],[data-serm],[data-adtab],[data-adfp],[data-wnp],[data-stm],[data-tview],[data-rkv],[data-gnd],[data-obp],[data-tm],[data-wt],[data-det],[data-crm],[data-ck]');
  if(!t)return;const d=t.dataset;
  if(d.opt!==undefined){const o=pkOpts[+d.opt];closePk();if(o&&pkCb)pkCb(o.v);return}
  if(d.g){closePk();const fromWiz=dlg.open&&ctx.kind==='wiz';RET=fromWiz?{...ctx}:null;gameDetail(d.g);if(fromWiz){const h=dlg.querySelector('.dh');if(h)h.insertAdjacentHTML('afterbegin',`<button class="iconbtn" data-act="retWiz" aria-label="Retour aux jeux proposés">${ICON('left')}</button>`)}return}
@@ -15,6 +15,7 @@ document.addEventListener('click',async e=>{
  if(d.adtab){AD.tab=d.adtab;return render(true)}
  if(d.adfp){AD.fp=+d.adfp;return render(true)}
  if(d.tview){UI.tview=d.tview;return render()}
+ if(d.rkv){UI.rkv=d.rkv;return render()}
  if(d.period){UI.period=d.period;keepUI();return render()}
  if(d.stab){UI.stab=d.stab;keepUI();render();return window.scrollTo(0,0)}
  if(d.tg){t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')!=='true');return}
@@ -164,6 +165,13 @@ document.addEventListener('click',async e=>{
   case 'pickDuel':{const side=d.side==='B'?'duelB':'duelA';return openPicker('Choisir un joueur',personOpts(peopleIds()),UI[side],v=>{UI[side]=v;render()})}
   case 'pickSheetGame':return openPicker('Quel jeu ?',gameOpts(false),UI.sg,v=>{UI.sg=v;render(true)});
   case 'pickPartner':return openPicker('En couple avec',personOpts(peopleIds().filter(i=>i!==ctx.id),[{v:'',label:'Personne'}]),ctx.partner,v=>{ctx.partner=v;const z=$('#pbtn');if(z)z.innerHTML=partnerBtn()});
+  case 'bilanKind':{const k=UI.bp||bilanDef();UI.bp=d.k==='y'?k.slice(0,4):(k.length===4?(k===String(new Date().getFullYear())?bilanDef():k+'-12'):k);return render()}
+  case 'bilanStep':{const k=UI.bp||bilanDef(),n=bilanShift(k,num(d.k)),cur=iso(new Date()).slice(0,k.length);if(n>cur)return;UI.bp=n;return render()}
+  case 'bilanGo':{try{localStorage.setItem('ludo-bilan',d.k)}catch(e){}UI.stab='bilan';UI.bp=d.k;UI.spl='';keepUI();if(location.hash==='#stats')render(true);else location.hash='stats';return}
+  case 'bilanHide':{try{localStorage.setItem('ludo-bilan',d.k)}catch(e){}return render(true)}
+  case 'cmtSend':{const sh=SHR(),i=$('#cmtIn'),v=i?i.value.trim():'';if(!sh||!v)return;i.value='';sh.comment(d.id,v).catch(()=>toast('Commentaire non envoyé'));return cmtRefresh(d.id)}
+  case 'cmtDel':{const sh=SHR();if(!sh)return;if(!arm(t,'Supprimer ?'))return;sh.uncomment(d.id,num(d.at)).catch(()=>{});return cmtRefresh(d.id)}
+  case 'takeSheet':{const sh=SHR();if(!sh)return;if((SH||draft())&&!arm(t,'Touche encore : ta feuille en cours sera remplacée'))return;const x=S.live.find(l=>l.id===d.id);const n=sh.takeSheet(d.id);if(!n)return toast('Cette feuille n’est plus disponible');const had=SH||draft();if(PAD)closePad();dropDraft();if(had)del('config','sheet');gone.delete('sheet');SH=adopt(n);save('config','sheet',SH);toast(`Feuille reprise${x?' de '+pName(x.holder):''}`);if(location.hash==='#feuille')render(true);else location.hash='feuille';return}
   case 'openSheet':if(!S.games.length){location.hash='jeux';return toast('Ajoute d’abord un jeu')}location.hash='feuille';return;
   case 'sheetFor':closeDlg();if(!SH&&!draft())UI.sg=d.game;else toast('Une feuille est déjà en cours');if(location.hash==='#feuille')render(true);else location.hash='feuille';return;
   case 'startSheet':return startSheet();

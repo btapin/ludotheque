@@ -143,6 +143,55 @@ test('suggestion', async ({ ok }) => {
   ok(S.sugg.some(x => x.changes && x.changes.duration === 45), 'suggestion envoyée');
 }, { user: ADMIN, budget: 20000 });
 
+test('elo', async ({ ok, eq }) => {
+  const pl = (d, w, l) => ({ id: d, date: '2026-01-0' + d, gameId: azul().id, players: [w, l], winners: [w], mode: '' });
+  const r = elo([pl(1, 'a', 'b')]);
+  eq(r.map(x => [x.id, x.r]), [['a', 1016], ['b', 984]], 'une victoire : +16 / -16');
+  const r2 = elo([pl(1, 'a', 'b'), pl(2, 'a', 'b'), pl(3, 'b', 'a')]);
+  ok(r2[0].id === 'a' && r2.find(x => x.id === 'b').r > 970, 'battre le mieux classé rapporte plus');
+  location.hash = 'stats'; await W(400); UI.stab = 'people'; UI.rkv = 'elo'; render(true); await W(300);
+  ok(main.textContent.includes('Points Elo'), 'classement Elo affiché');
+});
+
+test('bilan', async ({ ok }) => {
+  const k = String(S.plays.map(p => p.date).sort().pop()).slice(0, 7);
+  location.hash = 'stats'; await W(400); UI.stab = 'bilan'; UI.bp = k; render(true); await W(300);
+  ok(main.textContent.includes('Les temps forts'), 'bilan du mois affiché');
+  Q('[data-act=bilanKind][data-k=y]').click(); await W(200);
+  ok(UI.bp === k.slice(0, 4) && main.textContent.includes('Année ' + k.slice(0, 4)), 'bilan de l’année');
+  Q('[data-act=bilanStep][data-k="-1"]').click(); await W(200);
+  eq_(UI.bp, String(+k.slice(0, 4) - 1));
+  function eq_(a, b) { ok(a === b, 'année précédente : ' + a); }
+});
+
+test('commentaires', async ({ ok }) => {
+  location.hash = 'parties'; await W(300);
+  const p = S.plays[0]; playView(p); await W(200);
+  ok(Q('#cmtIn'), 'zone de commentaire présente');
+  Q('#cmtIn').value = 'Revanche samedi !'; Q('[data-act=cmtSend]').click(); await W(400);
+  const c = (S.plays.find(x => x.id === p.id).comments || [])[0];
+  ok(c && c.by === 'me' && c.text === 'Revanche samedi !', 'commentaire enregistré');
+  ok(Q('#cmts').textContent.includes('Revanche samedi'), 'commentaire affiché');
+  ok(FAKEDB.get('plays/' + p.id).comments[0].by === 'U_B', 'stocké avec le vrai identifiant du joueur');
+});
+
+test('reprise-feuille', async ({ ok }) => {
+  FAKEDB.set('people/f1', { ...FAKEDB.get('people/f1'), uid: 'U_F' });
+  FAKEDB.set('users/U_F', { pid: 'f1', circle: { U_B: { color: '' } }, v: 2 });
+  FAKEFIRE(); await W(300);
+  await sheetFor(['me', 'f1']); startSheet(); await W(900);
+  const lid = SH && SH.lid, doc = FAKEDB.get('live/' + lid);
+  ok(doc && doc.holder === 'U_B' && doc.players.includes('f1'), 'feuille partagée avec le joueur inscrit');
+  AUTH({ uid: 'U_F', email: 'f@x.fr' }); await W(1800);
+  location.hash = 'accueil'; render(true); await W(300);
+  const b = Q(`[data-act=takeSheet][data-id="${lid}"]`);
+  ok(b, 'l’autre joueur voit « Reprendre »');
+  b.click(); await W(800);
+  ok(SH && SH.lid === lid && FAKEDB.get('live/' + lid).holder === 'U_F', 'la feuille est reprise');
+  AUTH({ uid: 'U_B', email: 'benoit@x.fr' }); await W(1800);
+  ok(!SH && !S.config.some(c => c.id === 'sheet'), 'l’ancien téléphone libère la feuille');
+}, { budget: 25000 });
+
 /* ---------- moteur ---------- */
 (() => {
   const t = TESTS[window.TEST_ONLY] || { fn: async () => { throw new Error('test inconnu'); }, opt: {} };

@@ -12,6 +12,7 @@ const CFG = window.LUDO_FIREBASE || {};
     // games/{id}            : un jeu, owners = joueurs qui le possèdent
     // plays/{id}            : une partie, visible par son auteur et ses participants
     // invites/{code}        : une invitation
+    // live/{id}             : feuille de score en cours, que les autres joueurs peuvent reprendre
 function makeShared(FS, db, uid, email) {
       const ADMIN = String(email || '').toLowerCase() === 'tapin.baptiste@gmail.com';
       const D = (...p) => FS.doc(db, ...p), C = (...p) => FS.collection(db, ...p);
@@ -20,9 +21,9 @@ function makeShared(FS, db, uid, email) {
       const bg = (p, onErr) => { p.catch(onErr); return Promise.resolve(); };
       const chunks = (a, n = 30) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
       let pid = '', circle = {}, started = false;
-      const raw = { games: new Map(), plays: new Map(), people: new Map(), config: new Map(), gref: new Map(), reqIn: new Map(), reqOut: new Map(), cat: new Map(), notifs: new Map(), sugg: new Map(), rates: new Map() };
+      const raw = { games: new Map(), plays: new Map(), people: new Map(), config: new Map(), gref: new Map(), reqIn: new Map(), reqOut: new Map(), cat: new Map(), notifs: new Map(), sugg: new Map(), rates: new Map(), live: new Map() };
       const subsGames = new Map(), subsPlays = new Map(), subsPeople = new Map();
-      const fns = { games: [], plays: [], friends: [], config: [], ext: [], gref: [], pend: [], reqs: [], cat: [], notifs: [], sugg: [], rates: [] }, errs = [];
+      const fns = { games: [], plays: [], friends: [], config: [], ext: [], gref: [], pend: [], reqs: [], cat: [], notifs: [], sugg: [], rates: [], live: [] }, errs = [];
       const live = [];
       const toUI = v => v === pid ? 'me' : v, toDB = v => v === 'me' ? pid : v;
       const mArr = (a, f) => Array.isArray(a) ? a.map(f) : a;
@@ -35,7 +36,9 @@ function makeShared(FS, db, uid, email) {
           if (d.teams) d.teams = mKeys(d.teams, f);
           if (d.sheet && typeof d.sheet === 'object' && d.sheet.values) d.sheet = { ...d.sheet, values: mKeys(d.sheet.values, f) };
           if (Array.isArray(d.history)) d.history = d.history.map(h => ({ ...h, by: f(h && h.by) }));
+          if (Array.isArray(d.comments)) d.comments = d.comments.map(c => ({ ...c, by: f(c && c.by) }));
         }
+        if (c === 'sheet') { d.players = mArr(d.players, f); d.values = mKeys(d.values, f); d.teams = mKeys(d.teams, f); d.keep = mKeys(d.keep, f); }
         if (c === 'people' && typeof d.partner === 'string') d.partner = f(d.partner);
         return d;
       }
@@ -61,7 +64,9 @@ function makeShared(FS, db, uid, email) {
           const cat = [...raw.cat.values()];
           const notifs = [...raw.notifs.values()].sort((a, b) => b.at - a.at), sugg = [...raw.sugg.values()];
           const rates = [...raw.rates.values()];
-          const out = { games, plays, friends, config, ext, gref, pend, reqs, cat, notifs, sugg, rates };
+          const live = [...raw.live.values()].filter(d => d.sheet && Date.now() - (d.at || 0) < 2 * 864e5)
+            .map(d => ({ id: d.id, at: d.at, mine: d.holder === uid, holder: toUI(d.holderPid), sheet: mapDoc('sheet', { ...d.sheet, lid: d.id }, toUI) }));
+          const out = { games, plays, friends, config, ext, gref, pend, reqs, cat, notifs, sugg, rates, live };
           for (const k in fns) fns[k].forEach(f => f(out[k], { fromCache: false }));
           fetchMissing();
         }, 30);
@@ -184,6 +189,10 @@ function makeShared(FS, db, uid, email) {
             }
           });
         }, fail));
+        // Feuilles en cours où je joue : on peut les reprendre si le téléphone de celui qui la tient s'éteint.
+        live.push(FS.onSnapshot(FS.query(C('live'), FS.where('players', 'array-contains', pid)), s => {
+          raw.live.clear(); s.docs.forEach(d => raw.live.set(d.id, { ...d.data(), id: d.id })); emit();
+        }, e => console.warn('feuilles en cours', e)));
         live.push(FS.onSnapshot(C('users', uid, 'config'), s => {
           raw.config.clear(); s.docs.forEach(d => raw.config.set(d.id, { ...d.data(), id: d.id })); emit();
         }, fail));
@@ -217,6 +226,19 @@ function makeShared(FS, db, uid, email) {
         }
         await FS.setDoc(userRef, { pid: me, circle: circ, v: 2, migratedAt: Date.now() }, { merge: true });
       }
+      // Copie partagée de ma feuille en cours, si un autre joueur de la partie a un compte.
+      function liveSync(d, force) {
+        const id = String(d && d.lid || ''); if (!id || !d.gameId) return;
+        const cur = raw.live.get(id);
+        if (cur && cur.holder !== uid && !force) return;
+        const pl = (Array.isArray(d.players) ? d.players : []).map(toDB);
+        const others = pl.filter(x => x !== pid && (raw.people.get(x) || {}).uid);
+        if (!others.length) { if (cur) { raw.live.delete(id); FS.deleteDoc(D('live', id)).catch(() => {}); } return; }
+        const sheet = mapDoc('sheet', d, toDB); delete sheet.id; delete sheet.lid;
+        const nd = { createdBy: cur && cur.createdBy || uid, holder: uid, holderPid: pid, players: [...new Set([pid, ...pl])], at: Date.now(), sheet: clean(sheet) };
+        raw.live.set(id, { ...nd, id });
+        FS.setDoc(D('live', id), nd).catch(e => console.warn('feuille partagée', e));
+      }
       const randCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; const r = crypto.getRandomValues(new Uint32Array(8)); r.forEach(n => s += A[n % A.length]); return s; };
       const api = {
         shared: true, uid,
@@ -248,6 +270,7 @@ function makeShared(FS, db, uid, email) {
           if (c === 'plays') {
             const base = raw.plays.get(id), out = mapDoc('plays', d, toDB);
             out.createdBy = base && base.createdBy || uid; delete out.id;
+            if (out.comments === undefined && base && Array.isArray(base.comments)) out.comments = base.comments;
             out.history = [...(base && Array.isArray(base.history) ? base.history : []), { by: pid, at: Date.now(), act: base ? 'edit' : 'create' }].slice(-30);
             raw.plays.set(id, { ...out, id }); emit();
             return bg(FS.setDoc(D('plays', id), clean(out)), onErr);
@@ -275,7 +298,11 @@ function makeShared(FS, db, uid, email) {
             emit();
             return bg(Promise.all(jobs), onErr);
           }
-          if (c === 'config') { raw.config.set(id, { ...d, id }); emit(); return bg(FS.setDoc(D('users', uid, 'config', id), clean(d)), onErr); }
+          if (c === 'config') {
+            raw.config.set(id, { ...d, id }); emit();
+            if (id === 'sheet') liveSync(d, false);
+            return bg(FS.setDoc(D('users', uid, 'config', id), clean(d)), onErr);
+          }
           return Promise.resolve();
         },
         del(c, id, onErr) {
@@ -284,8 +311,33 @@ function makeShared(FS, db, uid, email) {
             return bg(FS.updateDoc(userRef, { ['circle.' + id]: FS.deleteField() }), onErr);
           }
           if (c === 'games' || c === 'plays') { raw[c].delete(id); emit(); return bg(FS.deleteDoc(D(c, id)), onErr); }
-          if (c === 'config') { raw.config.delete(id); emit(); return bg(FS.deleteDoc(D('users', uid, 'config', id)), onErr); }
+          if (c === 'config') {
+            if (id === 'sheet') { const o = raw.config.get('sheet'), l = o && raw.live.get(String(o.lid || '')); if (l && l.holder === uid) { raw.live.delete(l.id); FS.deleteDoc(D('live', l.id)).catch(() => {}); } }
+            raw.config.delete(id); emit(); return bg(FS.deleteDoc(D('users', uid, 'config', id)), onErr);
+          }
           return Promise.resolve();
+        },
+        // Reprendre une feuille tenue par un autre joueur : je deviens celui qui la tient.
+        takeSheet(id) {
+          const l = raw.live.get(id); if (!l) return null;
+          const sh = mapDoc('sheet', { ...l.sheet, lid: id }, toUI);
+          raw.live.set(id, { ...l, holder: uid, holderPid: pid, at: Date.now() });
+          return sh;
+        },
+        // Commentaires sur une partie : chaque participant ajoute les siens.
+        async comment(playId, text) {
+          const p = raw.plays.get(playId); if (!p) return;
+          const c = { by: pid, at: Date.now(), text: String(text || '').trim().slice(0, 500) }; if (!c.text) return;
+          raw.plays.set(playId, { ...p, comments: [...(Array.isArray(p.comments) ? p.comments : []), c] }); emit();
+          await FS.updateDoc(D('plays', playId), { comments: FS.arrayUnion(c) });
+          const me = raw.people.get(pid) || {};
+          for (const o of new Set(p.players || [])) { const u = o !== pid && (raw.people.get(o) || {}).uid; if (u) api.notify(u, 'comment', `${me.name || 'Un ami'} : ${c.text.slice(0, 140)}`, playId); }
+        },
+        async uncomment(playId, at) {
+          const p = raw.plays.get(playId); if (!p) return;
+          const c = (p.comments || []).find(x => x.by === pid && x.at === at); if (!c) return;
+          raw.plays.set(playId, { ...p, comments: p.comments.filter(x => x !== c) }); emit();
+          await FS.updateDoc(D('plays', playId), { comments: FS.arrayRemove(c) });
         },
         stop() { live.forEach(u => u()); [subsGames, subsPlays, subsPeople].forEach(m => { m.forEach(u => u()); m.clear(); }); },
         // ----- cercle et invitations -----

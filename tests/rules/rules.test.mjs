@@ -3,7 +3,7 @@
 import { test, before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, arrayUnion } from 'firebase/firestore';
 
 const ADMIN = 'tapin.baptiste@gmail.com';
 let env;
@@ -53,6 +53,26 @@ test('parties : visibles par les participants seulement', async () => {
   await assertFails(updateDoc(doc(db('eve'), 'plays/p1'), { gameId: 'x' }));
   await assertSucceeds(updateDoc(doc(db('bob'), 'plays/p1'), { duration: 30 }));
   await assertFails(getDocs(query(collection(db('eve'), 'plays'), where('players', 'array-contains', 'P_A'))));
+});
+
+test('parties : les participants ajoutent des commentaires', async () => {
+  await assertSucceeds(updateDoc(doc(db('bob'), 'plays/p1'), { comments: arrayUnion({ by: 'P_B', at: 1, text: 'Revanche !' }) }));
+  await assertFails(updateDoc(doc(db('eve'), 'plays/p1'), { comments: arrayUnion({ by: 'P_E', at: 2, text: 'Spam' }) }));
+});
+
+test('feuilles en cours : les joueurs la voient et peuvent la reprendre', async () => {
+  const L = { createdBy: 'alice', holder: 'alice', holderPid: 'P_A', players: ['P_A', 'P_B'], at: 1, sheet: { gameId: 'g1' } };
+  await assertSucceeds(setDoc(doc(db('alice'), 'live/s1'), L));
+  await assertFails(setDoc(doc(db('eve'), 'live/s2'), { ...L, createdBy: 'alice' }));
+  await assertSucceeds(getDocs(query(collection(db('bob'), 'live'), where('players', 'array-contains', 'P_B'))));
+  await assertFails(getDoc(doc(db('eve'), 'live/s1')));
+  await assertFails(updateDoc(doc(db('eve'), 'live/s1'), { holder: 'eve', holderPid: 'P_E' }));
+  await assertFails(updateDoc(doc(db('bob'), 'live/s1'), { at: 2 }));
+  await assertSucceeds(updateDoc(doc(db('bob'), 'live/s1'), { holder: 'bob', holderPid: 'P_B', at: 2 }));
+  await assertFails(updateDoc(doc(db('alice'), 'live/s1'), { at: 3 }));
+  await assertSucceeds(updateDoc(doc(db('alice'), 'live/s1'), { holder: 'alice', holderPid: 'P_A', at: 3 }));
+  await assertFails(deleteDoc(doc(db('eve'), 'live/s1')));
+  await assertSucceeds(deleteDoc(doc(db('alice'), 'live/s1')));
 });
 
 test('catalogue : proposé en attente, validé par l’administrateur seulement', async () => {

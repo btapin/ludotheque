@@ -21,9 +21,9 @@ async function authAct(kind){
 function subscribeAll(remote){
  const ready=new Set();let timedOut=false;
  const tm=remote?setTimeout(()=>{timedOut=true;note(navigator.onLine?'Chargement de tes données… si rien n’apparaît, vérifie ta connexion.':'Hors ligne : tu peux continuer, tout sera synchronisé au retour du réseau.')},15000):0;
- const cols=['games','plays','friends','config',...(store.shared?['ext','gref','pend','reqs','cat','notifs','sugg','rates']:[])];
+ const cols=['games','plays','friends','config',...(store.shared?['ext','gref','pend','reqs','cat','notifs','sugg','rates','live']:[])];
  for(const c of cols){
-  const u=store.sub(c,(rows,meta)=>{S[c]=rows.filter(r=>r&&typeof r.id==='string');if(c==='notifs')notifHook(S.notifs);if(c==='games'||c==='gref'){RAWG[c]=S[c]}if(['games','gref','cat'].includes(c))catSync();if(remote){ready.add(c);if(ready.size===cols.length){clearTimeout(tm);if(timedOut)note('')}}render()},
+  const u=store.sub(c,(rows,meta)=>{S[c]=rows.filter(r=>r&&typeof r.id==='string');if(c==='notifs')notifHook(S.notifs);if(c==='live')liveHook();if(c==='games'||c==='gref'){RAWG[c]=S[c]}if(['games','gref','cat'].includes(c))catSync();if(remote){ready.add(c);if(ready.size===cols.length){clearTimeout(tm);if(timedOut)note('')}}render()},
    e=>{clearTimeout(tm);note(String(e&&e.code).includes('permission')?'Accès refusé par la base : vérifie les règles Firestore (voir le guide).':'La connexion aux données a été interrompue. Recharge l’application.')});
   if(typeof u==='function')unsubs.push(u);
  }

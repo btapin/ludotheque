@@ -88,7 +88,7 @@ function playRow(p){const g=gById(p.gameId),ws=p.mode==='coop'?[]:winners(p);ret
 function draft(){const d=S.config.find(c=>c.id==='sheet');return d&&typeof d.gameId==='string'&&!gone.has(String(d.id))?d:null}
 function renderPlays(){
  const d=SH||draft(),total=S.plays.length;
- const banner=d?`<button class="banner" data-act="openSheet">${thumb(gById(d.gameId)||{name:'?'},'sm')}<span class="lt"><b class="t1">Partie en cours</b><span class="t3" style="color:var(--sub)">${esc(gName(d.gameId))} · touche pour reprendre la feuille de score</span></span>${ICON('chev')}</button>`:'';
+ const banner=d?`<button class="banner" data-act="openSheet">${thumb(gById(d.gameId)||{name:'?'},'sm')}<span class="lt"><b class="t1">Partie en cours</b><span class="t3" style="color:var(--sub)">${esc(gName(d.gameId))} · touche pour reprendre la feuille de score</span></span>${ICON('chev')}</button>`+liveBanners():liveBanners();
  const head=appbar('Parties',total?`${plural(total,'partie')} notée${total>1?'s':''}`:'');
  if(!total){main.innerHTML=head+banner+empty('Note ta première partie',S.games.length?'Note une partie terminée, ou ouvre une feuille de score pour compter les points pendant la partie.':'Ajoute d’abord un jeu dans l’onglet Jeux.',S.games.length?`<div class="actions" style="width:100%;max-width:420px"><button class="btn" data-act="newPlay">Noter une partie</button><button class="btn sec" data-act="openSheet">Feuille de score</button></div>`:'<a class="btn" href="#jeux">Aller aux jeux</a>');return}
  const list=S.plays.filter(p=>(!UI.pg||p.gameId===UI.pg)&&(!UI.pp||players(p).includes(UI.pp))).sort(byDate);
@@ -112,6 +112,11 @@ function renderFriends(){
 }
 
 /* ---------- accueil ---------- */
+// Feuilles tenues par un autre joueur : on peut les reprendre (téléphone éteint, batterie vide…).
+const othersLive=()=>S.live.filter(x=>!x.mine&&!(SH&&SH.lid===x.id)&&gById(x.sheet.gameId));
+function liveBanners(){return othersLive().map(x=>`<button class="banner" data-act="takeSheet" data-id="${esc(x.id)}">${thumb(gById(x.sheet.gameId)||{name:'?'},'sm')}<span class="lt"><b class="t1">Feuille en cours chez ${esc(pName(x.holder))}</b><span class="t3" style="color:var(--sub)">${esc(gName(x.sheet.gameId))} · ${esc(nTime(x.at))} · si son téléphone s’est éteint, reprends-la ici</span></span><b style="color:var(--acc);font-size:14px">Reprendre</b></button>`).join('')}
+function liveHook(){const mine=SH||draft();if(!mine||!mine.lid)return;const x=S.live.find(l=>l.id===mine.lid&&!l.mine);if(!x)return;
+ if(PAD)closePad();dropDraft();del('config','sheet');toast(`${pName(x.holder)} a repris la feuille de ${gName(x.sheet.gameId)}`);render(true)}
 function draftBanner(){const d=SH||draft();return d?`<button class="banner" data-act="openSheet">${thumb(gById(d.gameId)||{name:'?'},'sm')}<span class="lt"><b class="t1">Partie en cours · ${esc(gName(d.gameId))}</b><span class="t3" style="color:var(--sub)">${plural(arr(d.players).length,'joueur')} · touche pour reprendre la feuille</span></span><b style="color:var(--acc);font-size:14px">Reprendre</b></button>`:''}
 function renderHome(){
  const now=new Date(),h=now.getHours(),mk=iso(now).slice(0,7),pd=new Date(now.getFullYear(),now.getMonth()-1,1),pk=iso(pd).slice(0,7);
@@ -129,7 +134,7 @@ function renderHome(){
  const rank=Object.entries(ps).filter(([,s])=>s.nc).sort((a,b)=>b[1].wc/b[1].nc-a[1].wc/a[1].nc||b[1].wc-a[1].wc).slice(0,3);
  main.innerHTML=head+`<div class="stack">
  <section class="hplay"><h2>Envie de jouer ${h>=17||h<5?'ce soir':'aujourd’hui'} ?</h2><p>Dis qui est là et combien de temps vous avez : l’appli te propose les jeux qui collent.</p><div class="hpa"><button class="btn play" data-act="play"><svg class="ico" style="width:22px;height:22px" aria-hidden="true"><use href="#i-play"/></svg>Trouver un jeu</button><button class="btn hp2" data-act="openSheet">${ICON('grid')}Lancer une partie</button></div></section>
- ${draftBanner()}
+ ${draftBanner()}${liveBanners()}${bilanCard()}
  <div><div class="shd"><h2>Ce mois-ci</h2><a class="link" href="#stats">Toutes les stats</a></div>${tiles}</div>
  <div><div class="shd"><h2>Dernières parties</h2>${last.length?'<a class="link" href="#parties">Tout voir</a>':''}</div>${last.length?`<div class="list">${last.map(playRow).join('')}</div>`:'<p class="hint">Tes parties apparaîtront ici. Touche « Jouer » pour lancer la première.</p>'}</div>
  ${dusty.length?`<div><div class="shd" style="display:block"><h2>À ressortir de l’étagère</h2><p class="hint" style="margin-top:2px">Tes jeux jamais joués ou oubliés depuis plus de 4 mois.</p></div><div class="hs">${dusty.map(g=>`<button class="dcard" data-g="${esc(g.id)}">${thumb(g)}<b>${esc(g.name)}</b><span class="t3">${gs[g.id]?'Dernière partie '+esc(fmtRel(gs[g.id].last)):'Jamais joué'}</span></button>`).join('')}</div></div>`:''}

@@ -408,3 +408,21 @@ body.locked nav.tabs,body.locked .fab{display:none}
 .auth form{display:grid;gap:14px}
 @media(max-width:400px){.prow{grid-template-columns:auto minmax(0,1fr) 80px 48px}.br{grid-template-columns:auto minmax(0,6.5em) 1fr 2.4em}.tile b{font-size:19px}.appbar h1{font-size:27px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.cmts{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.cmt{display:flex;gap:10px;align-items:flex-start}
+.cmt .cb{flex:1;min-width:0}
+.cmt .cb p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmt .iconbtn{flex:none;margin:-6px -6px 0 0}
+.cmtin{display:flex;gap:8px;align-items:flex-end}
+.cmtin textarea{flex:1;min-width:0}
+.cmtin .btn{flex:none}
+button.rec{width:100%;border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit;padding-left:0;padding-right:0}
+.bnav{display:flex;flex-direction:column;gap:10px;align-items:center;margin-bottom:4px}
+.bstep{display:flex;align-items:center;gap:6px}
+.bstep b{min-width:170px;text-align:center;font-size:18px}
+.bhero{background:var(--accs);border-radius:20px;padding:20px;text-align:center}
+.bhero h2{margin:4px 0 6px;font-size:24px;letter-spacing:-.02em}
+.bhero p{margin:0;color:var(--sub)}
+.bcard{cursor:default;align-items:center}
+.bcard .ri{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--card);color:var(--acc);flex:none}
+.bl>.rec{border-top:1px solid var(--line);padding-top:12px}.bl>.rec:first-child{border-top:0;padding-top:0}

@@ -29,6 +29,10 @@ function run(q) {
   return { docs: out, size: out.length, metadata: { fromCache: false } };
 }
 function fire() { queueMicrotask(() => L.forEach(l => l.go())); }
+window.FAKEFIRE = fire;
+export const arrayUnion = (...v) => ({ __au: v });
+export const arrayRemove = (...v) => ({ __ar: v });
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export function onSnapshot(r, cb, err) {
   const l = { go: () => cb(r.t === 'doc' ? dsnap(r.id, DB.get(r.path)) : run(r.t === 'col' ? { path: r.path, w: [] } : r)) };
   L.push(l); queueMicrotask(l.go);
@@ -39,6 +43,6 @@ export const getDocFromServer = getDoc;
 export const getDocs = async q => run(q.t === 'col' ? { path: q.path, w: [] } : q);
 function merge(a, b) { const o = { ...(a || {}) }; for (const [k, v] of Object.entries(b)) { if (v === DEL) delete o[k]; else if (v && typeof v === 'object' && !Array.isArray(v) && o[k] && typeof o[k] === 'object' && !Array.isArray(o[k])) o[k] = merge(o[k], v); else o[k] = clone(v); } return o; }
 export async function setDoc(r, d, opt) { window.FAKELOG && window.FAKELOG.push('set ' + r.path); DB.set(r.path, opt && opt.merge ? merge(DB.get(r.path), d) : clone(d)); fire(); }
-export async function updateDoc(r, d) { if (!DB.has(r.path)) throw { code: 'not-found' }; let o = clone(DB.get(r.path)); for (const [k, v] of Object.entries(d)) { const ps = k.split('.'); let t = o; for (let i = 0; i < ps.length - 1; i++) t = t[ps[i]] = t[ps[i]] || {}; if (v === DEL) delete t[ps.at(-1)]; else t[ps.at(-1)] = clone(v); } DB.set(r.path, o); fire(); }
+export async function updateDoc(r, d) { if (!DB.has(r.path)) throw { code: 'not-found' }; let o = clone(DB.get(r.path)); for (const [k, v] of Object.entries(d)) { const ps = k.split('.'); let t = o; for (let i = 0; i < ps.length - 1; i++) t = t[ps[i]] = t[ps[i]] || {}; if (v === DEL) delete t[ps.at(-1)]; else if (v && v.__au) { const c = Array.isArray(t[ps.at(-1)]) ? t[ps.at(-1)] : []; v.__au.forEach(x => { if (!c.some(y => same(x, y))) c.push(clone(x)); }); t[ps.at(-1)] = c; } else if (v && v.__ar) t[ps.at(-1)] = (Array.isArray(t[ps.at(-1)]) ? t[ps.at(-1)] : []).filter(y => !v.__ar.some(x => same(x, y))); else t[ps.at(-1)] = clone(v); } DB.set(r.path, o); fire(); }
 export async function deleteDoc(r) { DB.delete(r.path); fire(); }
 export function writeBatch() { const ops = []; return { set: (r, d) => ops.push(() => DB.set(r.path, clone(d))), update: (r, d) => ops.push(() => updateDoc(r, d)), delete: r => ops.push(() => DB.delete(r.path)), commit: async () => { for (const o of ops) await o(); fire(); } }; }

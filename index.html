@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-appv="1.2.1">
+<html lang="fr" data-appv="1.3.0">
 <head>
 <meta charset="utf-8">
 <script>try{var t=localStorage.getItem("ludo-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -427,6 +427,24 @@ body.locked nav.tabs,body.locked .fab{display:none}
 .auth form{display:grid;gap:14px}
 @media(max-width:400px){.prow{grid-template-columns:auto minmax(0,1fr) 80px 48px}.br{grid-template-columns:auto minmax(0,6.5em) 1fr 2.4em}.tile b{font-size:19px}.appbar h1{font-size:27px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.cmts{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.cmt{display:flex;gap:10px;align-items:flex-start}
+.cmt .cb{flex:1;min-width:0}
+.cmt .cb p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmt .iconbtn{flex:none;margin:-6px -6px 0 0}
+.cmtin{display:flex;gap:8px;align-items:flex-end}
+.cmtin textarea{flex:1;min-width:0}
+.cmtin .btn{flex:none}
+button.rec{width:100%;border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit;padding-left:0;padding-right:0}
+.bnav{display:flex;flex-direction:column;gap:10px;align-items:center;margin-bottom:4px}
+.bstep{display:flex;align-items:center;gap:6px}
+.bstep b{min-width:170px;text-align:center;font-size:18px}
+.bhero{background:var(--accs);border-radius:20px;padding:20px;text-align:center}
+.bhero h2{margin:4px 0 6px;font-size:24px;letter-spacing:-.02em}
+.bhero p{margin:0;color:var(--sub)}
+.bcard{cursor:default;align-items:center}
+.bcard .ri{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--card);color:var(--acc);flex:none}
+.bl>.rec{border-top:1px solid var(--line);padding-top:12px}.bl>.rec:first-child{border-top:0;padding-top:0}
 </style>
 </head>
 <body>
@@ -478,11 +496,11 @@ body.locked nav.tabs,body.locked .fab{display:none}
 <dialog id="pk"></dialog>
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
-<script type="module" src="fb.js?v=1.2.1"></script>
+<script type="module" src="fb.js?v=1.3.0"></script>
 <script>
 {
-const APPV='1.2.1';
-const CHANGES={'1.2.1':['Feuilles par catégories : couleur de la feuille et une ligne sur deux en couleur'],'1.2.0':['Départage par un autre élément qui ne compte pas dans le total (ex. les pièces dans Château Combo) ; si l’égalité persiste, la victoire est partagée'],'1.1.8':['Icônes dessinées : tous les dessins sont téléchargés une seule fois puis gardés, au lieu d’un téléchargement par icône qui finissait par être bloqué'],'1.1.7':['Diagnostic affiché si des icônes ne se chargent pas'],'1.1.6':['Icônes dessinées : si l’appli ne peut pas les fournir, elles sont chargées depuis un serveur de secours'],'1.1.5':['Affichage des icônes dessinées plus fiable : sélection préchargée, téléchargement à l’affichage, nouveaux essais automatiques'],'1.1.4':['Descriptions de ligne plus longues (300 caractères)'],'1.1.3':['Les dessins d’icônes sont hébergés par l’appli : chargement plus rapide et fiable','Plus de bouton « Ajouter une ligne » sur les feuilles par catégories'],'1.1.2':['En coopération ou chacun pour soi, la feuille n’affiche plus d’équipes'],'1.1.1':['Nombre de joueurs affiché « de 2 à 8 » quand tous les nombres sont possibles','Avec un nombre pair de joueurs, les équipes doivent être égales','Nouvelle icône aussi dans le bandeau d’installation'],'1.1.0':['Nouvelle icône : une étagère remplie de jeux'],'1.0.0':['Numéro de version et proposition de mise à jour quand une nouvelle version est prête','Modes de jeu par nombre de joueurs : un contre un, chacun pour soi, en coopération, en équipes','Critères du profil de jeu à choisir parmi une liste plus large','Lignes de score qui ajoutent ou retirent des points, avec un bouton ± sur le pavé']};
+const APPV='1.3.0';
+const CHANGES={'1.3.0':['Feuille en cours : si le téléphone de celui qui la tient s’éteint, un autre joueur peut la reprendre', 'Classement Elo, global et sur chaque fiche de jeu', 'Bilan du mois et de l’année dans les statistiques, avec un rappel sur l’accueil', 'Commentaires sur les parties, avec une notification pour les autres joueurs'],'1.2.1':['Feuilles par catégories : couleur de la feuille et une ligne sur deux en couleur'],'1.2.0':['Départage par un autre élément qui ne compte pas dans le total (ex. les pièces dans Château Combo) ; si l’égalité persiste, la victoire est partagée'],'1.1.8':['Icônes dessinées : tous les dessins sont téléchargés une seule fois puis gardés, au lieu d’un téléchargement par icône qui finissait par être bloqué'],'1.1.7':['Diagnostic affiché si des icônes ne se chargent pas'],'1.1.6':['Icônes dessinées : si l’appli ne peut pas les fournir, elles sont chargées depuis un serveur de secours'],'1.1.5':['Affichage des icônes dessinées plus fiable : sélection préchargée, téléchargement à l’affichage, nouveaux essais automatiques'],'1.1.4':['Descriptions de ligne plus longues (300 caractères)'],'1.1.3':['Les dessins d’icônes sont hébergés par l’appli : chargement plus rapide et fiable','Plus de bouton « Ajouter une ligne » sur les feuilles par catégories'],'1.1.2':['En coopération ou chacun pour soi, la feuille n’affiche plus d’équipes'],'1.1.1':['Nombre de joueurs affiché « de 2 à 8 » quand tous les nombres sont possibles','Avec un nombre pair de joueurs, les équipes doivent être égales','Nouvelle icône aussi dans le bandeau d’installation'],'1.1.0':['Nouvelle icône : une étagère remplie de jeux'],'1.0.0':['Numéro de version et proposition de mise à jour quand une nouvelle version est prête','Modes de jeu par nombre de joueurs : un contre un, chacun pour soi, en coopération, en équipes','Critères du profil de jeu à choisir parmi une liste plus large','Lignes de score qui ajoutent ou retirent des points, avec un bouton ± sur le pavé']};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -495,7 +513,7 @@ const TYPES=['Stratégie','Plateau','Cartes','Dés','Ambiance','Coopératif','Fa
 const CX=['','Très simple','Simple','Moyen','Exigeant','Expert'];
 const SHM={categories:'Par catégories',rounds:'Par manches',total:'Score unique',counter:'Compteur',teams:'Équipes sans score'};
 const MONO=[['#fde3da','#8a2d12'],['#dcf1e8','#0b5a43'],['#e7e5fc','#3a3192'],['#fbedd0','#7a4a05'],['#dfeafa','#0f4a86'],['#f9e1ea','#8a2550'],['#e9f1dc','#3b5f10'],['#ece9e4','#4a4844']];
-const S={games:[],plays:[],friends:[],config:[],ext:[],gref:[],pend:[],reqs:[],cat:[],notifs:[],sugg:[],rates:[]};
+const S={games:[],plays:[],friends:[],config:[],ext:[],gref:[],pend:[],reqs:[],cat:[],notifs:[],sugg:[],rates:[],live:[]};
 const UI={tab:'jeux',q:'',np:'',dur:'',age:'',cx:'',own:'',sort:'name',gtab:'mine',gview:'list',spl:'',types:[],never:false,pg:'',pp:'',period:'all',stab:'all',duelA:'',duelB:'',nf:'',sg:'',sp:['me']};
 try{const k=JSON.parse(localStorage.getItem('ludo-ui')||'{}');for(const x of ['sort','period','stab','gtab','gview'])if(typeof k[x]==='string')UI[x]=k[x]}catch(e){}
 const keepUI=()=>{try{localStorage.setItem('ludo-ui',JSON.stringify({sort:UI.sort,period:UI.period,stab:UI.stab,gtab:UI.gtab,gview:UI.gview}))}catch(e){}};
@@ -792,7 +810,7 @@ function renderAdmin(){
 }
 
 /* ---------- notifications ---------- */
-const NTY={game_new:['Nouveau jeu à valider','plus'],sugg_new:['Modification suggérée','edit'],game_ok:['Jeu validé','check'],game_refused:['Jeu refusé','x'],game_merged:['Jeu fusionné','check'],sugg_ok:['Modification acceptée','check'],sugg_ko:['Modification refusée','x']};
+const NTY={game_new:['Nouveau jeu à valider','plus'],sugg_new:['Modification suggérée','edit'],game_ok:['Jeu validé','check'],game_refused:['Jeu refusé','x'],game_merged:['Jeu fusionné','check'],sugg_ok:['Modification acceptée','check'],sugg_ko:['Modification refusée','x'],comment:['Nouveau commentaire','cmessage-circle']};
 const meName=()=>{const p=S.config.find(c=>c.id==='profile');return p&&p.name||'Quelqu’un'};
 const unread=()=>S.notifs.filter(n=>!n.read).length;
 const nTime=at=>new Date(num(at)).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -812,6 +830,7 @@ function notifPanel(){
  ${L.length?`<div class="list">${L.map(n=>`<button class="li${n.read?'':' unr'}" data-act="notifGo" data-id="${esc(n.id)}"><span class="rmic">${ICON((NTY[n.type]||['','bell'])[1])}</span><span class="lt"><b class="t1">${esc((NTY[n.type]||['Notification'])[0])}</b><span class="t3">${esc(n.text)}</span><span class="t3">${esc(nTime(n.at))}</span></span>${n.read?'':'<span class="ndot" aria-label="Non lue"></span>'}</button>`).join('')}</div>`:'<p class="hint" style="text-align:center;padding:30px 0">Aucune notification pour l’instant.</p>'}</div>`);
  const ids=L.filter(n=>!n.read).map(n=>n.id);if(ids.length)setTimeout(()=>{try{SHR().readNotifs(ids)}catch(e){}},1500)}
 function notifGo(id){const n=S.notifs.find(x=>x.id===id);closeDlg();if(!n)return;
+ if(n.type==='comment'){const p=S.plays.find(x=>x.id===n.ref);if(p)return playView(p);location.hash='parties';return}
  if(n.to==='admin'){AD.tab='games';if(UI.tab==='admin')render(true);else location.hash='admin';return}
  const g=S.games.find(x=>x.catalogId===n.ref);if(g)gameDetail(g.id);else location.hash='jeux'}
 /* ---------- suggestions de modification ---------- */
@@ -1022,7 +1041,7 @@ function playRow(p){const g=gById(p.gameId),ws=p.mode==='coop'?[]:winners(p);ret
 function draft(){const d=S.config.find(c=>c.id==='sheet');return d&&typeof d.gameId==='string'&&!gone.has(String(d.id))?d:null}
 function renderPlays(){
  const d=SH||draft(),total=S.plays.length;
- const banner=d?`<button class="banner" data-act="openSheet">${thumb(gById(d.gameId)||{name:'?'},'sm')}<span class="lt"><b class="t1">Partie en cours</b><span class="t3" style="color:var(--sub)">${esc(gName(d.gameId))} · touche pour reprendre la feuille de score</span></span>${ICON('chev')}</button>`:'';
+ const banner=d?`<button class="banner" data-act="openSheet">${thumb(gById(d.gameId)||{name:'?'},'sm')}<span class="lt"><b class="t1">Partie en cours</b><span class="t3" style="color:var(--sub)">${esc(gName(d.gameId))} · touche pour reprendre la feuille de score</span></span>${ICON('chev')}</button>`+liveBanners():liveBanners();
  const head=appbar('Parties',total?`${plural(total,'partie')} notée${total>1?'s':''}`:'');
  if(!total){main.innerHTML=head+banner+empty('Note ta première partie',S.games.length?'Note une partie terminée, ou ouvre une feuille de score pour compter les points pendant la partie.':'Ajoute d’abord un jeu dans l’onglet Jeux.',S.games.length?`<div class="actions" style="width:100%;max-width:420px"><button class="btn" data-act="newPlay">Noter une partie</button><button class="btn sec" data-act="openSheet">Feuille de score</button></div>`:'<a class="btn" href="#jeux">Aller aux jeux</a>');return}
  const list=S.plays.filter(p=>(!UI.pg||p.gameId===UI.pg)&&(!UI.pp||players(p).includes(UI.pp))).sort(byDate);
@@ -1046,6 +1065,11 @@ function renderFriends(){
 }
 
 /* ---------- accueil ---------- */
+// Feuilles tenues par un autre joueur : on peut les reprendre (téléphone éteint, batterie vide…).
+const othersLive=()=>S.live.filter(x=>!x.mine&&!(SH&&SH.lid===x.id)&&gById(x.sheet.gameId));
+function liveBanners(){return othersLive().map(x=>`<button class="banner" data-act="takeSheet" data-id="${esc(x.id)}">${thumb(gById(x.sheet.gameId)||{name:'?'},'sm')}<span class="lt"><b class="t1">Feuille en cours chez ${esc(pName(x.holder))}</b><span class="t3" style="color:var(--sub)">${esc(gName(x.sheet.gameId))} · ${esc(nTime(x.at))} · si son téléphone s’est éteint, reprends-la ici</span></span><b style="color:var(--acc);font-size:14px">Reprendre</b></button>`).join('')}
+function liveHook(){const mine=SH||draft();if(!mine||!mine.lid)return;const x=S.live.find(l=>l.id===mine.lid&&!l.mine);if(!x)return;
+ if(PAD)closePad();dropDraft();del('config','sheet');toast(`${pName(x.holder)} a repris la feuille de ${gName(x.sheet.gameId)}`);render(true)}
 function draftBanner(){const d=SH||draft();return d?`<button class="banner" data-act="openSheet">${thumb(gById(d.gameId)||{name:'?'},'sm')}<span class="lt"><b class="t1">Partie en cours · ${esc(gName(d.gameId))}</b><span class="t3" style="color:var(--sub)">${plural(arr(d.players).length,'joueur')} · touche pour reprendre la feuille</span></span><b style="color:var(--acc);font-size:14px">Reprendre</b></button>`:''}
 function renderHome(){
  const now=new Date(),h=now.getHours(),mk=iso(now).slice(0,7),pd=new Date(now.getFullYear(),now.getMonth()-1,1),pk=iso(pd).slice(0,7);
@@ -1063,7 +1087,7 @@ function renderHome(){
  const rank=Object.entries(ps).filter(([,s])=>s.nc).sort((a,b)=>b[1].wc/b[1].nc-a[1].wc/a[1].nc||b[1].wc-a[1].wc).slice(0,3);
  main.innerHTML=head+`<div class="stack">
  <section class="hplay"><h2>Envie de jouer ${h>=17||h<5?'ce soir':'aujourd’hui'} ?</h2><p>Dis qui est là et combien de temps vous avez : l’appli te propose les jeux qui collent.</p><div class="hpa"><button class="btn play" data-act="play"><svg class="ico" style="width:22px;height:22px" aria-hidden="true"><use href="#i-play"/></svg>Trouver un jeu</button><button class="btn hp2" data-act="openSheet">${ICON('grid')}Lancer une partie</button></div></section>
- ${draftBanner()}
+ ${draftBanner()}${liveBanners()}${bilanCard()}
  <div><div class="shd"><h2>Ce mois-ci</h2><a class="link" href="#stats">Toutes les stats</a></div>${tiles}</div>
  <div><div class="shd"><h2>Dernières parties</h2>${last.length?'<a class="link" href="#parties">Tout voir</a>':''}</div>${last.length?`<div class="list">${last.map(playRow).join('')}</div>`:'<p class="hint">Tes parties apparaîtront ici. Touche « Jouer » pour lancer la première.</p>'}</div>
  ${dusty.length?`<div><div class="shd" style="display:block"><h2>À ressortir de l’étagère</h2><p class="hint" style="margin-top:2px">Tes jeux jamais joués ou oubliés depuis plus de 4 mois.</p></div><div class="hs">${dusty.map(g=>`<button class="dcard" data-g="${esc(g.id)}">${thumb(g)}<b>${esc(g.name)}</b><span class="t3">${gs[g.id]?'Dernière partie '+esc(fmtRel(gs[g.id].last)):'Jamais joué'}</span></button>`).join('')}</div></div>`:''}
@@ -1130,7 +1154,7 @@ let RET=null;
 function launchGame(id){if(SH||draft()){closeDlg();toast('Une feuille est déjà en cours : termine-la d’abord');location.hash='feuille';return}UI.sg=id;UI.sp=[...ctx.who];closeDlg();if(startSheet())location.hash='feuille'}
 
 /* ---------- statistiques ---------- */
-const STABS=[['all','Tout'],['over','Résumé'],['activity','Activité'],['games','Jeux'],['people','Joueurs'],['records','Records'],['time','Durées']];
+const STABS=[['all','Tout'],['over','Résumé'],['activity','Activité'],['games','Jeux'],['people','Joueurs'],['records','Records'],['time','Durées'],['bilan','Bilan']];
 const whoName=id=>id==='me'?'toi':pName(id);
 const deWho=id=>{const n=whoName(id);return (/^[aeiouyàâäéèêëîïôöùûüœæh]/i.test(n)?'d’':'de ')+n};
 const whoCap=id=>id==='me'?'Toi':pName(id);
@@ -1149,6 +1173,18 @@ function typeCard(P,who){const rows=typeWins(P,who);if(!rows.length)return '';co
  return card(who==='me'?'Les styles qui te réussissent':'Les styles qui '+agr(who,'lui','lui','lui')+' réussissent',sub,`${rows.length>=3?seg('tview',[['radar','Radar'],['list','Liste']],view):''}${view==='radar'?`<div class="rwrap">${radarSVG(rows.slice(0,8))}</div>${rows.length>8?'<p class="hint">Le radar montre les 8 styles les plus joués ; la liste les montre tous.</p>':''}`:list}`)}
 function streaks(list,who){const comp=list.filter(p=>p.mode!=='coop'&&players(p).includes(who)).sort((a,b)=>-byDate(a,b));let best=0,cur=0,run=[],bestRun=[];for(const p of comp){if(winners(p).includes(who)){cur++;run.push(p);if(cur>best){best=cur;bestRun=run.slice()}}else{cur=0;run=[]}}return{best,cur,curRun:run,bestRun}}
 function versus(list,who){const m={};list.forEach(p=>{if(p.mode==='coop'||!players(p).includes(who))return;const ws=winners(p);players(p).forEach(o=>{if(o===who)return;const x=m[o]||(m[o]={n:0,me:0,them:0});x.n++;const wm=ws.includes(who),wo=ws.includes(o);if(wm&&!wo)x.me++;else if(wo&&!wm)x.them++})});return m}
+// Classement Elo : chaque partie compétitive compare les joueurs deux à deux.
+// Un gagnant bat un perdant ; entre perdants, le meilleur score l'emporte s'il est noté. Départ à 1000 points.
+function elo(list){const R={},N={},hist={};const get=id=>R[id]??1000;
+ list.filter(p=>p.mode!=='coop'&&players(p).length>1).sort((a,b)=>-byDate(a,b)).forEach(p=>{
+  const pl=players(p),ws=winners(p),sc=obj(p.scores),lw=sheetOf(gById(p.gameId)).lowerWins,K=32/(pl.length-1),d={};
+  for(let i=0;i<pl.length;i++)for(let j=i+1;j<pl.length;j++){const a=pl[i],b=pl[j],wa=ws.includes(a),wb=ws.includes(b);let s;
+   if(wa!==wb)s=wa?1:0;else if(wa)s=.5;else{const x=num(sc[a],NaN),y=num(sc[b],NaN);if(!Number.isFinite(x)||!Number.isFinite(y))continue;s=x===y?.5:(lw?x<y:x>y)?1:0}
+   const e=1/(1+10**((get(b)-get(a))/400));d[a]=(d[a]||0)+K*(s-e);d[b]=(d[b]||0)-K*(s-e)}
+  Object.entries(d).forEach(([id,v])=>{R[id]=get(id)+v;N[id]=(N[id]||0)+1;(hist[id]=hist[id]||[]).push(Math.round(R[id]))})});
+ return Object.keys(R).map(id=>({id,r:Math.round(R[id]),n:N[id],h:hist[id]})).sort((a,b)=>b.r-a.r||b.n-a.n)}
+const eloTrend=h=>{if(h.length<2)return '';const d=h[h.length-1]-h[Math.max(0,h.length-6)];return d?`<span class="t3" style="color:${d>0?'var(--ok,#23895f)':'var(--danger)'}">${d>0?'▲ +':'▼ '}${d}</span>`:''};
+function eloList(rows,sub){return rows.length?`<div>${rows.map((x,i)=>`<button class="li" data-f="${esc(x.id)}" style="padding:10px 0;border-top:${i?'1px solid var(--line)':'0'}"><span class="rank${i===0?' r1':''}">${i+1}</span>${av(x.id,'md')}<span class="lt"><b class="t1" style="font-size:16px">${esc(whoCap(x.id))}</b><span class="t3">${sub(x)}</span></span><span style="display:flex;flex-direction:column;align-items:flex-end"><b class="pctv">${x.r}</b>${eloTrend(x.h)}</span></button>`).join('')}</div>`:'<p class="hint">Aucune partie compétitive sur la période.</p>'}
 function durStats(gid){const ps=S.plays.filter(p=>p.gameId===gid&&num(p.duration)>0);const by={};ps.forEach(p=>{const n=players(p).length;(by[n]=by[n]||[]).push(num(p.duration))});const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;return{n:ps.length,avg:ps.length?avg(ps.map(p=>num(p.duration))):0,by:Object.fromEntries(Object.entries(by).map(([k,a])=>[k,{n:a.length,avg:avg(a)}]))}}
 function estDur(g,n){const d=durStats(g.id);if(d.by[n])return Math.round(d.by[n].avg);if(num(g.durPer)&&num(g.duration))return boxDur(g,n);if(d.n)return Math.round(d.avg);return boxDur(g,n)}
 function renderStats(){
@@ -1160,11 +1196,64 @@ function renderStats(){
  if(UI.spl)P=P.filter(p=>players(p).includes(UI.spl));
  const who=UI.spl||'me';
  const top=`<div class="sticky"><div class="row" style="gap:8px;flex-wrap:nowrap"><button class="pill" data-act="pickStatsPlayer" style="flex:none">${UI.spl?av(UI.spl,'sm'):ICON('users')}<b>${esc(UI.spl?whoCap(UI.spl):'Tout le monde')}</b>${ICON('down')}</button><div class="hs" style="margin:0;padding:0;flex:1">${[['all','Depuis le début'],['12m','12 derniers mois'],['year','Année '+y]].map(([k,t])=>`<button class="chip" data-period="${k}" aria-pressed="${UI.period===k}" style="min-height:40px;font-size:14px">${t}</button>`).join('')}</div></div><div class="hs" style="margin-top:10px">${STABS.map(([k,t])=>`<button class="chip" data-stab="${k}" aria-pressed="${UI.stab===k}" style="min-height:38px;font-size:14px">${t}</button>`).join('')}</div></div>`;
+ if(UI.stab==='bilan'){main.innerHTML=head+top.replace(/<div class="hs" style="margin:0;padding:0;flex:1">[\s\S]*?<\/div><\/div>/,'</div>')+`<div class="stack" style="margin-top:8px">${statsBilan(who)}</div>`;return}
  if(!P.length){main.innerHTML=head+top+empty('Aucune partie','Rien sur cette période'+(UI.spl?' pour '+esc(whoName(UI.spl)):'')+'. Change de période ou de joueur.');return}
  const F={over:statsOver,activity:statsActivity,games:statsGames,people:statsPeople,records:statsRecords,time:statsTime};
- const body=UI.stab==='all'?STABS.slice(1).map(([k,t])=>`<h2 class="sect">${t}</h2>${F[k](P,who)}`).join(''):(F[UI.stab]||statsOver)(P,who);
+ const body=UI.stab==='all'?STABS.slice(1).filter(([k])=>k!=='bilan').map(([k,t])=>`<h2 class="sect">${t}</h2>${F[k](P,who)}`).join(''):(F[UI.stab]||statsOver)(P,who);
  main.innerHTML=head+top+`<div class="stack" style="margin-top:8px">${body}</div>`;
 }
+/* ---------- bilan du mois ou de l'année ---------- */
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const deMois=m=>(/^[ao]/.test(m)?'d’':'de ')+m;
+// Période par défaut : le mois dernier pendant la première semaine, sinon le mois en cours.
+function bilanDef(){const n=new Date(),d=n.getDate()<=7?new Date(n.getFullYear(),n.getMonth()-1,1):n;return iso(d).slice(0,7)}
+const bilanLab=k=>k.length===4?'Année '+k:(m=>m[0].toUpperCase()+m.slice(1))(MOIS[+k.slice(5)-1])+' '+k.slice(0,4);
+const bilanShift=(k,s)=>{if(k.length===4)return String(+k+s);const d=new Date(+k.slice(0,4),+k.slice(5)-1+s,1);return iso(d).slice(0,7)};
+function bilanData(k,who){const inP=p=>String(p.date).startsWith(k)&&(!UI.spl||players(p).includes(UI.spl));
+ const P=S.plays.filter(inP),prev=S.plays.filter(p=>String(p.date).startsWith(bilanShift(k,-1))&&(!UI.spl||players(p).includes(UI.spl)));
+ const first={};S.plays.slice().sort((a,b)=>-byDate(a,b)).forEach(p=>{if(!first[p.gameId])first[p.gameId]=p.date});
+ const fresh=[...new Set(P.map(p=>p.gameId))].filter(g=>String(first[g]).startsWith(k));
+ return{P,prev,fresh}}
+function statsBilan(who){
+ if(!/^\d{4}(-\d{2})?$/.test(UI.bp||''))UI.bp=bilanDef();
+ const k=UI.bp,isY=k.length===4,cur=iso(new Date()).slice(0,isY?4:7);
+ const nav=`<div class="bnav"><div class="seg">${[['m','Mois'],['y','Année']].map(([v,t])=>`<button type="button" data-act="bilanKind" data-k="${v}" aria-pressed="${(v==='y')===isY}">${t}</button>`).join('')}</div><div class="bstep"><button class="iconbtn" data-act="bilanStep" data-k="-1" aria-label="Période précédente">${ICON('left')}</button><b>${esc(bilanLab(k))}</b><button class="iconbtn" data-act="bilanStep" data-k="1" aria-label="Période suivante"${k>=cur?' disabled style="opacity:.3"':''}>${ICON('chev')}</button></div></div>`;
+ const {P,prev,fresh}=bilanData(k,who);
+ if(!P.length)return nav+`<p class="hint" style="text-align:center;margin:30px 0">Aucune partie ${isY?'en '+k:'en '+bilanLab(k).toLowerCase()}${UI.spl?' pour '+esc(whoName(UI.spl)):''}.</p>`;
+ const mins=P.reduce((s,p)=>s+num(p.duration),0),days=new Set(P.map(p=>p.date)).size,games=new Set(P.map(p=>p.gameId)).size;
+ const diff=P.length-prev.length,prevLab=isY?String(+k-1):MOIS[+bilanShift(k,-1).slice(5)-1];
+ const ps=pStats(P),me=ps[who];
+ const gc={};P.forEach(p=>gc[p.gameId]=(gc[p.gameId]||0)+1);const fav=topKey(gc);
+ const champ=Object.entries(ps).filter(([,s])=>s.wc).sort((a,b)=>b[1].wc-a[1].wc||a[1].nc-b[1].nc)[0];
+ const mate=Object.entries(P.filter(p=>players(p).includes(who)).reduce((m,p)=>{players(p).forEach(o=>{if(o!==who)m[o]=(m[o]||0)+1});return m},{})).sort((a,b)=>b[1]-a[1])[0];
+ const long=P.filter(p=>num(p.duration)>0).sort((a,b)=>num(b.duration)-num(a.duration))[0];
+ let rec=null;P.forEach(p=>{if(p.mode==='coop')return;Object.entries(obj(p.scores)).forEach(([i,v])=>{v=num(v,NaN);if(Number.isFinite(v)&&!sheetOf(gById(p.gameId)).lowerWins&&(!rec||v>rec.v))rec={v,i,p}})});
+ const wd=[0,0,0,0,0,0,0];P.forEach(p=>{const t=dt(p.date);if(!isNaN(t))wd[(t.getDay()+6)%7]++});const wdi=wd.indexOf(Math.max(...wd));
+ const bm={};P.forEach(p=>{const m=String(p.date).slice(5,7);bm[m]=(bm[m]||0)+1});const bmx=topKey(bm);
+ const line=(ic,label,val,sub,dk)=>`<${dk?`button type="button" data-det="${dk}"`:'div'} class="rec">${`<span class="ri">${ic}</span>`}<span class="lt"><span class="t3">${label}</span><b class="t1" style="font-size:16px">${val}</b></span>${sub?`<span class="t3" style="text-align:right">${sub}</span>`:''}</${dk?'button':'div'}>`;
+ const title=isY?`Ton année ${k}`:`Ton mois ${deMois(MOIS[+k.slice(5)-1])}`;
+ return nav+`<div class="bhero"><span class="t3">${UI.spl&&UI.spl!=='me'?esc(whoCap(UI.spl))+' · ':''}${esc(bilanLab(k))}</span><h2>${esc(UI.spl&&UI.spl!=='me'?'Le bilan '+deWho(UI.spl):title)}</h2><p>${plural(P.length,'partie')}${diff?` · <b style="color:${diff>0?'var(--acc)':'var(--sub)'}">${diff>0?'+':''}${diff}</b> par rapport ${isY?'à':'à'} ${esc(prevLab)}`:prev.length?' · autant qu’en '+esc(prevLab):''}</p></div>`
+ +`<div class="tiles">${tile('Parties',P.length,'','',det('Parties · '+bilanLab(k),dPlays(P)))}${tile('Temps de jeu',mins?durTxt(mins):'–')}${tile('Jeux différents',games)}${tile('Jours de jeu',days)}</div>`
+ +card('Les temps forts','',`<div class="bl">
+  ${fav?line(thumb(gById(fav[0])||{name:'?'},'xs'),'Jeu le plus joué',esc(gName(fav[0])),plural(fav[1],'partie'),det(gName(fav[0]),dPlays(P.filter(p=>p.gameId===fav[0])))):''}
+  ${fresh.length?line(ICON('spark'),plural(fresh.length,'découverte','découvertes'),esc(joinFr(fresh.slice(0,4).map(gName)))+(fresh.length>4?'…':''),'',det('Découvertes',dPlays(P.filter(p=>fresh.includes(p.gameId)&&first_(p))))):''}
+  ${champ?line(av(champ[0],'md'),'Le plus de victoires',esc(whoCap(champ[0])),plural(champ[1].wc,'victoire'),det('Victoires '+deWho(champ[0]),dPlays(wonBy(P,champ[0])))):''}
+  ${me&&me.nc?line(ICON('trophy'),who==='me'?'Tes victoires':'Ses victoires',`${me.wc} sur ${me.nc}`,pct(me.wc,me.nc),det('Victoires '+deWho(who),dPlays(wonBy(P,who),'Aucune victoire.'))):''}
+  ${mate?line(av(mate[0],'md'),'Partenaire de jeu n° 1',esc(whoCap(mate[0])),plural(mate[1],'partie')):''}
+  ${long?line(ICON('hour'),'Plus longue partie',esc(gName(long.gameId)),durTxt(num(long.duration)),det('Plus longue partie',dPlays([long]))):''}
+  ${rec?line(ICON('crown'),'Plus gros score',`${esc(fmtN(rec.v))} à ${esc(gName(rec.p.gameId))}`,esc(whoCap(rec.i)),det('Plus gros score',dPlays([rec.p]))):''}
+  ${days>1?line(ICON('calendar'),'Jour préféré',['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'][wdi],plural(wd[wdi],'partie')):''}
+  ${isY&&bmx?line(ICON('chart'),'Mois le plus joué',(m=>m[0].toUpperCase()+m.slice(1))(MOIS[+bmx[0]-1]),plural(bmx[1],'partie')):''}
+ </div>`)}
+// Une partie est une découverte si c'est la toute première à ce jeu.
+const first_=p=>!S.plays.some(q=>q.gameId===p.gameId&&(String(q.date)<String(p.date)||(q.date===p.date&&num(q.createdAt)<num(p.createdAt))));
+// Rappel sur l'accueil : bilan du mois dernier (1re semaine) et de l'année passée (en janvier).
+function bilanCard(){const n=new Date();let k='';
+ if(n.getMonth()===0&&n.getDate()<=15)k=String(n.getFullYear()-1);else if(n.getDate()<=7)k=iso(new Date(n.getFullYear(),n.getMonth()-1,1)).slice(0,7);
+ if(!k)return '';let seen='';try{seen=localStorage.getItem('ludo-bilan')||''}catch(e){}if(seen===k)return '';
+ const P=S.plays.filter(p=>String(p.date).startsWith(k));if(P.length<2)return '';
+ const g=new Set(P.map(p=>p.gameId)).size;
+ return `<div class="banner bcard"><span class="ri">${ICON('chart')}</span><button class="lt" data-act="bilanGo" data-k="${k}" style="all:unset;cursor:pointer;flex:1;display:flex;flex-direction:column"><b class="t1">${k.length===4?'Ton année '+k+' en jeux':'Ton bilan '+deMois(MOIS[+k.slice(5)-1])+' est prêt'}</b><span class="t3" style="color:var(--sub)">${plural(P.length,'partie')} · ${plural(g,'jeu','jeux')} · touche pour le voir</span></button><button class="iconbtn" data-act="bilanHide" data-k="${k}" aria-label="Masquer">${ICON('x')}</button></div>`}
 function statsOver(P,who){
  const mins=P.reduce((s,p)=>s+num(p.duration),0),timed=P.filter(p=>num(p.duration)>0).length;
  const games=new Set(P.map(p=>p.gameId)).size,days=new Set(P.map(p=>p.date)).size;
@@ -1230,7 +1319,8 @@ function statsPeople(P,who){
  const vs=versus(P,who),vrows=Object.entries(vs).sort((a,b)=>b[1].n-a[1].n);
  const st=ids.map(i=>[i,streaks(P,i).best]).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,6);
  const sc={};P.forEach(p=>{const s=obj(p.scores);Object.entries(s).forEach(([i,v])=>{v=num(v,NaN);if(!Number.isFinite(v))return;const g=gById(p.gameId);(sc[i]=sc[i]||[]).push(v)})});
- return card('Classement','Taux de victoire sur les parties compétitives (hors coopératif).',`<div>${lead.map(([id,s],i)=>`<button class="li" data-f="${esc(id)}" style="padding:10px 0;border-top:${i?'1px solid var(--line)':'0'}"><span class="rank${i===0?' r1':''}">${i+1}</span>${av(id,'md')}<span class="lt"><b class="t1" style="font-size:16px">${esc(whoCap(id))}</b><span class="t3">${plural(s.wc,'victoire')} sur ${plural(s.nc,'partie')}</span></span><span class="pctv">${pct(s.wc,s.nc)}</span></button>`).join('')||'<p class="hint">Aucune partie compétitive sur la période.</p>'}</div>`)
+ const rk=UI.rkv==='elo'?'elo':'pct';
+ return card('Classement',rk==='elo'?'Points Elo : battre un joueur bien classé rapporte plus que battre un débutant. Tout le monde part de 1000. La flèche montre l’évolution sur les 5 dernières parties.':'Taux de victoire sur les parties compétitives (hors coopératif).',seg('rkv',[['pct','Victoires'],['elo','Elo']],rk)+(rk==='elo'?eloList(elo(P),x=>plural(x.n,'partie')):`<div>${lead.map(([id,s],i)=>`<button class="li" data-f="${esc(id)}" style="padding:10px 0;border-top:${i?'1px solid var(--line)':'0'}"><span class="rank${i===0?' r1':''}">${i+1}</span>${av(id,'md')}<span class="lt"><b class="t1" style="font-size:16px">${esc(whoCap(id))}</b><span class="t3">${plural(s.wc,'victoire')} sur ${plural(s.nc,'partie')}</span></span><span class="pctv">${pct(s.wc,s.nc)}</span></button>`).join('')||'<p class="hint">Aucune partie compétitive sur la période.</p>'}</div>`))
  +card('Duel','Choisis deux personnes pour comparer leurs victoires sur leurs parties en commun.',duel)
  +(vrows.length?card(`Face à face ${esc(deWho(who))}`,'Pour chaque adversaire : parties ensemble, puis qui a gagné.',`<div class="scroll"><table class="tb"><thead><tr><th>Adversaire</th><th class="n">Parties</th><th class="n">${who==='me'?'Toi':esc(whoCap(who))}</th><th class="n">En face</th></tr></thead><tbody>${vrows.map(([o,x])=>`<tr><td><span style="display:inline-flex;align-items:center;gap:8px">${av(o,'sm')}${esc(whoCap(o))}</span></td><td class="n">${x.n}</td><td class="n"><b>${x.me}</b></td><td class="n">${x.them}</td></tr>`).join('')}</tbody></table></div>`):'')
  +(st.length?card('Plus longues séries de victoires','Victoires d’affilée sur les parties compétitives.',bars(st.map(([i,n])=>[whoCap(i),n,pCol(i),av(i,'sm')]))):'');
@@ -1302,9 +1392,9 @@ function startSheet(){
  if(!okN(g,n)){toast(`${g.name} se joue à ${limitTxt(g)}`);return false}
  const s=sheetOf(g),lab=s.roundLabel;
  if(s.mode==='teams'){stFix();if(stBad().length){const m=stMode(g);toast(m==='team'?(stBad()[0]==='eq'?'Avec un nombre pair de joueurs, les équipes doivent être égales':`Équipes à revoir : ${tLimTxt(tLim(g))}`):`${MODEL[m]} se joue à ${joinOu(mNof(g,m).map(String))} joueurs`);return false}const used=new Set(UI.sp.map(id=>UI.stm[id]));if(used.size<2){toast('Il faut au moins deux équipes avec des joueurs');return false}
-  SH={id:uid(),gameId:g.id,players:[...UI.sp],rows:[],values:{},mode:'teams',solo:stSolo(g),coop:stMode(g)==='coop',lowerWins:false,teams:{...UI.stm},tN:UI.stN,cfg:{cats:[]},startedAt:Date.now(),elapsed:0,run:Date.now()};save('config','sheet',SH);render(true);return true}
+  SH={id:uid(),lid:uid(),gameId:g.id,players:[...UI.sp],rows:[],values:{},mode:'teams',solo:stSolo(g),coop:stMode(g)==='coop',lowerWins:false,teams:{...UI.stm},tN:UI.stN,cfg:{cats:[]},startedAt:Date.now(),elapsed:0,run:Date.now()};save('config','sheet',SH);render(true);return true}
  const nR=s.perPlayer?s.perPlayer*UI.sp.length:s.maxRounds,rows=s.mode==='categories'&&s.cats.length?s.cats.map(c=>c.name):s.mode==='total'?['Score']:s.mode==='counter'?[s.start?lab+' 1':'Départ']:range(1,Math.max(1,nR||1)).map(i=>lab+' '+i);
- SH={id:uid(),gameId:g.id,players:[...UI.sp],rows,values:{},mode:s.mode==='categories'&&!s.cats.length?'rounds':s.mode,lowerWins:s.lowerWins,cfg:{cats:s.mode==='categories'?s.cats:[],roundTotal:s.mode==='rounds'?s.roundTotal:0,endScore:s.endScore,autoLast:s.autoLast,roundLabel:lab,fixed:s.mode==='rounds'&&!!nR,start:s.mode==='counter'?s.start:0,elim:s.elim,lastOne:s.lastOne,color:s.color,stripes:s.stripes,tie:s.tie,tieDir:s.tieDir,desc:s.desc},startedAt:Date.now(),elapsed:0,run:Date.now()};
+ SH={id:uid(),lid:uid(),gameId:g.id,players:[...UI.sp],rows,values:{},mode:s.mode==='categories'&&!s.cats.length?'rounds':s.mode,lowerWins:s.lowerWins,cfg:{cats:s.mode==='categories'?s.cats:[],roundTotal:s.mode==='rounds'?s.roundTotal:0,endScore:s.endScore,autoLast:s.autoLast,roundLabel:lab,fixed:s.mode==='rounds'&&!!nR,start:s.mode==='counter'?s.start:0,elim:s.elim,lastOne:s.lastOne,color:s.color,stripes:s.stripes,tie:s.tie,tieDir:s.tieDir,desc:s.desc},startedAt:Date.now(),elapsed:0,run:Date.now()};
  save('config','sheet',SH);render(true);return true;
 }
 function finishSheet(skip){
@@ -1320,7 +1410,7 @@ function finishSheet(skip){
 }
 let dT=0;
 const saveDraft=()=>{clearTimeout(dT);dT=setTimeout(()=>{if(SH)save('config','sheet',SH)},700)};
-function adopt(d){return{solo:!!d.solo,coop:!!d.coop,teams:Object.fromEntries(Object.entries(obj(d.teams)).map(([k,v])=>[k,String(v)])),tN:Math.min(d.solo?20:6,Math.max(2,num(d.tN,2))),id:str(d.id||uid(),60)||uid(),gameId:str(d.gameId,100),players:arr(d.players),rows:arr(d.rows).slice(0,60),values:Object.fromEntries(Object.entries(obj(d.values)).map(([k,v])=>[k,Array.isArray(v)?v.map(x=>str(x,12)):[]])),mode:SHM[d.mode]?d.mode:'rounds',lowerWins:!!d.lowerWins,cfg:(c=>({cats:Array.isArray(c.cats)?c.cats.filter(x=>x&&typeof x.name==='string').map(normCat):[],roundTotal:num(c.roundTotal),endScore:num(c.endScore),autoLast:c.autoLast!==false,roundLabel:str(c.roundLabel,20)||'Manche',fixed:!!c.fixed,start:num(c.start),elim:c.elim!==false,lastOne:c.lastOne!==false,color:str(c.color,10),stripes:!!c.stripes,tie:str(c.tie,24),tieDir:c.tieDir==='less'?'less':'more',desc:str(c.desc,300)}))(obj(d.cfg)),keep:Object.fromEntries(Object.entries(obj(d.keep)).filter(([,v])=>v===true)),startedAt:num(d.startedAt,Date.now()),elapsed:num(d.elapsed,0),run:d.run===undefined&&d.elapsed===undefined?num(d.startedAt,Date.now()):num(d.run,0)}}
+function adopt(d){return{lid:str(d.lid,60)||'s'+num(d.startedAt,Date.now()).toString(36),solo:!!d.solo,coop:!!d.coop,teams:Object.fromEntries(Object.entries(obj(d.teams)).map(([k,v])=>[k,String(v)])),tN:Math.min(d.solo?20:6,Math.max(2,num(d.tN,2))),id:str(d.id||uid(),60)||uid(),gameId:str(d.gameId,100),players:arr(d.players),rows:arr(d.rows).slice(0,60),values:Object.fromEntries(Object.entries(obj(d.values)).map(([k,v])=>[k,Array.isArray(v)?v.map(x=>str(x,12)):[]])),mode:SHM[d.mode]?d.mode:'rounds',lowerWins:!!d.lowerWins,cfg:(c=>({cats:Array.isArray(c.cats)?c.cats.filter(x=>x&&typeof x.name==='string').map(normCat):[],roundTotal:num(c.roundTotal),endScore:num(c.endScore),autoLast:c.autoLast!==false,roundLabel:str(c.roundLabel,20)||'Manche',fixed:!!c.fixed,start:num(c.start),elim:c.elim!==false,lastOne:c.lastOne!==false,color:str(c.color,10),stripes:!!c.stripes,tie:str(c.tie,24),tieDir:c.tieDir==='less'?'less':'more',desc:str(c.desc,300)}))(obj(d.cfg)),keep:Object.fromEntries(Object.entries(obj(d.keep)).filter(([,v])=>v===true)),startedAt:num(d.startedAt,Date.now()),elapsed:num(d.elapsed,0),run:d.run===undefined&&d.elapsed===undefined?num(d.startedAt,Date.now()):num(d.run,0)}}
 const cellN=v=>{const n=Number(String(v??'').replace(',','.'));return Number.isFinite(n)?n:0};
 const isOn=v=>{v=String(v??'').trim();return v!==''&&v!=='0'};
 function catVal(k,v){if(!k)return cellN(v);if(k.kind==='check')return isOn(v)?k.pts:0;if(k.kind==='win'||!k.count)return 0;let x=cellN(v)*k.mul/k.div;if(k.div!==1||k.mul%1)x=k.rnd==='floor'?Math.floor(x+1e-9):k.rnd==='round'?Math.round(x):Math.round(x*100)/100;return (k.sign===0?1:k.sign)*x}
@@ -1544,6 +1634,11 @@ function showRecap(){
 const PKS=[];
 const histTxt=h=>h.by==='me'?(h.act==='create'?'Tu as noté la partie':'Tu as modifié la partie'):`${esc(pName(h.by))} ${h.act==='create'?'a noté la partie':'a modifié la partie'}`;
 const histHTML=p=>Array.isArray(p.history)&&p.history.length?`<div class="hist">${p.history.slice().reverse().map(h=>`<div>${av(h.by,'sm')}<span><b>${histTxt(h)}</b><br><span class="t3">${esc(new Date(num(h.at)).toLocaleString('fr-FR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}))}</span></span></div>`).join('')}</div>`:'';
+// Commentaires d'une partie : anecdotes, revanche à prévoir…
+function cmtHTML(p){const L=Array.isArray(p.comments)?p.comments.filter(c=>c&&typeof c.text==='string').slice().sort((a,b)=>num(a.at)-num(b.at)):[];
+ return `${L.length?`<div class="cmts">${L.map(c=>`<div class="cmt">${av(c.by,'sm')}<div class="cb"><span class="t3"><b>${esc(c.by==='me'?'Toi':pName(c.by))}</b> · ${esc(nTime(c.at))}</span><p>${esc(c.text)}</p></div>${c.by==='me'?`<button class="iconbtn" data-act="cmtDel" data-id="${esc(p.id)}" data-at="${num(c.at)}" aria-label="Supprimer ce commentaire">${ICON('trash')}</button>`:''}</div>`).join('')}</div>`:'<p class="hint" style="margin:0 0 10px">Pas encore de commentaire. Une anecdote, une revanche à prévoir ?</p>'}
+ <div class="cmtin"><textarea id="cmtIn" rows="2" maxlength="500" placeholder="Ton commentaire…" aria-label="Ton commentaire"></textarea><button class="btn" data-act="cmtSend" data-id="${esc(p.id)}">Envoyer</button></div>`}
+const cmtRefresh=id=>setTimeout(()=>{const p=S.plays.find(x=>x.id===id),e=$('#cmts');if(p&&e)e.innerHTML=cmtHTML(p)},90);
 function playView(p){
  if(pkd.open)PKS.push(pkd.innerHTML);
  const g=gById(p.gameId),pl=players(p),ws=winners(p),sc=obj(p.scores),hasSc=pl.some(id=>sc[id]!==undefined&&sc[id]!==''),low=g&&sheetOf(g).lowerWins;
@@ -1560,6 +1655,7 @@ function playView(p){
  ${card(p.mode==='team'?'Équipes':'Joueurs','',body)}
  ${sh?card('Feuille de score','',sh):''}
  ${p.notes?card('Notes','',`<p style="margin:0;white-space:pre-wrap">${esc(p.notes)}</p>`):''}
+ ${SHR()?card('Commentaires','',`<div id="cmts">${cmtHTML(p)}</div>`):''}
  ${histHTML(p)?card('Historique','',histHTML(p)):''}
  </div>`;show(pkd);pkd.scrollTop=0}
 /* ---------- feuille « équipes » ---------- */
@@ -1618,6 +1714,7 @@ function gameDetail(id){
   ${card('Ton bilan',ps.length?'':'Aucune partie notée pour ce jeu.',ps.length?`<div class="tiles">${tile('Parties',ps.length,mins?durTxt(mins)+' de jeu':'','',det('Parties de '+g.name,dPlays(ps)))}${tile('Tes victoires',me?me.wc:0,me&&me.nc?pct(me.wc,me.nc):'','',det('Tes victoires à '+g.name,dPlays(wonBy(ps,'me'),'Pas encore de victoire à ce jeu.')))}${tile('Record',rec?esc(fmtN(rec.v)):'–',rec?esc(pName(rec.pid)):'','',rec?det('Record à '+g.name,dPlays(ps.filter(p=>p.date===rec.date&&num(obj(p.scores)[rec.pid],NaN)===rec.v))):'')}${tile('Dernière partie',esc(fmtRel(ps[0].date)),'')}</div>`:'')}
   ${(()=>{const d=durStats(id);return d.n?card('Durée réelle',`Mesurée sur ${plural(d.n,'partie')}${num(g.duration)?`, la boîte annonce ${durRange(g)}`:''}.`,`<div class="tiles">${tile('En moyenne',durTxt(Math.round(d.avg)))}${Object.entries(d.by).sort((a,b)=>a[0]-b[0]).map(([k,x])=>tile(`À ${k} joueur${k>1?'s':''}`,durTxt(Math.round(x.avg)),plural(x.n,'partie'))).join('')}</div>`):''})()}
   ${wr.length?card('Qui gagne le plus','',bars(wr)):''}
+  ${(()=>{const e=elo(ps);return e.length>1&&ps.filter(p=>p.mode!=='coop').length>=3?card('Classement Elo','Sur les parties de ce jeu. Battre un joueur bien classé rapporte plus. Départ à 1000 points.',eloList(e,x=>plural(x.n,'partie'))):''})()}
   ${ps.length?`<div><h3 style="font-size:18px;font-weight:800;margin:6px 0 10px">Dernières parties</h3><div class="list">${ps.slice(0,8).map(playRow).join('')}</div></div>`:''}
   ${g.notes?card('Notes','',`<p class="notes">${esc(g.notes)}</p>`):''}
   <p class="hint">Feuille de score : ${esc(SHM[sh.mode])}${sh.lowerWins?', le score le plus bas gagne':''}.${canEditGame(g)?'':` Ce jeu est géré par ${esc(joinFr(o.filter(isLinked).map(pName)))}.`}</p>
@@ -1823,7 +1920,7 @@ function arm(btn,label){if(btn.dataset.armed)return true;btn.dataset.armed='1';c
 
 /* ---------- événements ---------- */
 document.addEventListener('click',async e=>{
- const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay],[data-thm],[data-gview],[data-sem],[data-cset],[data-seopen],[data-setie],[data-setd],[data-pc],[data-mn],[data-crit],[data-gz],[data-gzq],[data-rate],[data-adcf],[data-stmode],[data-icol],[data-icv],[data-icg],[data-icpt],[data-adina],[data-secol],[data-serm],[data-adtab],[data-adfp],[data-wnp],[data-stm],[data-tview],[data-gnd],[data-obp],[data-tm],[data-wt],[data-det],[data-crm],[data-ck]');
+ const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay],[data-thm],[data-gview],[data-sem],[data-cset],[data-seopen],[data-setie],[data-setd],[data-pc],[data-mn],[data-crit],[data-gz],[data-gzq],[data-rate],[data-adcf],[data-stmode],[data-icol],[data-icv],[data-icg],[data-icpt],[data-adina],[data-secol],[data-serm],[data-adtab],[data-adfp],[data-wnp],[data-stm],[data-tview],[data-rkv],[data-gnd],[data-obp],[data-tm],[data-wt],[data-det],[data-crm],[data-ck]');
  if(!t)return;const d=t.dataset;
  if(d.opt!==undefined){const o=pkOpts[+d.opt];closePk();if(o&&pkCb)pkCb(o.v);return}
  if(d.g){closePk();const fromWiz=dlg.open&&ctx.kind==='wiz';RET=fromWiz?{...ctx}:null;gameDetail(d.g);if(fromWiz){const h=dlg.querySelector('.dh');if(h)h.insertAdjacentHTML('afterbegin',`<button class="iconbtn" data-act="retWiz" aria-label="Retour aux jeux proposés">${ICON('left')}</button>`)}return}
@@ -1838,6 +1935,7 @@ document.addEventListener('click',async e=>{
  if(d.adtab){AD.tab=d.adtab;return render(true)}
  if(d.adfp){AD.fp=+d.adfp;return render(true)}
  if(d.tview){UI.tview=d.tview;return render()}
+ if(d.rkv){UI.rkv=d.rkv;return render()}
  if(d.period){UI.period=d.period;keepUI();return render()}
  if(d.stab){UI.stab=d.stab;keepUI();render();return window.scrollTo(0,0)}
  if(d.tg){t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')!=='true');return}
@@ -1987,6 +2085,13 @@ document.addEventListener('click',async e=>{
   case 'pickDuel':{const side=d.side==='B'?'duelB':'duelA';return openPicker('Choisir un joueur',personOpts(peopleIds()),UI[side],v=>{UI[side]=v;render()})}
   case 'pickSheetGame':return openPicker('Quel jeu ?',gameOpts(false),UI.sg,v=>{UI.sg=v;render(true)});
   case 'pickPartner':return openPicker('En couple avec',personOpts(peopleIds().filter(i=>i!==ctx.id),[{v:'',label:'Personne'}]),ctx.partner,v=>{ctx.partner=v;const z=$('#pbtn');if(z)z.innerHTML=partnerBtn()});
+  case 'bilanKind':{const k=UI.bp||bilanDef();UI.bp=d.k==='y'?k.slice(0,4):(k.length===4?(k===String(new Date().getFullYear())?bilanDef():k+'-12'):k);return render()}
+  case 'bilanStep':{const k=UI.bp||bilanDef(),n=bilanShift(k,num(d.k)),cur=iso(new Date()).slice(0,k.length);if(n>cur)return;UI.bp=n;return render()}
+  case 'bilanGo':{try{localStorage.setItem('ludo-bilan',d.k)}catch(e){}UI.stab='bilan';UI.bp=d.k;UI.spl='';keepUI();if(location.hash==='#stats')render(true);else location.hash='stats';return}
+  case 'bilanHide':{try{localStorage.setItem('ludo-bilan',d.k)}catch(e){}return render(true)}
+  case 'cmtSend':{const sh=SHR(),i=$('#cmtIn'),v=i?i.value.trim():'';if(!sh||!v)return;i.value='';sh.comment(d.id,v).catch(()=>toast('Commentaire non envoyé'));return cmtRefresh(d.id)}
+  case 'cmtDel':{const sh=SHR();if(!sh)return;if(!arm(t,'Supprimer ?'))return;sh.uncomment(d.id,num(d.at)).catch(()=>{});return cmtRefresh(d.id)}
+  case 'takeSheet':{const sh=SHR();if(!sh)return;if((SH||draft())&&!arm(t,'Touche encore : ta feuille en cours sera remplacée'))return;const x=S.live.find(l=>l.id===d.id);const n=sh.takeSheet(d.id);if(!n)return toast('Cette feuille n’est plus disponible');const had=SH||draft();if(PAD)closePad();dropDraft();if(had)del('config','sheet');gone.delete('sheet');SH=adopt(n);save('config','sheet',SH);toast(`Feuille reprise${x?' de '+pName(x.holder):''}`);if(location.hash==='#feuille')render(true);else location.hash='feuille';return}
   case 'openSheet':if(!S.games.length){location.hash='jeux';return toast('Ajoute d’abord un jeu')}location.hash='feuille';return;
   case 'sheetFor':closeDlg();if(!SH&&!draft())UI.sg=d.game;else toast('Une feuille est déjà en cours');if(location.hash==='#feuille')render(true);else location.hash='feuille';return;
   case 'startSheet':return startSheet();
@@ -2112,9 +2217,9 @@ async function authAct(kind){
 function subscribeAll(remote){
  const ready=new Set();let timedOut=false;
  const tm=remote?setTimeout(()=>{timedOut=true;note(navigator.onLine?'Chargement de tes données… si rien n’apparaît, vérifie ta connexion.':'Hors ligne : tu peux continuer, tout sera synchronisé au retour du réseau.')},15000):0;
- const cols=['games','plays','friends','config',...(store.shared?['ext','gref','pend','reqs','cat','notifs','sugg','rates']:[])];
+ const cols=['games','plays','friends','config',...(store.shared?['ext','gref','pend','reqs','cat','notifs','sugg','rates','live']:[])];
  for(const c of cols){
-  const u=store.sub(c,(rows,meta)=>{S[c]=rows.filter(r=>r&&typeof r.id==='string');if(c==='notifs')notifHook(S.notifs);if(c==='games'||c==='gref'){RAWG[c]=S[c]}if(['games','gref','cat'].includes(c))catSync();if(remote){ready.add(c);if(ready.size===cols.length){clearTimeout(tm);if(timedOut)note('')}}render()},
+  const u=store.sub(c,(rows,meta)=>{S[c]=rows.filter(r=>r&&typeof r.id==='string');if(c==='notifs')notifHook(S.notifs);if(c==='live')liveHook();if(c==='games'||c==='gref'){RAWG[c]=S[c]}if(['games','gref','cat'].includes(c))catSync();if(remote){ready.add(c);if(ready.size===cols.length){clearTimeout(tm);if(timedOut)note('')}}render()},
    e=>{clearTimeout(tm);note(String(e&&e.code).includes('permission')?'Accès refusé par la base : vérifie les règles Firestore (voir le guide).':'La connexion aux données a été interrompue. Recharge l’application.')});
   if(typeof u==='function')unsubs.push(u);
  }

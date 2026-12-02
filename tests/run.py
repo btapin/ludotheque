@@ -51,10 +51,16 @@ def build_page(name, cases):
 def run_one(name, port, budget):
     prof = tempfile.mkdtemp(prefix='ludo-test-')
     try:
+      for essai in (1, 2):  # Chrome sans écran se bloque parfois : on réessaie une fois
+       try:
         r = subprocess.run([CHROME, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
                             f'--user-data-dir={prof}', '--window-size=412,900',
                             f'--virtual-time-budget={budget}', '--dump-dom',
-                            f'http://127.0.0.1:{port}/{PAGE}#accueil'], capture_output=True, text=True, timeout=120)
+                            f'http://127.0.0.1:{port}/{PAGE}#accueil'], capture_output=True, text=True, timeout=90)
+        break
+       except subprocess.TimeoutExpired:
+        if essai == 2:
+            return {'name': name, 'ok': False, 'msgs': ['Chrome ne répond plus (délai dépassé)']}
     finally:
         shutil.rmtree(prof, ignore_errors=True)
     m = re.search(r'<pre id="test-result">(.*?)</pre>', r.stdout, re.S)

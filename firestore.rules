@@ -61,6 +61,16 @@ service cloud.firestore {
         && request.resource.data.createdBy == resource.data.createdBy;
     }
 
+    // Feuilles en cours : visibles par les joueurs de la partie, qui peuvent la reprendre.
+    match /live/{id} {
+      allow read: if signed() && (resource.data.holder == me() || resource.data.createdBy == me() || myPid() in resource.data.players);
+      allow create: if signed() && request.resource.data.createdBy == me() && request.resource.data.holder == me();
+      allow update: if signed() && request.resource.data.holder == me()
+        && request.resource.data.createdBy == resource.data.createdBy
+        && (resource.data.holder == me() || myPid() in resource.data.players);
+      allow delete: if signed() && (resource.data.holder == me() || resource.data.createdBy == me());
+    }
+
     // Pseudos : uniques, chacun ne réserve que le sien.
     match /handles/{h} {
       allow read: if signed();

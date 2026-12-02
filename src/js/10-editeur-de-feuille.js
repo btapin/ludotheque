@@ -125,6 +125,11 @@ function showRecap(){
 const PKS=[];
 const histTxt=h=>h.by==='me'?(h.act==='create'?'Tu as noté la partie':'Tu as modifié la partie'):`${esc(pName(h.by))} ${h.act==='create'?'a noté la partie':'a modifié la partie'}`;
 const histHTML=p=>Array.isArray(p.history)&&p.history.length?`<div class="hist">${p.history.slice().reverse().map(h=>`<div>${av(h.by,'sm')}<span><b>${histTxt(h)}</b><br><span class="t3">${esc(new Date(num(h.at)).toLocaleString('fr-FR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}))}</span></span></div>`).join('')}</div>`:'';
+// Commentaires d'une partie : anecdotes, revanche à prévoir…
+function cmtHTML(p){const L=Array.isArray(p.comments)?p.comments.filter(c=>c&&typeof c.text==='string').slice().sort((a,b)=>num(a.at)-num(b.at)):[];
+ return `${L.length?`<div class="cmts">${L.map(c=>`<div class="cmt">${av(c.by,'sm')}<div class="cb"><span class="t3"><b>${esc(c.by==='me'?'Toi':pName(c.by))}</b> · ${esc(nTime(c.at))}</span><p>${esc(c.text)}</p></div>${c.by==='me'?`<button class="iconbtn" data-act="cmtDel" data-id="${esc(p.id)}" data-at="${num(c.at)}" aria-label="Supprimer ce commentaire">${ICON('trash')}</button>`:''}</div>`).join('')}</div>`:'<p class="hint" style="margin:0 0 10px">Pas encore de commentaire. Une anecdote, une revanche à prévoir ?</p>'}
+ <div class="cmtin"><textarea id="cmtIn" rows="2" maxlength="500" placeholder="Ton commentaire…" aria-label="Ton commentaire"></textarea><button class="btn" data-act="cmtSend" data-id="${esc(p.id)}">Envoyer</button></div>`}
+const cmtRefresh=id=>setTimeout(()=>{const p=S.plays.find(x=>x.id===id),e=$('#cmts');if(p&&e)e.innerHTML=cmtHTML(p)},90);
 function playView(p){
  if(pkd.open)PKS.push(pkd.innerHTML);
  const g=gById(p.gameId),pl=players(p),ws=winners(p),sc=obj(p.scores),hasSc=pl.some(id=>sc[id]!==undefined&&sc[id]!==''),low=g&&sheetOf(g).lowerWins;
@@ -141,6 +146,7 @@ function playView(p){
  ${card(p.mode==='team'?'Équipes':'Joueurs','',body)}
  ${sh?card('Feuille de score','',sh):''}
  ${p.notes?card('Notes','',`<p style="margin:0;white-space:pre-wrap">${esc(p.notes)}</p>`):''}
+ ${SHR()?card('Commentaires','',`<div id="cmts">${cmtHTML(p)}</div>`):''}
  ${histHTML(p)?card('Historique','',histHTML(p)):''}
  </div>`;show(pkd);pkd.scrollTop=0}
 /* ---------- feuille « équipes » ---------- */
