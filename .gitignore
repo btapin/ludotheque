@@ -1,3 +1,4 @@
 _test.html
 node_modules/
 tests/rules/firestore.rules
+__pycache__/
