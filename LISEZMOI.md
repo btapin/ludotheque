@@ -126,7 +126,7 @@ Après une modification, reconstruire avec `python3 scripts/build.py`. La public
 
 ## Sauvegardes
 
-Chaque dimanche à 3 h 17 (UTC), l'action « Sauvegarde » exporte toute la base, la compresse et la **chiffre** (le dépôt est public). Le fichier est gardé 90 jours dans les « Artifacts » de l'exécution. On peut aussi la lancer à la main : onglet *Actions* → *Sauvegarde* → *Run workflow*.
+Chaque nuit à 3 h 17 (UTC), l'action « Sauvegarde » exporte toute la base, la compresse et la **chiffre** (le dépôt est public). Le fichier est gardé 90 jours dans les « Artifacts » de l'exécution. On peut aussi la lancer à la main : onglet *Actions* → *Sauvegarde* → *Run workflow*.
 
 Prérequis (une seule fois) :
 
