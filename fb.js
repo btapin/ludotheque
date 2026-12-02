@@ -64,7 +64,7 @@ function makeShared(FS, db, uid, email) {
           const cat = [...raw.cat.values()];
           const notifs = [...raw.notifs.values()].sort((a, b) => b.at - a.at), sugg = [...raw.sugg.values()];
           const rates = [...raw.rates.values()];
-          const live = [...raw.live.values()].filter(d => d.sheet && Date.now() - (d.at || 0) < 2 * 864e5)
+          const live = [...raw.live.values()].filter(d => d.sheet)
             .map(d => ({ id: d.id, at: d.at, mine: d.holder === uid, holder: toUI(d.holderPid), sheet: mapDoc('sheet', { ...d.sheet, lid: d.id }, toUI) }));
           const out = { games, plays, friends, config, ext, gref, pend, reqs, cat, notifs, sugg, rates, live };
           for (const k in fns) fns[k].forEach(f => f(out[k], { fromCache: false }));
