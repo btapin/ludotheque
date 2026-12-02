@@ -426,4 +426,13 @@ button.rec{width:100%;border:0;background:none;text-align:left;cursor:pointer;fo
 .bcard{cursor:default;align-items:center}
 .bcard .ri{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--card);color:var(--acc);flex:none}
 .bl>.rec{border-top:1px solid var(--line);padding-top:12px}.bl>.rec:first-child{border-top:0;padding-top:0}
-.chip .th.xs{width:26px;height:26px;border-radius:7px;margin-left:-6px}
+.xpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:8px}
+.xpick button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 10px;border-radius:16px;border:2px solid var(--line);background:var(--card);text-align:center}
+.xpick .th{width:88px;height:88px;border-radius:14px;font-size:24px}
+.xpick .th img{width:100%;height:100%;object-fit:cover}
+.xpick b{font-size:15px;line-height:1.25}
+.xpick .xck{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;display:none;place-items:center;background:var(--acc);color:#fff}
+.xpick .xck .ico{width:15px;height:15px}
+.xpick button[aria-pressed=true]{border-color:var(--acc);background:var(--accs)}
+.xpick button[aria-pressed=true] .xck{display:grid}
+#extz .list{margin-bottom:12px}
