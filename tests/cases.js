@@ -161,19 +161,25 @@ test('elo', async ({ ok, eq }) => {
   eq(r.map(x => [x.id, x.r]), [['a', 1016], ['b', 984]], 'une victoire : +16 / -16');
   const r2 = elo([pl(1, 'a', 'b'), pl(2, 'a', 'b'), pl(3, 'b', 'a')]);
   ok(r2[0].id === 'a' && r2.find(x => x.id === 'b').r > 970, 'battre le mieux classé rapporte plus');
-  location.hash = 'stats'; await W(400); UI.stab = 'people'; UI.rkv = 'elo'; render(true); await W(300);
+  location.hash = 'stats'; await W(400); UI.stab = 'rivals'; UI.pk = 'all'; UI.rkv = 'elo'; render(true); await W(300);
   ok(main.textContent.includes('Points Elo'), 'classement Elo affiché');
 });
 
-test('bilan', async ({ ok }) => {
+test('bilan', async ({ ok, eq }) => {
   const k = String(S.plays.map(p => p.date).sort().pop()).slice(0, 7);
-  location.hash = 'stats'; await W(400); UI.stab = 'bilan'; UI.bp = k; render(true); await W(300);
-  ok(main.textContent.includes('Les temps forts'), 'bilan du mois affiché');
-  Q('[data-act=bilanKind][data-k=y]').click(); await W(200);
-  ok(UI.bp === k.slice(0, 4) && main.textContent.includes('Année ' + k.slice(0, 4)), 'bilan de l’année');
-  Q('[data-act=bilanStep][data-k="-1"]').click(); await W(200);
-  eq_(UI.bp, String(+k.slice(0, 4) - 1));
-  function eq_(a, b) { ok(a === b, 'année précédente : ' + a); }
+  location.hash = 'stats'; await W(400); UI.stab = 'over'; UI.pk = 'm'; UI.pv = k; render(true); await W(300);
+  ok(main.textContent.includes('Les temps forts') && main.textContent.includes('Activité'), 'résumé du mois affiché');
+  ok(document.querySelectorAll('.tiles.tt .tile').length === 4, 'quatre cartes en tête');
+  Q('[data-pk=y]').click(); await W(200);
+  eq(UI.pv, k.slice(0, 4), 'passage à l’année');
+  Q('[data-act=perStep][data-k="-1"]').click(); await W(200);
+  eq(UI.pv, String(+k.slice(0, 4) - 1), 'année précédente');
+  Q('[data-pk=all]').click(); await W(200);
+  ok(main.textContent.includes('Depuis le début'), 'tout');
+  for (const t of ['games', 'rivals', 'records']) { Q(`[data-stab=${t}]`).click(); await W(250); }
+  ok(main.textContent.includes('Meilleur score par jeu') && main.textContent.includes('Tes records'), 'section Records');
+  Q('[data-stab=games]').click(); await W(250);
+  ok(main.textContent.includes('Les plus joués') && main.textContent.includes('Durée réelle'), 'section Jeux');
 });
 
 test('commentaires', async ({ ok }) => {
@@ -239,8 +245,8 @@ test('extensions', async ({ ok, eq }) => {
 }, { budget: 25000 });
 
 test('rivalites', async ({ ok }) => {
-  location.hash = 'stats'; await W(400); UI.stab = 'people'; UI.period = 'all'; render(true); await W(300);
-  ok(main.textContent.includes('Rivalités') && main.textContent.includes('Jeu par jeu'), 'rivalités au total et par jeu');
+  location.hash = 'stats'; await W(400); UI.stab = 'rivals'; UI.pk = 'all'; render(true); await W(300);
+  ok(main.textContent.includes('Duel') && main.textContent.includes('Jeu par jeu') && Q('.podium'), 'classement en podium, duel au total et par jeu');
   const o = Q('[data-act=duelSet]'); ok(o, 'autres adversaires listés'); const id = o.dataset.id; o.click(); await W(300);
   ok(UI.duelB === id, 'toucher un adversaire l’affiche en duel');
   ok(!main.textContent.includes('Face à face'), 'plus de bloc séparé');

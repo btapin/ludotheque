@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="fr" data-appv="1.5.2">
+<html lang="fr" data-appv="1.6.0">
 <head>
 <meta charset="utf-8">
-<script>try{var t=localStorage.getItem("ludo-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem("ludo-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;var p=localStorage.getItem("ludo-pal");if(p&&p!=="sauge")document.documentElement.dataset.pal=p}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ludothèque</title>
 <meta name="description" content="Ma ludothèque : jeux de société, parties, feuilles de score et statistiques">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#cfe3d6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1712" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/svg+xml" href="icon.svg?v=1.1.1"><link rel="icon" href="icon-192.png?v=1.1.1">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1.1.1">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,14 +16,19 @@
 <meta name="apple-mobile-web-app-title" content="Ludothèque">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: un carnet de collectionneur, calme et très lisible
    IDEA: des listes nettes comme une étagère rangée, des fiches en tuiles, des panneaux qui montent du bas
    PICTURE: la photo de chaque boîte en vignette, les avatars des joueurs partout
-   COLOUR/TYPE: fond cassé, cartes blanches, encre profonde, un accent bleu ; Manrope 500-800
+   COLOUR/TYPE: « tapis » pastel au choix (6 couleurs, chacune claire et sombre), cartes crème en relief ; Bricolage Grotesque pour les titres, Manrope pour le texte
    LAYOUT: barre de titre, outils, liste en cartes ; navigation basse et bouton flottant */
-:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#0f1012);--card:light-dark(#ffffff,#18191d);--soft:light-dark(#eeeeea,#23242a);--ink:light-dark(#16161a,#f2f2f4);--sub:light-dark(#4f4f59,#b9b9c3);--mute:light-dark(#76767f,#8d8d97);--line:light-dark(#e3e3de,#2b2c32);--acc:light-dark(#2f5bd3,#8eaaff);--accs:light-dark(#e8eefc,#1d2747);--on:light-dark(#ffffff,#0f1012);--gold:#e0a100;--danger:light-dark(#b93a2c,#ff8f80);--safe-b:env(safe-area-inset-bottom)}
+:root{color-scheme:light dark;--bg:light-dark(#cfe3d6,#0c1712);--card:light-dark(#fffdf6,#16251d);--pan:light-dark(#b6d3c1,#1d3127);--pan2:light-dark(#e4f0e8,#08110d);--ink:light-dark(#1d2b24,#e8f1ec);--sub:light-dark(#4d6156,#9db5a8);--acc:light-dark(#2f6b4f,#8fd1ae);--label:light-dark(#b84a33,#f08a6c);--gold:light-dark(#f2b840,#f2b840);--goldink:light-dark(#2a2108,#1f1805);--golddeep:light-dark(#c98f17,#7d5c0e);--shadow:light-dark(#a3c2ae,#040906);--soft:color-mix(in srgb,var(--pan) 38%,var(--card));--line:color-mix(in srgb,var(--pan) 60%,var(--card));--mute:color-mix(in srgb,var(--sub) 82%,var(--card));--accs:color-mix(in srgb,var(--acc) 13%,var(--card));--on:var(--card);--danger:light-dark(#b0322a,#ff8f80);--safe-b:env(safe-area-inset-bottom);--hf:"Bricolage Grotesque",Manrope,system-ui,sans-serif}
+:root[data-pal=lavande]{--bg:light-dark(#dcd7f1,#110f1c);--card:light-dark(#fffdfb,#1c1a2d);--pan:light-dark(#c8c0e9,#26223c);--pan2:light-dark(#ece9f8,#0b0a14);--ink:light-dark(#231f38,#ecebf6);--sub:light-dark(#565173,#a9a5c6);--acc:light-dark(#5a46a8,#b3a6f0);--label:light-dark(#b23d63,#f08aab);--gold:light-dark(#f4b740,#f4b740);--goldink:light-dark(#2a2108,#1f1805);--golddeep:light-dark(#c78d16,#7d5c0e);--shadow:light-dark(#b6addc,#05040a)}
+:root[data-pal=peche]{--bg:light-dark(#f8dcc9,#1a110d);--card:light-dark(#fffaf5,#261913);--pan:light-dark(#f0c4a7,#33221a);--pan2:light-dark(#fbeadf,#120b08);--ink:light-dark(#33201a,#f7ece6);--sub:light-dark(#6b4f44,#c2a79a);--acc:light-dark(#2a7363,#6fcfb8);--label:light-dark(#b23f28,#f39a7b);--gold:light-dark(#3d9a86,#4fb39c);--goldink:light-dark(#ffffff,#06130f);--golddeep:light-dark(#2a7363,#235a4d);--shadow:light-dark(#e1b293,#090503)}
+:root[data-pal=ciel]{--bg:light-dark(#d3e5f5,#0b1220);--card:light-dark(#fffefb,#141f33);--pan:light-dark(#b9d4ee,#1b2841);--pan2:light-dark(#e7f1fa,#070c16);--ink:light-dark(#182638,#e7eef8);--sub:light-dark(#4a5c71,#9fb0c8);--acc:light-dark(#2a5ea8,#8ab8f5);--label:light-dark(#c04a33,#f39072);--gold:light-dark(#f3b63f,#f3b63f);--goldink:light-dark(#2a2108,#1f1805);--golddeep:light-dark(#c88d18,#7d5c0e);--shadow:light-dark(#a3c1e0,#03060c)}
+:root[data-pal=citron]{--bg:light-dark(#f3ebbd,#15140a);--card:light-dark(#ffffff,#22200f);--pan:light-dark(#e9dc9b,#2c2a16);--pan2:light-dark(#f9f4da,#0e0d06);--ink:light-dark(#2b2712,#f5f2df);--sub:light-dark(#615b38,#bcb68f);--acc:light-dark(#7a5a00,#e9cf6b);--label:light-dark(#b84a2c,#f59a76);--gold:light-dark(#ef7f55,#ef7f55);--goldink:light-dark(#2b1408,#1f0c04);--golddeep:light-dark(#c35d37,#7c3c22);--shadow:light-dark(#d6c983,#070602)}
+:root[data-pal=rose]{--bg:light-dark(#f6d7df,#1a0d12);--card:light-dark(#fffcfb,#27141b);--pan:light-dark(#eebfcb,#341d26);--pan2:light-dark(#fbe8ed,#12080c);--ink:light-dark(#331c24,#f8e9ee);--sub:light-dark(#6a4c55,#c6a1ae);--acc:light-dark(#a92e53,#f38bab);--label:light-dark(#b84a33,#f39a7b);--gold:light-dark(#f2b33d,#f2b33d);--goldink:light-dark(#2a2108,#1f1805);--golddeep:light-dark(#c68a15,#7d5c0e);--shadow:light-dark(#dfa8b6,#090305)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -118,7 +123,7 @@ label.f>input,label.f>textarea{color:var(--ink)}
 .win-av{position:relative;display:inline-flex}
 .win-av::after{content:"";position:absolute;right:-3px;top:-4px;width:13px;height:13px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 9l4 3 4-6 4 6 4-3-2 10H6z' fill='%23fff'/%3E%3C/svg%3E") center/9px no-repeat;box-shadow:0 0 0 2px var(--card)}
 /* cartes et tuiles */
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px;align-content:start}
+.card{background:var(--card);border:0;box-shadow:0 4px 0 var(--shadow);border-radius:22px;padding:18px;display:grid;gap:14px;align-content:start}
 .card h3{font-size:18px;font-weight:800}
 .card .hint,.hint{color:var(--sub);font-size:14px;margin:0;font-weight:500}
 .ch{display:grid;gap:4px}
@@ -488,6 +493,64 @@ details.solo[open]>summary{margin-bottom:12px}
 .ttrack i{display:block;height:100%;background:var(--acc);transition:width .25s linear}
 .tturn.over .ttrack i{background:var(--danger)}
 .tturn .row .btn{flex:1}
+
+/* charte « tapis » : titres, relief, onglets */
+.appbar h1,.card h3,.dh h2,.bhero h2{font-family:var(--hf);letter-spacing:-.01em}
+.appbar h1{font-size:32px}
+.card h3{font-size:20px}
+nav.tabs{background:color-mix(in srgb,var(--card) 94%,transparent)}
+nav.tabs a.on{color:var(--ink)}
+.chip{border-color:transparent;background:var(--card);box-shadow:0 2px 0 var(--shadow)}
+.chip[aria-pressed=true]{box-shadow:0 2px 0 var(--shadow)}
+.seg{background:var(--pan2)}
+.palg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}
+.palg button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:13px}
+.palg i{width:64px;height:64px;border-radius:18px;overflow:hidden;display:flex;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.palg i b{flex:1}.palg i em{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.palg button[aria-pressed=true] i{box-shadow:0 0 0 3px var(--ink)}
+.hplay{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--shadow);transform:rotate(-.6deg)}
+.hplay h2{font-family:var(--hf);font-size:26px}.hplay p{color:var(--sub)}
+.btn.play{background:var(--gold);color:var(--goldink);box-shadow:0 4px 0 var(--golddeep)}
+.btn.hp2{background:var(--ink);color:var(--on)}
+/* statistiques */
+.stop{display:grid;gap:10px}
+.stop>.pill{justify-self:start}
+.sper{background:var(--pan2);border-radius:18px;padding:8px;display:grid;gap:4px}
+.sper .seg{background:var(--pan)}
+.sstep{display:flex;align-items:center;justify-content:space-between}
+.sstep b,.splab{font-size:17px;font-weight:800;text-align:center}
+.splab{padding:10px 0 6px}
+.sstep .iconbtn[disabled]{opacity:.3}
+nav.stabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 6px}
+nav.stabs button{all:unset;cursor:pointer;flex:none;padding:9px 16px;border-radius:999px;background:var(--pan);color:var(--ink);font-size:14px;font-weight:700}
+nav.stabs button[aria-pressed=true]{background:var(--gold);color:var(--goldink);font-weight:800;box-shadow:0 3px 0 var(--golddeep)}
+.tiles.tt{gap:12px}
+.tiles.tt .tile{background:var(--card);box-shadow:0 5px 0 var(--shadow);border-radius:18px;padding:14px 16px;border:0}
+.tiles.tt .tile:nth-child(1){transform:rotate(-1.4deg)}.tiles.tt .tile:nth-child(2){transform:rotate(1.1deg)}.tiles.tt .tile:nth-child(3){transform:rotate(.9deg)}.tiles.tt .tile:nth-child(4){transform:rotate(-1deg)}
+.tiles.tt .tile>span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--label);font-weight:800}
+.tiles.tt .tile>b{font-family:var(--hf);font-size:34px;line-height:1.05}
+.tiles.tt .tile small{color:var(--sub);font-size:13px;font-weight:700}
+.tiles.ex .tile>b{font-size:30px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;text-align:center}
+.podium .pd{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.podium .pn{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podium .pb{width:100%;border-radius:12px 12px 4px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--pan)}
+.podium .pb b{font-family:var(--hf);font-size:22px;line-height:1}.podium .pb small{font-size:12px;font-weight:700}
+.podium .pd1 .pb{height:100px;background:var(--gold);color:var(--goldink);box-shadow:0 4px 0 var(--golddeep)}.podium .pd1 .pb b{font-size:30px}
+.podium .pd2 .pb{height:72px}.podium .pd3 .pb{height:54px;background:var(--pan2)}
+.podium .pd1 .av{box-shadow:0 0 0 3px var(--gold)}
+.podium .crown{fill:var(--gold)}
+.duel .dsc2{font-family:var(--hf);font-size:40px;white-space:nowrap}
+.duel .pickbtn{flex-direction:column;gap:6px;border:0;background:transparent}
+.duel .pickbtn span{display:flex;align-items:center;gap:2px}
+.dbar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}
+.dbar i{display:block;background:var(--ink)}.dbar i+i{background:var(--gold)}
+.lbl{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--label);margin-top:4px}
+.dsc{margin:0 -18px;padding:0 18px 4px}
+.dsc button{all:unset;cursor:pointer;flex:none;width:110px;display:flex;flex-direction:column;gap:6px}
+.dsc .th{width:110px;height:110px;border-radius:16px;font-size:30px}
+.dsc b{font-size:14px;line-height:1.25}
+.tiles.tt .tile.tap{padding-right:28px}
 </style>
 </head>
 <body>
@@ -539,11 +602,11 @@ details.solo[open]>summary{margin-bottom:12px}
 <dialog id="pk"></dialog>
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
-<script type="module" src="fb.js?v=1.5.2"></script>
+<script type="module" src="fb.js?v=1.6.0"></script>
 <script>
 {
-const APPV='1.5.2';
-const CHANGES={'1.5.2':['Les messages d’erreur s’affichent aussi quand une fenêtre est ouverte'],'1.5.1':['Ton propre profil n’apparaît plus dans ton cercle d’amis'],'1.5.0':['Rivalités : duel au total et jeu par jeu, avec tous les adversaires, au même endroit', 'Onglet Amis : ton cercle d’amis inscrits, et les joueurs sans compte à part', 'Réglages → « Écrire à l’administrateur » : suggestions, bugs et réclamations, avec réponses et suivi', 'Qui commence ? Tirage au sort et rappel de la règle du jeu au lancement', 'Minuteur de tour réglable dans la feuille de score du jeu'],'1.4.2':['Extensions plus lisibles : grandes vignettes avec photo pour les choisir, photo plus grande dans la fiche du jeu'],'1.4.1':['Photo pour chaque extension'],'1.4.0':['Extensions : rattachées à leur jeu, elles peuvent changer les joueurs, la durée, les modes et ajouter des lignes de score', 'On coche les extensions utilisées au lancement de la feuille ou en notant une partie', 'L’assistant propose aussi les jeux jouables grâce à une extension'],'1.3.2':['Quand la limite de points est atteinte, la feuille ne propose plus de manche supplémentaire'],'1.3.1':['Une feuille en cours reste disponible pour les autres joueurs jusqu’à la fin de la partie, même sur plusieurs soirées'],'1.3.0':['Feuille en cours : si le téléphone de celui qui la tient s’éteint, un autre joueur peut la reprendre', 'Classement Elo, global et sur chaque fiche de jeu', 'Bilan du mois et de l’année dans les statistiques, avec un rappel sur l’accueil', 'Commentaires sur les parties, avec une notification pour les autres joueurs'],'1.2.1':['Feuilles par catégories : couleur de la feuille et une ligne sur deux en couleur'],'1.2.0':['Départage par un autre élément qui ne compte pas dans le total (ex. les pièces dans Château Combo) ; si l’égalité persiste, la victoire est partagée'],'1.1.8':['Icônes dessinées : tous les dessins sont téléchargés une seule fois puis gardés, au lieu d’un téléchargement par icône qui finissait par être bloqué'],'1.1.7':['Diagnostic affiché si des icônes ne se chargent pas'],'1.1.6':['Icônes dessinées : si l’appli ne peut pas les fournir, elles sont chargées depuis un serveur de secours'],'1.1.5':['Affichage des icônes dessinées plus fiable : sélection préchargée, téléchargement à l’affichage, nouveaux essais automatiques'],'1.1.4':['Descriptions de ligne plus longues (300 caractères)'],'1.1.3':['Les dessins d’icônes sont hébergés par l’appli : chargement plus rapide et fiable','Plus de bouton « Ajouter une ligne » sur les feuilles par catégories'],'1.1.2':['En coopération ou chacun pour soi, la feuille n’affiche plus d’équipes'],'1.1.1':['Nombre de joueurs affiché « de 2 à 8 » quand tous les nombres sont possibles','Avec un nombre pair de joueurs, les équipes doivent être égales','Nouvelle icône aussi dans le bandeau d’installation'],'1.1.0':['Nouvelle icône : une étagère remplie de jeux'],'1.0.0':['Numéro de version et proposition de mise à jour quand une nouvelle version est prête','Modes de jeu par nombre de joueurs : un contre un, chacun pour soi, en coopération, en équipes','Critères du profil de jeu à choisir parmi une liste plus large','Lignes de score qui ajoutent ou retirent des points, avec un bouton ± sur le pavé']};
+const APPV='1.6.0';
+const CHANGES={'1.6.0':['Nouvelle charte « tapis de jeu » : cartes en relief, titres plus marqués', 'Réglages → Apparence : 6 couleurs au choix, chacune en version claire et sombre', 'Statistiques repensées : une seule période (mois, année ou tout) et 4 sections : Résumé, Jeux, Rivalités, Records', 'Nouveau : podium du classement, durée réelle comparée à la boîte, tes records personnels'],'1.5.2':['Les messages d’erreur s’affichent aussi quand une fenêtre est ouverte'],'1.5.1':['Ton propre profil n’apparaît plus dans ton cercle d’amis'],'1.5.0':['Rivalités : duel au total et jeu par jeu, avec tous les adversaires, au même endroit', 'Onglet Amis : ton cercle d’amis inscrits, et les joueurs sans compte à part', 'Réglages → « Écrire à l’administrateur » : suggestions, bugs et réclamations, avec réponses et suivi', 'Qui commence ? Tirage au sort et rappel de la règle du jeu au lancement', 'Minuteur de tour réglable dans la feuille de score du jeu'],'1.4.2':['Extensions plus lisibles : grandes vignettes avec photo pour les choisir, photo plus grande dans la fiche du jeu'],'1.4.1':['Photo pour chaque extension'],'1.4.0':['Extensions : rattachées à leur jeu, elles peuvent changer les joueurs, la durée, les modes et ajouter des lignes de score', 'On coche les extensions utilisées au lancement de la feuille ou en notant une partie', 'L’assistant propose aussi les jeux jouables grâce à une extension'],'1.3.2':['Quand la limite de points est atteinte, la feuille ne propose plus de manche supplémentaire'],'1.3.1':['Une feuille en cours reste disponible pour les autres joueurs jusqu’à la fin de la partie, même sur plusieurs soirées'],'1.3.0':['Feuille en cours : si le téléphone de celui qui la tient s’éteint, un autre joueur peut la reprendre', 'Classement Elo, global et sur chaque fiche de jeu', 'Bilan du mois et de l’année dans les statistiques, avec un rappel sur l’accueil', 'Commentaires sur les parties, avec une notification pour les autres joueurs'],'1.2.1':['Feuilles par catégories : couleur de la feuille et une ligne sur deux en couleur'],'1.2.0':['Départage par un autre élément qui ne compte pas dans le total (ex. les pièces dans Château Combo) ; si l’égalité persiste, la victoire est partagée'],'1.1.8':['Icônes dessinées : tous les dessins sont téléchargés une seule fois puis gardés, au lieu d’un téléchargement par icône qui finissait par être bloqué'],'1.1.7':['Diagnostic affiché si des icônes ne se chargent pas'],'1.1.6':['Icônes dessinées : si l’appli ne peut pas les fournir, elles sont chargées depuis un serveur de secours'],'1.1.5':['Affichage des icônes dessinées plus fiable : sélection préchargée, téléchargement à l’affichage, nouveaux essais automatiques'],'1.1.4':['Descriptions de ligne plus longues (300 caractères)'],'1.1.3':['Les dessins d’icônes sont hébergés par l’appli : chargement plus rapide et fiable','Plus de bouton « Ajouter une ligne » sur les feuilles par catégories'],'1.1.2':['En coopération ou chacun pour soi, la feuille n’affiche plus d’équipes'],'1.1.1':['Nombre de joueurs affiché « de 2 à 8 » quand tous les nombres sont possibles','Avec un nombre pair de joueurs, les équipes doivent être égales','Nouvelle icône aussi dans le bandeau d’installation'],'1.1.0':['Nouvelle icône : une étagère remplie de jeux'],'1.0.0':['Numéro de version et proposition de mise à jour quand une nouvelle version est prête','Modes de jeu par nombre de joueurs : un contre un, chacun pour soi, en coopération, en équipes','Critères du profil de jeu à choisir parmi une liste plus large','Lignes de score qui ajoutent ou retirent des points, avec un bouton ± sur le pavé']};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -557,9 +620,9 @@ const CX=['','Très simple','Simple','Moyen','Exigeant','Expert'];
 const SHM={categories:'Par catégories',rounds:'Par manches',total:'Score unique',counter:'Compteur',teams:'Équipes sans score'};
 const MONO=[['#fde3da','#8a2d12'],['#dcf1e8','#0b5a43'],['#e7e5fc','#3a3192'],['#fbedd0','#7a4a05'],['#dfeafa','#0f4a86'],['#f9e1ea','#8a2550'],['#e9f1dc','#3b5f10'],['#ece9e4','#4a4844']];
 const S={games:[],plays:[],friends:[],config:[],ext:[],gref:[],pend:[],reqs:[],cat:[],notifs:[],sugg:[],rates:[],live:[],fb:[]};
-const UI={tab:'jeux',q:'',np:'',dur:'',age:'',cx:'',own:'',sort:'name',gtab:'mine',gview:'list',spl:'',types:[],never:false,pg:'',pp:'',period:'all',stab:'all',duelA:'',duelB:'',nf:'',sg:'',sp:['me']};
-try{const k=JSON.parse(localStorage.getItem('ludo-ui')||'{}');for(const x of ['sort','period','stab','gtab','gview'])if(typeof k[x]==='string')UI[x]=k[x]}catch(e){}
-const keepUI=()=>{try{localStorage.setItem('ludo-ui',JSON.stringify({sort:UI.sort,period:UI.period,stab:UI.stab,gtab:UI.gtab,gview:UI.gview}))}catch(e){}};
+const UI={tab:'jeux',q:'',np:'',dur:'',age:'',cx:'',own:'',sort:'name',gtab:'mine',gview:'list',spl:'',types:[],never:false,pg:'',pp:'',pk:'m',pv:'',stab:'over',duelA:'',duelB:'',nf:'',sg:'',sp:['me']};
+try{const k=JSON.parse(localStorage.getItem('ludo-ui')||'{}');for(const x of ['sort','pk','stab','gtab','gview'])if(typeof k[x]==='string')UI[x]=k[x]}catch(e){}
+const keepUI=()=>{try{localStorage.setItem('ludo-ui',JSON.stringify({sort:UI.sort,pk:UI.pk,stab:UI.stab,gtab:UI.gtab,gview:UI.gview}))}catch(e){}};
 let store=null,ask=null,ctx={},SH=null,aiCtl=null,pkCb=null,pkOpts=[];
 const dlg=$('#dlg'),pkd=$('#pk'),main=$('#main');
 
@@ -819,6 +882,11 @@ function extFor(g,n){const M=extsOf(g).filter(e=>e.mod&&(num(e.minPlayers)||num(
 function extSum(e){if(!e.mod)return 'Ne change pas les règles de base';const p=[];if(num(e.minPlayers)||num(e.maxPlayers))p.push(num(e.minPlayers)&&num(e.maxPlayers)?`${e.minPlayers} à ${e.maxPlayers} joueurs`:num(e.maxPlayers)?`jusqu’à ${e.maxPlayers} joueurs`:`dès ${e.minPlayers} joueur${e.minPlayers>1?'s':''}`);if(num(e.duration))p.push(`+${e.duration} min`);arr(e.modes).forEach(m=>p.push(MODEL[m]||m));if(arr(e.cats).length)p.push(plural(arr(e.cats).length,'ligne')+' de score');return p.join(' · ')||'Modifie le jeu'}
 
 const extChips=(X,sel,k)=>`<div class="xpick">${X.map(e=>`<button type="button" data-${k}="${esc(e.id)}" aria-pressed="${arr(sel).includes(e.id)}">${thumb(e)}<b>${esc(e.name)}</b><span class="xck">${ICON('check')}</span></button>`).join('')}</div>${X.filter(e=>arr(sel).includes(e.id)&&e.mod).map(e=>`<p class="hint" style="margin:6px 0 0">${esc(e.name)} : ${esc(extSum(e))}</p>`).join('')}`;
+const PALS=[["sauge", "Sauge", "#cfe3d6", "#0c1712", "#f2b840"], ["lavande", "Lavande", "#dcd7f1", "#110f1c", "#f4b740"], ["peche", "Pêche", "#f8dcc9", "#1a110d", "#3d9a86"], ["ciel", "Ciel", "#d3e5f5", "#0b1220", "#f3b63f"], ["citron", "Citron", "#f3ebbd", "#15140a", "#ef7f55"], ["rose", "Rose thé", "#f6d7df", "#1a0d12", "#f2b33d"]];
+const curPal=()=>{try{const p=localStorage.getItem('ludo-pal');return PALS.some(x=>x[0]===p)?p:'sauge'}catch(e){return 'sauge'}};
+// Couleur de la barre du navigateur : suit la couleur du tapis et le mode clair/sombre.
+function applyPal(p){const r=document.documentElement;if(p&&p!=='sauge')r.dataset.pal=p;else delete r.dataset.pal;const x=PALS.find(y=>y[0]===(p||'sauge'))||PALS[0];document.querySelectorAll('meta[name=theme-color]').forEach(m=>{const dk=r.dataset.theme?r.dataset.theme==='dark':/dark/.test(m.media);m.content=dk?x[3]:x[2]})}
+const palGrid=()=>`<div class="palg">${PALS.map(([k,n,l,d,g])=>`<button type="button" data-pal="${k}" aria-pressed="${curPal()===k}"><i><b style="background:${l}"></b><b style="background:${d}"></b><em style="background:${g}"></em></i>${esc(n)}</button>`).join('')}</div>`;
 /* ---------- catalogue commun ---------- */
 const ADMIN_EMAIL='tapin.baptiste@gmail.com';
 const isAdmin=()=>!!(SHR()&&user&&String(user.email||'').toLowerCase()===ADMIN_EMAIL);
@@ -1254,7 +1322,7 @@ let RET=null;
 function launchGame(id){if(SH||draft()){closeDlg();toast('Une feuille est déjà en cours : termine-la d’abord');location.hash='feuille';return}UI.sg=id;UI.sp=[...ctx.who];{const g=gById(id),n=Math.max(ctx.np||0,ctx.who.length);UI.sx=g&&!okN(g,n)?(extFor(g,n)||[]):[]}closeDlg();if(startSheet())location.hash='feuille'}
 
 /* ---------- statistiques ---------- */
-const STABS=[['all','Tout'],['over','Résumé'],['activity','Activité'],['games','Jeux'],['people','Joueurs'],['records','Records'],['time','Durées'],['bilan','Bilan']];
+const STABS=[['over','Résumé'],['games','Jeux'],['rivals','Rivalités'],['records','Records']];
 const whoName=id=>id==='me'?'toi':pName(id);
 const deWho=id=>{const n=whoName(id);return (/^[aeiouyàâäéèêëîïôöùûüœæh]/i.test(n)?'d’':'de ')+n};
 const whoCap=id=>id==='me'?'Toi':pName(id);
@@ -1287,64 +1355,19 @@ const eloTrend=h=>{if(h.length<2)return '';const d=h[h.length-1]-h[Math.max(0,h.
 function eloList(rows,sub){return rows.length?`<div>${rows.map((x,i)=>`<button class="li" data-f="${esc(x.id)}" style="padding:10px 0;border-top:${i?'1px solid var(--line)':'0'}"><span class="rank${i===0?' r1':''}">${i+1}</span>${av(x.id,'md')}<span class="lt"><b class="t1" style="font-size:16px">${esc(whoCap(x.id))}</b><span class="t3">${sub(x)}</span></span><span style="display:flex;flex-direction:column;align-items:flex-end"><b class="pctv">${x.r}</b>${eloTrend(x.h)}</span></button>`).join('')}</div>`:'<p class="hint">Aucune partie compétitive sur la période.</p>'}
 function durStats(gid){const ps=S.plays.filter(p=>p.gameId===gid&&num(p.duration)>0);const by={};ps.forEach(p=>{const n=players(p).length;(by[n]=by[n]||[]).push(num(p.duration))});const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;return{n:ps.length,avg:ps.length?avg(ps.map(p=>num(p.duration))):0,by:Object.fromEntries(Object.entries(by).map(([k,a])=>[k,{n:a.length,avg:avg(a)}]))}}
 function estDur(g,n){const d=durStats(g.id);if(d.by[n])return Math.round(d.by[n].avg);if(num(g.durPer)&&num(g.duration))return boxDur(g,n);if(d.n)return Math.round(d.avg);return boxDur(g,n)}
-function renderStats(){
- const head=appbar('Statistiques');
- if(!S.plays.length){main.innerHTML=head+empty('Pas encore de statistiques','Note quelques parties : tu verras ici tes jeux préférés, le classement de tes amis, vos duels et vos records.',S.games.length?'<button class="btn" data-act="play">Jouer</button>':'');return}
- const now=new Date(),y=String(now.getFullYear()),cut=iso(new Date(now-365*864e5));
- if(UI.spl&&UI.spl!=='me'&&!fr(UI.spl))UI.spl='';
- let P=S.plays.filter(p=>UI.period==='year'?String(p.date).startsWith(y):UI.period==='12m'?String(p.date)>=cut:true);
- if(UI.spl)P=P.filter(p=>players(p).includes(UI.spl));
- const who=UI.spl||'me';
- const top=`<div class="sticky"><div class="row" style="gap:8px;flex-wrap:nowrap"><button class="pill" data-act="pickStatsPlayer" style="flex:none">${UI.spl?av(UI.spl,'sm'):ICON('users')}<b>${esc(UI.spl?whoCap(UI.spl):'Tout le monde')}</b>${ICON('down')}</button><div class="hs" style="margin:0;padding:0;flex:1">${[['all','Depuis le début'],['12m','12 derniers mois'],['year','Année '+y]].map(([k,t])=>`<button class="chip" data-period="${k}" aria-pressed="${UI.period===k}" style="min-height:40px;font-size:14px">${t}</button>`).join('')}</div></div><div class="hs" style="margin-top:10px">${STABS.map(([k,t])=>`<button class="chip" data-stab="${k}" aria-pressed="${UI.stab===k}" style="min-height:38px;font-size:14px">${t}</button>`).join('')}</div></div>`;
- if(UI.stab==='bilan'){main.innerHTML=head+top.replace(/<div class="hs" style="margin:0;padding:0;flex:1">[\s\S]*?<\/div><\/div>/,'</div>')+`<div class="stack" style="margin-top:8px">${statsBilan(who)}</div>`;return}
- if(!P.length){main.innerHTML=head+top+empty('Aucune partie','Rien sur cette période'+(UI.spl?' pour '+esc(whoName(UI.spl)):'')+'. Change de période ou de joueur.');return}
- const F={over:statsOver,activity:statsActivity,games:statsGames,people:statsPeople,records:statsRecords,time:statsTime};
- const body=UI.stab==='all'?STABS.slice(1).filter(([k])=>k!=='bilan').map(([k,t])=>`<h2 class="sect">${t}</h2>${F[k](P,who)}`).join(''):(F[UI.stab]||statsOver)(P,who);
- main.innerHTML=head+top+`<div class="stack" style="margin-top:8px">${body}</div>`;
-}
-/* ---------- bilan du mois ou de l'année ---------- */
+/* ---------- période unique : mois, année ou tout ---------- */
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const deMois=m=>(/^[ao]/.test(m)?'d’':'de ')+m;
-// Période par défaut : le mois dernier pendant la première semaine, sinon le mois en cours.
+const cap1=t=>t[0].toUpperCase()+t.slice(1);
+// Mois par défaut : le mois dernier pendant la première semaine, sinon le mois en cours.
 function bilanDef(){const n=new Date(),d=n.getDate()<=7?new Date(n.getFullYear(),n.getMonth()-1,1):n;return iso(d).slice(0,7)}
-const bilanLab=k=>k.length===4?'Année '+k:(m=>m[0].toUpperCase()+m.slice(1))(MOIS[+k.slice(5)-1])+' '+k.slice(0,4);
+const bilanLab=k=>k.length===4?k:cap1(MOIS[+k.slice(5)-1])+' '+k.slice(0,4);
 const bilanShift=(k,s)=>{if(k.length===4)return String(+k+s);const d=new Date(+k.slice(0,4),+k.slice(5)-1+s,1);return iso(d).slice(0,7)};
-function bilanData(k,who){const inP=p=>String(p.date).startsWith(k)&&(!UI.spl||players(p).includes(UI.spl));
- const P=S.plays.filter(inP),prev=S.plays.filter(p=>String(p.date).startsWith(bilanShift(k,-1))&&(!UI.spl||players(p).includes(UI.spl)));
- const first={};S.plays.slice().sort((a,b)=>-byDate(a,b)).forEach(p=>{if(!first[p.gameId])first[p.gameId]=p.date});
- const fresh=[...new Set(P.map(p=>p.gameId))].filter(g=>String(first[g]).startsWith(k));
- return{P,prev,fresh}}
-function statsBilan(who){
- if(!/^\d{4}(-\d{2})?$/.test(UI.bp||''))UI.bp=bilanDef();
- const k=UI.bp,isY=k.length===4,cur=iso(new Date()).slice(0,isY?4:7);
- const nav=`<div class="bnav"><div class="seg">${[['m','Mois'],['y','Année']].map(([v,t])=>`<button type="button" data-act="bilanKind" data-k="${v}" aria-pressed="${(v==='y')===isY}">${t}</button>`).join('')}</div><div class="bstep"><button class="iconbtn" data-act="bilanStep" data-k="-1" aria-label="Période précédente">${ICON('left')}</button><b>${esc(bilanLab(k))}</b><button class="iconbtn" data-act="bilanStep" data-k="1" aria-label="Période suivante"${k>=cur?' disabled style="opacity:.3"':''}>${ICON('chev')}</button></div></div>`;
- const {P,prev,fresh}=bilanData(k,who);
- if(!P.length)return nav+`<p class="hint" style="text-align:center;margin:30px 0">Aucune partie ${isY?'en '+k:'en '+bilanLab(k).toLowerCase()}${UI.spl?' pour '+esc(whoName(UI.spl)):''}.</p>`;
- const mins=P.reduce((s,p)=>s+num(p.duration),0),days=new Set(P.map(p=>p.date)).size,games=new Set(P.map(p=>p.gameId)).size;
- const diff=P.length-prev.length,prevLab=isY?String(+k-1):MOIS[+bilanShift(k,-1).slice(5)-1];
- const ps=pStats(P),me=ps[who];
- const gc={};P.forEach(p=>gc[p.gameId]=(gc[p.gameId]||0)+1);const fav=topKey(gc);
- const champ=Object.entries(ps).filter(([,s])=>s.wc).sort((a,b)=>b[1].wc-a[1].wc||a[1].nc-b[1].nc)[0];
- const mate=Object.entries(P.filter(p=>players(p).includes(who)).reduce((m,p)=>{players(p).forEach(o=>{if(o!==who)m[o]=(m[o]||0)+1});return m},{})).sort((a,b)=>b[1]-a[1])[0];
- const long=P.filter(p=>num(p.duration)>0).sort((a,b)=>num(b.duration)-num(a.duration))[0];
- let rec=null;P.forEach(p=>{if(p.mode==='coop')return;Object.entries(obj(p.scores)).forEach(([i,v])=>{v=num(v,NaN);if(Number.isFinite(v)&&!sheetOf(gById(p.gameId)).lowerWins&&(!rec||v>rec.v))rec={v,i,p}})});
- const wd=[0,0,0,0,0,0,0];P.forEach(p=>{const t=dt(p.date);if(!isNaN(t))wd[(t.getDay()+6)%7]++});const wdi=wd.indexOf(Math.max(...wd));
- const bm={};P.forEach(p=>{const m=String(p.date).slice(5,7);bm[m]=(bm[m]||0)+1});const bmx=topKey(bm);
- const line=(ic,label,val,sub,dk)=>`<${dk?`button type="button" data-det="${dk}"`:'div'} class="rec">${`<span class="ri">${ic}</span>`}<span class="lt"><span class="t3">${label}</span><b class="t1" style="font-size:16px">${val}</b></span>${sub?`<span class="t3" style="text-align:right">${sub}</span>`:''}</${dk?'button':'div'}>`;
- const title=isY?`Ton année ${k}`:`Ton mois ${deMois(MOIS[+k.slice(5)-1])}`;
- return nav+`<div class="bhero"><span class="t3">${UI.spl&&UI.spl!=='me'?esc(whoCap(UI.spl))+' · ':''}${esc(bilanLab(k))}</span><h2>${esc(UI.spl&&UI.spl!=='me'?'Le bilan '+deWho(UI.spl):title)}</h2><p>${plural(P.length,'partie')}${diff?` · <b style="color:${diff>0?'var(--acc)':'var(--sub)'}">${diff>0?'+':''}${diff}</b> par rapport ${isY?'à':'à'} ${esc(prevLab)}`:prev.length?' · autant qu’en '+esc(prevLab):''}</p></div>`
- +`<div class="tiles">${tile('Parties',P.length,'','',det('Parties · '+bilanLab(k),dPlays(P)))}${tile('Temps de jeu',mins?durTxt(mins):'–')}${tile('Jeux différents',games)}${tile('Jours de jeu',days)}</div>`
- +card('Les temps forts','',`<div class="bl">
-  ${fav?line(thumb(gById(fav[0])||{name:'?'},'xs'),'Jeu le plus joué',esc(gName(fav[0])),plural(fav[1],'partie'),det(gName(fav[0]),dPlays(P.filter(p=>p.gameId===fav[0])))):''}
-  ${fresh.length?line(ICON('spark'),plural(fresh.length,'découverte','découvertes'),esc(joinFr(fresh.slice(0,4).map(gName)))+(fresh.length>4?'…':''),'',det('Découvertes',dPlays(P.filter(p=>fresh.includes(p.gameId)&&first_(p))))):''}
-  ${champ?line(av(champ[0],'md'),'Le plus de victoires',esc(whoCap(champ[0])),plural(champ[1].wc,'victoire'),det('Victoires '+deWho(champ[0]),dPlays(wonBy(P,champ[0])))):''}
-  ${me&&me.nc?line(ICON('trophy'),who==='me'?'Tes victoires':'Ses victoires',`${me.wc} sur ${me.nc}`,pct(me.wc,me.nc),det('Victoires '+deWho(who),dPlays(wonBy(P,who),'Aucune victoire.'))):''}
-  ${mate?line(av(mate[0],'md'),'Partenaire de jeu n° 1',esc(whoCap(mate[0])),plural(mate[1],'partie')):''}
-  ${long?line(ICON('hour'),'Plus longue partie',esc(gName(long.gameId)),durTxt(num(long.duration)),det('Plus longue partie',dPlays([long]))):''}
-  ${rec?line(ICON('crown'),'Plus gros score',`${esc(fmtN(rec.v))} à ${esc(gName(rec.p.gameId))}`,esc(whoCap(rec.i)),det('Plus gros score',dPlays([rec.p]))):''}
-  ${days>1?line(ICON('calendar'),'Jour préféré',['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'][wdi],plural(wd[wdi],'partie')):''}
-  ${isY&&bmx?line(ICON('chart'),'Mois le plus joué',(m=>m[0].toUpperCase()+m.slice(1))(MOIS[+bmx[0]-1]),plural(bmx[1],'partie')):''}
- </div>`)}
+function stPeriod(){let k=['m','y','all'].includes(UI.pk)?UI.pk:'m',v=String(UI.pv||'');
+ if(k==='m'&&!/^\d{4}-\d{2}$/.test(v))v=bilanDef();if(k==='y'&&!/^\d{4}$/.test(v))v=String(new Date().getFullYear());UI.pk=k;UI.pv=v;
+ const prev=k==='all'?'':bilanShift(v,-1);
+ return{k,v,lab:k==='all'?'Depuis le début':bilanLab(v),prev,prevLab:k==='m'?MOIS[+prev.slice(5)-1]:prev,has:p=>k==='all'||String(p.date).startsWith(v),last:k!=='all'&&v>=iso(new Date()).slice(0,v.length)}}
+const inSpl=p=>!UI.spl||players(p).includes(UI.spl);
 // Une partie est une découverte si c'est la toute première à ce jeu.
 const first_=p=>!S.plays.some(q=>q.gameId===p.gameId&&(String(q.date)<String(p.date)||(q.date===p.date&&num(q.createdAt)<num(p.createdAt))));
 // Rappel sur l'accueil : bilan du mois dernier (1re semaine) et de l'année passée (en janvier).
@@ -1354,109 +1377,141 @@ function bilanCard(){const n=new Date();let k='';
  const P=S.plays.filter(p=>String(p.date).startsWith(k));if(P.length<2)return '';
  const g=new Set(P.map(p=>p.gameId)).size;
  return `<div class="banner bcard"><span class="ri">${ICON('chart')}</span><button class="lt" data-act="bilanGo" data-k="${k}" style="all:unset;cursor:pointer;flex:1;display:flex;flex-direction:column"><b class="t1">${k.length===4?'Ton année '+k+' en jeux':'Ton bilan '+deMois(MOIS[+k.slice(5)-1])+' est prêt'}</b><span class="t3" style="color:var(--sub)">${plural(P.length,'partie')} · ${plural(g,'jeu','jeux')} · touche pour le voir</span></button><button class="iconbtn" data-act="bilanHide" data-k="${k}" aria-label="Masquer">${ICON('x')}</button></div>`}
-function statsOver(P,who){
+
+function renderStats(){
+ const head=appbar('Statistiques');
+ if(!S.plays.length){main.innerHTML=head+empty('Pas encore de statistiques','Note quelques parties : tu verras ici tes jeux préférés, le classement de tes amis, vos duels et vos records.',S.games.length?'<button class="btn" data-act="play">Jouer</button>':'');return}
+ if(UI.spl&&UI.spl!=='me'&&!fr(UI.spl))UI.spl='';
+ if(!STABS.some(([k])=>k===UI.stab))UI.stab=UI.stab==='people'?'rivals':UI.stab==='time'?'games':'over';
+ const per=stPeriod(),P=S.plays.filter(p=>per.has(p)&&inSpl(p)),who=UI.spl||'me';
+ const top=`<div class="stop">
+ <button class="pill" data-act="pickStatsPlayer">${UI.spl?av(UI.spl,'sm'):ICON('users')}<b>${esc(UI.spl?whoCap(UI.spl):'Tout le monde')}</b>${ICON('down')}</button>
+ <div class="sper">${seg('pk',[['m','Mois'],['y','Année'],['all','Tout']],per.k)}${per.k==='all'?`<b class="splab">Depuis le début</b>`:`<div class="sstep"><button class="iconbtn" data-act="perStep" data-k="-1" aria-label="Période précédente">${ICON('left')}</button><b>${esc(per.lab)}</b><button class="iconbtn" data-act="perStep" data-k="1" aria-label="Période suivante"${per.last?' disabled':''}>${ICON('chev')}</button></div>`}</div>
+ <nav class="stabs" aria-label="Sections">${STABS.map(([k,t])=>`<button type="button" data-stab="${k}" aria-pressed="${UI.stab===k}">${t}</button>`).join('')}</nav></div>`;
+ if(!P.length){main.innerHTML=head+top+empty('Aucune partie',`Rien ${per.k==='all'?'pour l’instant':per.k==='y'?'en '+per.v:'en '+esc(per.lab.toLowerCase())}${UI.spl?' pour '+esc(whoName(UI.spl)):''}. Change de période ou de joueur.`);return}
+ const F={over:statsOver,games:statsGames,rivals:statsPeople,records:statsRecords};
+ main.innerHTML=head+top+`<div class="stack" style="margin-top:14px">${F[UI.stab](P,who,per)}</div>`;
+}
+const stLine=(ic,label,val,sub,dk)=>`<${dk?`button type="button" data-det="${dk}"`:'div'} class="rec">${`<span class="ri">${ic}</span>`}<span class="lt"><span class="t3">${label}</span><b class="t1" style="font-size:16px">${val}</b></span>${sub?`<span class="t3" style="text-align:right">${sub}</span>`:''}</${dk?'button':'div'}>`;
+const modeOf=p=>p.mode==='coop'?'coop':p.mode==='team'||Object.keys(obj(p.teams)).length?'team':players(p).length===2?'duel':'solo';
+
+/* ---------- Résumé ---------- */
+function statsOver(P,who,per){
+ const ps=pStats(P),me=ps[who];
+ const prev=per.prev?S.plays.filter(p=>String(p.date).startsWith(per.prev)&&inSpl(p)):null,diff=prev?P.length-prev.length:0;
  const mins=P.reduce((s,p)=>s+num(p.duration),0),timed=P.filter(p=>num(p.duration)>0).length;
- const games=new Set(P.map(p=>p.gameId)).size,days=new Set(P.map(p=>p.date)).size;
- const ps=pStats(P),me=ps[who],people=Object.keys(ps).filter(i=>i!==who).length;
- const st=streaks(P,who),vs=versus(P,who);
- const fav=me&&topKey(me.g);
- const gw={};P.forEach(p=>{if(p.mode==='coop'||!players(p).includes(who))return;const x=gw[p.gameId]||(gw[p.gameId]={n:0,w:0});x.n++;if(winners(p).includes(who))x.w++});
- const best=Object.entries(gw).filter(([,x])=>x.n>=2).sort((a,b)=>b[1].w/b[1].n-a[1].w/a[1].n||b[1].n-a[1].n)[0];
- const nem=Object.entries(vs).filter(([,x])=>x.them>0).sort((a,b)=>b[1].them-a[1].them||a[1].me-b[1].me)[0];
- const vic=Object.entries(vs).filter(([,x])=>x.me>0).sort((a,b)=>b[1].me-a[1].me||a[1].them-b[1].them)[0];
- const mate=me&&Object.entries(P.filter(p=>players(p).includes(who)).reduce((m,p)=>{players(p).forEach(o=>{if(o!==who)m[o]=(m[o]||0)+1});return m},{})).sort((a,b)=>b[1]-a[1])[0];
- const line=(ic,label,val,sub)=>`<div class="rec"><span class="ri">${ic}</span><span class="lt"><span class="t3">${label}</span><b class="t1" style="font-size:16px">${val}</b></span>${sub?`<span class="t3" style="text-align:right">${sub}</span>`:''}</div>`;
- return `<div class="tiles">${tile('Parties',P.length)}${tile('Temps de jeu',mins?durTxt(mins):'–',timed?`${durTxt(mins/timed)} en moyenne`:'')}${tile('Jeux différents',games)}${tile('Jours de jeu',days,`${(P.length/Math.max(1,days)).toFixed(1).replace('.',',')} parties par jour joué`)}</div>`
- +typeCard(P,who)
- +(me?card(`Bilan ${esc(deWho(who))}`,'Sur les parties compétitives de la période.',`<div class="tiles">${tile('Victoires',me.wc,me.nc?`${pct(me.wc,me.nc)} des parties`:'','',det('Victoires '+deWho(who),dPlays(wonBy(P,who),'Aucune victoire sur la période.')))}${tile('Série en cours',st.cur,st.cur>1?'victoires d’affilée':st.cur===1?'victoire':'','',det('Série en cours',dPlays(st.curRun,'Pas de série en cours.')))}${tile('Meilleure série',st.best,'victoires d’affilée','',det('Meilleure série',dPlays(st.bestRun,'Aucune série.')))}${tile('Adversaires',people,'joueurs différents','',det('Adversaires',dPeople(vs)))}</div><div>
-  ${fav?line(thumb(gById(fav[0])||{name:'?'},'xs'),'Jeu le plus joué',esc(gName(fav[0])),plural(fav[1],'partie')):''}
-  ${best?line(thumb(gById(best[0])||{name:'?'},'xs'),'Jeu où '+(who==='me'?'tu gagnes':agr(who,'il gagne','elle gagne','il ou elle gagne'))+' le plus',esc(gName(best[0])),`${pct(best[1].w,best[1].n)} sur ${best[1].n}`):''}
-  ${nem?line(av(nem[0],'md'),'Némésis : la personne qui '+(who==='me'?'te':agr(who,'le','la','le ou la'))+' bat le plus',esc(whoCap(nem[0])),`${plural(nem[1].them,'défaite')}`):''}
-  ${vic?line(av(vic[0],'md'),'Victime préférée',esc(whoCap(vic[0])),`${plural(vic[1].me,'victoire')}`):''}
-  ${mate?line(av(mate[0],'md'),agr(mate[0],'Partenaire de jeu le plus fréquent','Partenaire de jeu la plus fréquente','Partenaire de jeu n° 1'),esc(whoCap(mate[0])),`${plural(mate[1],'partie')}`):''}
- </div>`):'');
-}
-function statsActivity(P,who){
- const now=new Date();
- const months=range(0,11).reverse().map(i=>{const d=new Date(now.getFullYear(),now.getMonth()-i,1);const k=iso(d).slice(0,7);return[d.toLocaleDateString('fr-FR',{month:'short'}).replace('.',''),S.plays.filter(p=>String(p.date).startsWith(k)&&(!UI.spl||players(p).includes(UI.spl))).length,i===0]});
- const mm=Math.max(1,...months.map(m=>m[1]));
- const wd=[0,0,0,0,0,0,0];P.forEach(p=>{const t=dt(p.date);if(!isNaN(t))wd[(t.getDay()+6)%7]++});
- const bm={};P.forEach(p=>{const k=String(p.date).slice(0,7);bm[k]=(bm[k]||0)+1});const bmx=Object.entries(bm).sort((a,b)=>b[1]-a[1])[0];
+ const games=new Set(P.map(p=>p.gameId)).size,fresh=P.filter(first_),days=new Set(P.map(p=>p.date)).size;
+ const tiles=`<div class="tiles tt">${tile('Parties',P.length,prev?(diff?`${diff>0?'+':''}${diff} par rapport à ${esc(per.prevLab)}`:'autant qu’en '+esc(per.prevLab)):plural(days,'jour')+' de jeu','',det('Parties',dPlays(P)))}${tile(who==='me'?'Tes victoires':'Victoires',me?me.wc:0,me&&me.nc?pct(me.wc,me.nc)+' des parties':'','',det('Victoires '+deWho(who),dPlays(wonBy(P,who),'Aucune victoire sur la période.')))}${tile('Temps de jeu',mins?durTxt(mins):'–',timed?durTxt(mins/timed)+' en moyenne':'')}${tile('Jeux sortis',games,fresh.length?'dont '+plural(fresh.length,'découverte'):'','',fresh.length?det('Découvertes',dPlays(fresh)):'')}</div>`;
+ // activité : par semaine (mois), par mois (année), 12 derniers mois (tout)
+ let cols=[];
+ if(per.k==='m'){const nd=new Date(+per.v.slice(0,4),+per.v.slice(5),0).getDate(),nb=Math.ceil(nd/7);cols=range(1,nb).map(w=>[`Sem. ${w}`,P.filter(p=>Math.ceil(+String(p.date).slice(8,10)/7)===w).length])}
+ else if(per.k==='y')cols=MOIS.map((m,i)=>[m.slice(0,3).replace('é','é'),P.filter(p=>+String(p.date).slice(5,7)===i+1).length]);
+ else{const now=new Date();cols=range(0,11).reverse().map(i=>{const k=iso(new Date(now.getFullYear(),now.getMonth()-i,1)).slice(0,7);return[MOIS[+k.slice(5)-1].slice(0,3),P.filter(p=>String(p.date).startsWith(k)).length]})}
+ const mx=Math.max(1,...cols.map(c=>c[1]));
+ const act=card('Activité',per.k==='m'?'Parties par semaine.':per.k==='y'?'Parties par mois.':'Parties par mois, sur les 12 derniers mois.',`<div class="cols" style="grid-template-columns:repeat(${cols.length},minmax(0,1fr))">${cols.map(([l,n])=>`<div class="${n===mx&&n?'now':n?'has':''}"><em>${n||''}</em><i style="height:${(n/mx*100).toFixed(1)}%"></i><small>${esc(l)}</small></div>`).join('')}</div>`);
+ // temps forts
+ const gc={};P.forEach(p=>gc[p.gameId]=(gc[p.gameId]||0)+1);const fav=topKey(gc);
+ const champ=Object.entries(ps).filter(([,s])=>s.wc).sort((a,b)=>b[1].wc-a[1].wc||a[1].nc-b[1].nc)[0];
+ const mate=Object.entries(P.filter(p=>players(p).includes(who)).reduce((m,p)=>{players(p).forEach(o=>{if(o!==who)m[o]=(m[o]||0)+1});return m},{})).sort((a,b)=>b[1]-a[1])[0];
+ const vs=versus(P,who),nem=Object.entries(vs).filter(([,x])=>x.them>0).sort((a,b)=>b[1].them-a[1].them||a[1].me-b[1].me)[0],vic=Object.entries(vs).filter(([,x])=>x.me>0).sort((a,b)=>b[1].me-a[1].me||a[1].them-b[1].them)[0];
+ const long=P.filter(p=>num(p.duration)>0).sort((a,b)=>num(b.duration)-num(a.duration))[0];
+ const hl=card('Les temps forts','',`<div class="bl">
+  ${fav?stLine(thumb(gById(fav[0])||{name:'?'},'xs'),'Jeu le plus joué',esc(gName(fav[0])),plural(fav[1],'partie'),det(gName(fav[0]),dPlays(P.filter(p=>p.gameId===fav[0])))):''}
+  ${champ?stLine(av(champ[0],'md'),'Le plus de victoires',esc(whoCap(champ[0])),plural(champ[1].wc,'victoire'),det('Victoires '+deWho(champ[0]),dPlays(wonBy(P,champ[0])))):''}
+  ${mate?stLine(av(mate[0],'md'),'Partenaire de jeu n° 1',esc(whoCap(mate[0])),plural(mate[1],'partie')):''}
+  ${nem?stLine(av(nem[0],'md'),'Némésis : '+(who==='me'?'te':agr(who,'le','la','le ou la'))+' bat le plus',esc(whoCap(nem[0])),plural(nem[1].them,'défaite')):''}
+  ${vic?stLine(av(vic[0],'md'),'Victime préférée',esc(whoCap(vic[0])),plural(vic[1].me,'victoire')):''}
+  ${long?stLine(thumb(gById(long.gameId)||{name:'?'},'xs'),'Plus longue partie',esc(gName(long.gameId)),durTxt(num(long.duration)),det('Plus longue partie',dPlays([long]))):''}
+ </div>`);
+ const st=streaks(P,who);
+ const ser=me&&me.nc?`<div class="tiles">${tile('Série en cours',st.cur,st.cur>1?'victoires d’affilée':st.cur===1?'victoire':'','',det('Série en cours',dPlays(st.curRun,'Pas de série en cours.')))}${tile('Meilleure série',st.best,'victoires d’affilée','',det('Meilleure série',dPlays(st.bestRun,'Aucune série.')))}</div>`:'';
+ const wd=[0,0,0,0,0,0,0];P.forEach(p=>{const t=dt(p.date);if(!isNaN(t))wd[(t.getDay()+6)%7]++});const wdn=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'],wmx=wd.indexOf(Math.max(...wd));
+ const when=card('Quand on joue',P.length>2?`Surtout le ${wdn[wmx].toLowerCase()}, avec ${plural(wd[wmx],'partie')}.`:'',bars(wdn.map((d,i)=>[d,wd[i],i===wmx?'var(--gold)':'var(--pan)'])));
  const tb={};P.forEach(p=>{const n=players(p).length;tb[n]=(tb[n]||0)+1});
+ const md={solo:0,duel:0,team:0,coop:0};P.forEach(p=>md[modeOf(p)]++);
  const avgP=(P.reduce((s,p)=>s+players(p).length,0)/P.length).toFixed(1).replace('.',',');
- return card('Parties par mois','Les 12 derniers mois. Le mois en cours est en bleu.',`<div class="cols">${months.map(([l,n,c])=>`<div class="${c?'now':n?'has':''}" title="${esc(l)} : ${n}"><em>${n||''}</em><i style="height:${(n/mm*100).toFixed(1)}%"></i><small>${esc(l)}</small></div>`).join('')}</div>${bmx?`<p class="hint">Mois le plus actif : <b>${esc(dt(bmx[0]+'-01').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}))}</b> avec ${plural(bmx[1],'partie')}.</p>`:''}`)
- +card('Jours de la semaine','Le nombre de parties selon le jour.',bars(['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'].map((d,i)=>[d,wd[i],i>4?'var(--acc)':'var(--sub)'])))
- +card('Taille des tablées',`En moyenne ${avgP} joueurs par partie.`,bars(Object.entries(tb).sort((a,b)=>a[0]-b[0]).map(([n,c])=>[n==='1'?'En solo':`${n} joueurs`,c])));
+ const how=card('Comment on joue',`En moyenne ${avgP} joueurs par partie.`,`<b style="font-size:15px">Taille des tablées</b>${bars(Object.entries(tb).sort((a,b)=>a[0]-b[0]).map(([n,c])=>[n==='1'?'En solo':`${n} joueurs`,c]))}<b style="font-size:15px">Types de parties</b>${bars([['Chacun pour soi',md.solo],['Un contre un',md.duel],['En équipes',md.team],['Coopération',md.coop]].filter(x=>x[1]))}`);
+ return tiles+act+hl+ser+when+how;
 }
+
+/* ---------- Jeux ---------- */
 function statsGames(P,who){
  const gc={},gt={};P.forEach(p=>{gc[p.gameId]=(gc[p.gameId]||0)+1;gt[p.gameId]=(gt[p.gameId]||0)+num(p.duration)});
- const row=(id,val,mx,label)=>`<div class="li" style="padding:8px 0;cursor:default;border-top:1px solid var(--line)">${thumb(gById(id)||{name:'?'},'xs')}<span class="lt"><b class="t1" style="font-size:15px">${esc(gName(id))}</b><div class="track"><i style="width:${(val/mx*100).toFixed(1)}%"></i></div></span><b style="font-size:16px;min-width:3.4em;text-align:right">${label}</b></div>`;
+ const row=(id,val,mx,label,c)=>`<button type="button" class="li" data-g="${esc(id)}" style="padding:8px 0;border-top:1px solid var(--line)">${thumb(gById(id)||{name:'?'},'xs')}<span class="lt"><b class="t1" style="font-size:15px">${esc(gName(id))}</b><div class="track"><i style="width:${(val/mx*100).toFixed(1)}%${c?';--c:'+c:''}"></i></div></span><b style="font-size:17px;min-width:3.4em;text-align:right;font-family:var(--hf)">${label}</b></button>`;
  const topG=Object.entries(gc).sort((a,b)=>b[1]-a[1]).slice(0,8),mx=Math.max(1,...topG.map(t=>t[1]));
  const topT=Object.entries(gt).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6),mt=Math.max(1,...topT.map(t=>t[1]));
- const counts=Object.values(gc).sort((a,b)=>b-a);let h=0;while(h<counts.length&&counts[h]>=h+1)h++;
- const first={};S.plays.slice().sort((a,b)=>-byDate(a,b)).forEach(p=>{if(UI.spl&&!players(p).includes(UI.spl))return;if(!first[p.gameId])first[p.gameId]=p.date});
- const discovered=Object.entries(first).filter(([id])=>P.some(p=>p.gameId===id&&p.date===first[id])).sort((a,b)=>String(b[1]).localeCompare(String(a[1])));
+ const disc=P.filter(first_).sort(byDate);
  const tc={};P.forEach(p=>arr(gById(p.gameId)?.types).forEach(t=>tc[t]=(tc[t]||0)+1));
  const oc={};P.forEach(p=>{const g=gById(p.gameId);if(g){const k=ownTxt(owners(g));oc[k]=(oc[k]||0)+1}});
  const gs=gStats(),cut6=iso(new Date(Date.now()-182*864e5)),mine=S.games.filter(g=>owners(g).includes('me'));
  const dusty=[...mine.filter(g=>!gs[g.id]).sort(byName),...mine.filter(g=>gs[g.id]&&gs[g.id].last<cut6).sort((a,b)=>gs[a.id].last.localeCompare(gs[b.id].last))];
  const gl=(g,sub)=>`<button class="li" data-g="${esc(g.id)}" style="padding:10px 0;border-top:1px solid var(--line)">${thumb(g,'xs')}<span class="lt"><b class="t1" style="font-size:15px">${esc(g.name)}</b><span class="t3">${esc(sub)}</span></span>${ICON('chev')}</button>`;
- return card('Les plus joués','Nombre de parties par jeu.',`<div class="rows">${topG.map(([id,n])=>row(id,n,mx,String(n))).join('')}</div>`)
- +(topT.length?card('Temps passé par jeu','Total des durées notées.',`<div class="rows">${topT.map(([id,m])=>row(id,m,mt,durTxt(m))).join('')}</div>`):'')
-
- +(discovered.length?card('Découvertes','Les jeux joués pour la première fois sur la période.',`<div class="rows">${discovered.slice(0,8).map(([id,d])=>gById(id)?gl(gById(id),'Première partie le '+fmtDate(d)):'').join('')}</div>`):'')
- +(Object.keys(tc).length?card('Styles joués','Une partie compte pour chacun des styles du jeu.',bars(Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,8))):'')
+ const ids=[...new Set(P.map(p=>p.gameId))].filter(id=>gById(id)&&P.some(p=>p.gameId===id&&num(p.duration)>0));
+ const dr=ids.map(id=>{const g=gById(id),d=durStats(id);return{g,d}}).sort((a,b)=>b.d.n-a.d.n).slice(0,8);
+ return card('Les plus joués','Touche un jeu pour ouvrir sa fiche.',`<div class="rows">${topG.map(([id,n],i)=>row(id,n,mx,String(n),i===0?'var(--gold)':'var(--ink)')).join('')}</div>`)
+ +(disc.length?card('Découvertes','Les jeux joués pour la première fois sur la période.',`<div class="hs dsc">${disc.slice(0,12).map(p=>{const g=gById(p.gameId);return g?`<button type="button" data-g="${esc(g.id)}">${thumb(g,'lg')}<b>${esc(g.name)}</b><span class="t3">le ${esc(fmtDate(p.date))}</span></button>`:''}).join('')}</div>`):'')
+ +(topT.length?card('Temps passé par jeu','Total des durées notées.',`<div class="rows">${topT.map(([id,m])=>row(id,m,mt,durTxt(m),'var(--acc)')).join('')}</div>`):'')
+ +(dr.length?card('Durée réelle','La durée moyenne mesurée, comparée à celle de la boîte.',`<div>${dr.map(({g,d},i)=>{const b=num(g.duration),a=Math.round(d.avg),df=b?a-b:0;return `<button type="button" class="li" data-g="${esc(g.id)}" style="padding:10px 0;align-items:flex-start;border-top:${i?'1px solid var(--line)':'0'}">${thumb(g,'xs')}<span class="lt"><b class="t1" style="font-size:15px">${esc(g.name)}</b><span class="t3">${plural(d.n,'partie')} mesurée${d.n>1?'s':''}${Object.keys(d.by).length>1?' · '+Object.entries(d.by).sort((x,y)=>x[0]-y[0]).map(([n,x])=>`à ${n} : ${durTxt(Math.round(x.avg))}`).join(' · '):''}</span></span><span style="display:flex;flex-direction:column;align-items:flex-end"><b style="font-size:17px;white-space:nowrap">${durTxt(a)}</b>${b?`<span class="t3" style="font-weight:700;color:${df>0?'var(--label)':'var(--acc)'}">${df>0?'+':df<0?'−':''}${df?durTxt(Math.abs(df)):'pile'} vs boîte</span>`:''}</span></button>`}).join('')}</div>`):'')
+ +(!UI.spl||UI.spl==='me'?card('À ressortir de l’étagère','Tes jeux jamais joués, puis ceux qui n’ont pas servi depuis 6 mois.',dusty.length?`<div class="rows">${dusty.slice(0,8).map(g=>gl(g,gs[g.id]?'Dernière partie '+fmtRel(gs[g.id].last):'Jamais joué')).join('')}</div>`:'<p class="hint">Tous tes jeux ont servi ces 6 derniers mois.</p>'):'')
  +(Object.keys(oc).length>1?card('À qui sont les jeux joués','Parties selon le propriétaire du jeu.',bars(Object.entries(oc).sort((a,b)=>b[1]-a[1]))):'')
- +(!UI.spl||UI.spl==='me'?card('À ressortir de l’étagère','Tes jeux jamais joués, puis ceux qui n’ont pas servi depuis 6 mois.',dusty.length?`<div class="rows">${dusty.slice(0,10).map(g=>gl(g,gs[g.id]?'Dernière partie '+fmtRel(gs[g.id].last):'Jamais joué')).join('')}</div>`:'<p class="hint">Tous tes jeux ont servi ces 6 derniers mois.</p>'):'');
+ +typeCard(P,who)
+ +(Object.keys(tc).length?card('Styles joués','Une partie compte pour chacun des styles du jeu.',bars(Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,8))):'');
 }
-// Rivalités : A contre B au total et jeu par jeu, puis tous les adversaires de A.
-function rivalCard(P,A,B){
- if(!B)return card('Rivalités','',`<p class="hint">Il faut au moins deux joueurs pour comparer.</p>`);
+
+/* ---------- Rivalités ---------- */
+function podium(rows,val,sub){if(!rows.length)return '<p class="hint">Aucune partie compétitive sur la période.</p>';
+ const p3=[rows[1],rows[0],rows[2]].map((r,i)=>r?`<button type="button" class="pd pd${[2,1,3][i]}" data-f="${esc(r.id)}">${i===1?`<svg class="crown" aria-hidden="true" width="26" height="18" viewBox="0 0 26 20"><path d="M2 6l5 5 6-9 6 9 5-5-2 14H4z"/></svg>`:''}${av(r.id,i===1?'lg':'md')}<b class="pn">${esc(whoCap(r.id))}</b><span class="pb"><b>${[2,1,3][i]}</b><small>${val(r)}</small></span></button>`:'<span></span>').join('');
+ const rest=rows.slice(3).map((r,i)=>`<button class="li" data-f="${esc(r.id)}" style="padding:10px 0;border-top:1px solid var(--line)"><span class="rank">${i+4}</span>${av(r.id,'sm')}<span class="lt"><b class="t1">${esc(whoCap(r.id))}</b><span class="t3">${sub(r)}</span></span><b class="pctv" style="font-size:17px">${val(r)}</b></button>`).join('');
+ return `<div class="podium">${p3}</div>${rest}`}
+function rivalCards(P,A,B){
+ if(!B)return card('Duel','',`<p class="hint">Il faut au moins deux joueurs pour comparer.</p>`);
  const x=versus(P,A)[B]||{n:0,me:0,them:0},gm={};
  P.forEach(p=>{if(p.mode==='coop'||!players(p).includes(A)||!players(p).includes(B))return;const ws=winners(p),y=gm[p.gameId]||(gm[p.gameId]={n:0,a:0,b:0,ps:[]});y.n++;y.ps.push(p);const wa=ws.includes(A),wb=ws.includes(B);if(wa&&!wb)y.a++;else if(wb&&!wa)y.b++});
- const gr=Object.entries(gm).sort((a,b)=>b[1].n-a[1].n);
- const lead=x.me>x.them?A:x.them>x.me?B:'';
- const head=`<div class="duel"><button class="pickbtn" data-act="pickDuel" data-side="A">${av(A,'md')}<span>${esc(whoCap(A))}</span></button><span class="t3">contre</span><button class="pickbtn" data-act="pickDuel" data-side="B">${av(B,'md')}<span>${esc(whoCap(B))}</span></button></div>
- <div class="rvs"><b${lead===A?' class="lead"':''}>${x.me}</b><span>à</span><b${lead===B?' class="lead"':''}>${x.them}</b></div>
- <p class="hint" style="text-align:center;margin-top:0">${x.n?`${plural(x.n,'partie')} l’un contre l’autre${x.n-x.me-x.them?` · ${plural(x.n-x.me-x.them,'partie')} sans vainqueur entre eux`:''}`:'Pas encore d’affrontement sur cette période.'}</p>`;
- const per=gr.length?`<h3 class="rvh">Jeu par jeu</h3><div class="list">${gr.map(([gid,y])=>`<button type="button" class="li rvg" data-det="${det(gName(gid)+' · '+whoCap(A)+' contre '+whoCap(B),dPlays(y.ps))}">${thumb(gById(gid)||{name:'?'},'xs')}<span class="lt"><b class="t1">${esc(gName(gid))}</b><span class="t3">${plural(y.n,'partie')}</span></span><span class="rvsc"><b${y.a>y.b?' class="lead"':''}>${y.a}</b> – <b${y.b>y.a?' class="lead"':''}>${y.b}</b></span></button>`).join('')}</div>`:'';
+ const gr=Object.entries(gm).sort((a,b)=>b[1].n-a[1].n),tot=x.me+x.them;
+ const head=`<div class="duel"><button class="pickbtn" data-act="pickDuel" data-side="A">${av(A,'lg')}<span>${esc(whoCap(A))} ${ICON('down')}</span></button><b class="dsc2">${x.me} – ${x.them}</b><button class="pickbtn" data-act="pickDuel" data-side="B">${av(B,'lg')}<span>${esc(whoCap(B))} ${ICON('down')}</span></button></div>
+ ${tot?`<div class="dbar"><i style="width:${(x.me/tot*100).toFixed(1)}%"></i><i style="width:${(x.them/tot*100).toFixed(1)}%"></i></div>`:''}
+ <p class="hint" style="text-align:center;margin:0">${x.n?`${plural(x.n,'partie')} l’un contre l’autre${x.n-tot?` · ${plural(x.n-tot,'partie')} sans vainqueur entre eux`:''}`:'Pas encore d’affrontement sur cette période.'}</p>`;
+ const per=gr.length?`<span class="lbl">Jeu par jeu</span><div>${gr.map(([gid,y],i)=>`<button type="button" class="li rvg" data-det="${det(gName(gid)+' · '+whoCap(A)+' contre '+whoCap(B),dPlays(y.ps))}" style="padding:10px 0;border-top:${i?'1px solid var(--line)':'0'}">${thumb(gById(gid)||{name:'?'},'xs')}<span class="lt"><b class="t1">${esc(gName(gid))}</b><span class="t3">${plural(y.n,'partie')}</span></span><span class="rvsc"><b${y.a>y.b?' class="lead"':''}>${y.a}</b> – <b${y.b>y.a?' class="lead"':''}>${y.b}</b></span></button>`).join('')}</div>`:'';
  const vs=Object.entries(versus(P,A)).filter(([o])=>o!==B).sort((a,b)=>b[1].n-a[1].n);
- const others=vs.length?`<h3 class="rvh">${A==='me'?'Tes autres adversaires':'Les autres adversaires '+esc(deWho(A))}</h3><div class="list">${vs.map(([o,y])=>`<button type="button" class="li" data-act="duelSet" data-id="${esc(o)}">${av(o,'sm')}<span class="lt"><b class="t1">${esc(whoCap(o))}</b><span class="t3">${plural(y.n,'partie')}</span></span><span class="rvsc"><b${y.me>y.them?' class="lead"':''}>${y.me}</b> – <b${y.them>y.me?' class="lead"':''}>${y.them}</b></span></button>`).join('')}</div><p class="hint">Touche un adversaire pour voir le détail.</p>`:'';
- return card('Rivalités','Choisis deux personnes : leurs victoires l’une contre l’autre, au total et jeu par jeu.',head+per+others)}
+ return card('Duel','Choisis deux personnes : leurs victoires l’une contre l’autre, au total et jeu par jeu.',head+per)
+ +(vs.length?card(A==='me'?'Tes autres adversaires':'Les autres adversaires '+esc(deWho(A)),'Touche quelqu’un pour l’afficher dans le duel.',`<div>${vs.map(([o,y],i)=>`<button type="button" class="li" data-act="duelSet" data-id="${esc(o)}" style="padding:10px 0;border-top:${i?'1px solid var(--line)':'0'}">${av(o,'sm')}<span class="lt"><b class="t1">${esc(whoCap(o))}</b><span class="t3">${plural(y.n,'partie')}</span></span><span class="rvsc"><b${y.me>y.them?' class="lead"':''}>${y.me}</b> – <b${y.them>y.me?' class="lead"':''}>${y.them}</b></span></button>`).join('')}</div>`):'')}
 function statsPeople(P,who){
  const ps=pStats(P),ids=Object.keys(ps);
- const lead=Object.entries(ps).filter(([,s])=>s.nc).sort((a,b)=>b[1].wc/b[1].nc-a[1].wc/a[1].nc||b[1].wc-a[1].wc||b[1].nc-a[1].nc);
- const A=ids.includes(UI.duelA)?UI.duelA:(ids.includes(who)?who:ids[0]);const B=ids.includes(UI.duelB)&&UI.duelB!==A?UI.duelB:ids.find(i=>i!==A);
- const riv=rivalCard(P,A,B);
- const vs=versus(P,who),vrows=Object.entries(vs).sort((a,b)=>b[1].n-a[1].n);
- const st=ids.map(i=>[i,streaks(P,i).best]).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,6);
- const sc={};P.forEach(p=>{const s=obj(p.scores);Object.entries(s).forEach(([i,v])=>{v=num(v,NaN);if(!Number.isFinite(v))return;const g=gById(p.gameId);(sc[i]=sc[i]||[]).push(v)})});
  const rk=UI.rkv==='elo'?'elo':'pct';
- return card('Classement',rk==='elo'?'Points Elo : battre un joueur bien classé rapporte plus que battre un débutant. Tout le monde part de 1000. La flèche montre l’évolution sur les 5 dernières parties.':'Taux de victoire sur les parties compétitives (hors coopératif).',seg('rkv',[['pct','Victoires'],['elo','Elo']],rk)+(rk==='elo'?eloList(elo(P),x=>plural(x.n,'partie')):`<div>${lead.map(([id,s],i)=>`<button class="li" data-f="${esc(id)}" style="padding:10px 0;border-top:${i?'1px solid var(--line)':'0'}"><span class="rank${i===0?' r1':''}">${i+1}</span>${av(id,'md')}<span class="lt"><b class="t1" style="font-size:16px">${esc(whoCap(id))}</b><span class="t3">${plural(s.wc,'victoire')} sur ${plural(s.nc,'partie')}</span></span><span class="pctv">${pct(s.wc,s.nc)}</span></button>`).join('')||'<p class="hint">Aucune partie compétitive sur la période.</p>'}</div>`))
- +riv
- +(st.length?card('Plus longues séries de victoires','Victoires d’affilée sur les parties compétitives.',bars(st.map(([i,n])=>[whoCap(i),n,pCol(i),av(i,'sm')]))):'');
+ const rows=rk==='elo'?elo(P).map(x=>({...x})):Object.entries(ps).filter(([,s])=>s.nc).sort((a,b)=>b[1].wc/b[1].nc-a[1].wc/a[1].nc||b[1].wc-a[1].wc||b[1].nc-a[1].nc).map(([id,s])=>({id,...s}));
+ const A=ids.includes(UI.duelA)?UI.duelA:(ids.includes(who)?who:ids[0]);const B=ids.includes(UI.duelB)&&UI.duelB!==A?UI.duelB:ids.find(i=>i!==A);
+ const st=ids.map(i=>[i,streaks(P,i)]).filter(x=>x[1].best>1).sort((a,b)=>b[1].best-a[1].best).slice(0,6);
+ return card('Classement',rk==='elo'?'Points Elo : battre un joueur bien classé rapporte plus. Tout le monde part de 1000.':'Taux de victoire sur les parties compétitives (hors coopération).',seg('rkv',[['pct','Victoires'],['elo','Elo']],rk)+(rk==='elo'?podium(rows,r=>String(r.r),r=>plural(r.n,'partie')):podium(rows,r=>pct(r.wc,r.nc),r=>`${plural(r.wc,'victoire')} sur ${plural(r.nc,'partie')}`)))
+ +rivalCards(P,A,B)
+ +(st.length?card('Séries de victoires','Victoires d’affilée sur les parties compétitives.',`<div>${st.map(([i,s],k)=>`<button type="button" class="li" data-det="${det('Meilleure série '+deWho(i),dPlays(s.bestRun))}" style="padding:10px 0;border-top:${k?'1px solid var(--line)':'0'}">${av(i,'sm')}<span class="lt"><b class="t1">${esc(whoCap(i))}</b><span class="t3">${s.cur>1?'en cours : '+s.cur:s.bestRun.length?'jusqu’au '+fmtDate(s.bestRun[s.bestRun.length-1].date):''}</span></span><b style="font-family:var(--hf);font-size:21px">${s.best}</b></button>`).join('')}</div>`):'');
 }
+
+/* ---------- Records ---------- */
 function statsRecords(P,who){
  const longest=P.reduce((m,p)=>num(p.duration)>num(m?.duration)?p:m,null);
  const shortest=P.filter(p=>num(p.duration)>0).reduce((m,p)=>!m||num(p.duration)<num(m.duration)?p:m,null);
  const biggest=P.reduce((m,p)=>players(p).length>(m?players(m).length:0)?p:m,null);
  const byDay={};P.forEach(p=>byDay[p.date]=(byDay[p.date]||0)+1);const bd=Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0];
  const co=P.filter(p=>p.mode==='coop'),cow=co.filter(p=>p.result==='win').length;
- let big=null,tight=null;P.forEach(p=>{if(p.mode==='coop')return;const s=Object.entries(obj(p.scores)).map(([i,v])=>[i,num(v,NaN)]).filter(x=>Number.isFinite(x[1]));if(s.length<2)return;const lw=sheetOf(gById(p.gameId)).lowerWins;s.sort((a,b)=>lw?a[1]-b[1]:b[1]-a[1]);const gap=Math.abs(s[0][1]-s[1][1]);if(!big||gap>big.gap)big={p,gap,w:s[0][0]};if(gap>0&&(!tight||gap<tight.gap))tight={p,gap,w:s[0][0]}});
- const rec={};P.forEach(p=>{const lw=sheetOf(gById(p.gameId)).lowerWins;Object.entries(obj(p.scores)).forEach(([pid,v])=>{v=num(v,NaN);if(Number.isFinite(v)&&(!rec[p.gameId]||(lw?v<rec[p.gameId].v:v>rec[p.gameId].v)))rec[p.gameId]={v,pid,date:p.date}})});
+ let big=null,tight=null,hi=null;P.forEach(p=>{if(p.mode==='coop')return;const lw=sheetOf(gById(p.gameId)).lowerWins;const s=Object.entries(obj(p.scores)).map(([i,v])=>[i,num(v,NaN)]).filter(x=>Number.isFinite(x[1]));if(!lw)s.forEach(([i,v])=>{if(!hi||v>hi.v)hi={p,v,i}});if(s.length<2)return;s.sort((a,b)=>lw?a[1]-b[1]:b[1]-a[1]);const gap=Math.abs(s[0][1]-s[1][1]);if(!big||gap>big.gap)big={p,gap,w:s[0][0]};if(gap>0&&(!tight||gap<tight.gap))tight={p,gap,w:s[0][0]}});
+ const rec={};P.forEach(p=>{const lw=sheetOf(gById(p.gameId)).lowerWins;Object.entries(obj(p.scores)).forEach(([pid,v])=>{v=num(v,NaN);if(Number.isFinite(v)&&(!rec[p.gameId]||(lw?v<rec[p.gameId].v:v>rec[p.gameId].v)))rec[p.gameId]={v,pid,date:p.date,p}})});
+ const ex=(label,big2,l1,l2,dk)=>`<button type="button" class="tile tap"${dk?` data-det="${dk}"`:''}><span>${label}</span><b>${big2}</b><small><b style="font-size:14px;color:var(--ink)">${l1}</b><br>${l2}</small></button>`;
+ const four=[hi?ex('Plus gros score',esc(fmtN(hi.v)),esc(gName(hi.p.gameId)),esc(whoCap(hi.i))+' · '+esc(fmtDate(hi.p.date)),det('Plus gros score',dPlays([hi.p]))):'',big&&big.gap>0?ex('Plus large victoire','+'+esc(fmtN(big.gap)),esc(gName(big.p.gameId)),esc(whoCap(big.w))+' · '+esc(fmtDate(big.p.date)),det('Plus large victoire',dPlays([big.p]))):'',longest&&num(longest.duration)?ex('Plus longue partie',durTxt(longest.duration),esc(gName(longest.gameId)),plural(players(longest).length,'joueur')+' · '+esc(fmtDate(longest.date)),det('Plus longue partie',dPlays([longest]))):'',biggest?ex('Plus grande tablée',players(biggest).length,esc(gName(biggest.gameId)),'joueurs · '+esc(fmtDate(biggest.date)),det('Plus grande tablée',dPlays([biggest]))):''].filter(Boolean);
  const r=(ic,label,val,sub)=>`<div class="rec"><span class="ri">${ICON(ic)}</span><span class="lt"><span class="t3">${label}</span><b class="t1" style="font-size:15px">${sub}</b></span><span class="rv">${val}</span></div>`;
- const rows=[longest&&num(longest.duration)?r('hour','Plus longue partie',durTxt(longest.duration),esc(gName(longest.gameId))+' · '+esc(fmtDate(longest.date))):'',shortest&&shortest!==longest?r('clock','Partie la plus rapide',durTxt(shortest.duration),esc(gName(shortest.gameId))+' · '+esc(fmtDate(shortest.date))):'',biggest?r('team','Plus grande tablée',players(biggest).length,esc(gName(biggest.gameId))+' · '+esc(fmtDate(biggest.date))):'',bd&&bd[1]>1?r('calendar','Plus de parties en un jour',bd[1],esc(fmtDate(bd[0]))):'',big&&big.gap>0?r('trophy','Victoire la plus écrasante',`+${fmtN(big.gap)}`,esc(whoCap(big.w))+' à '+esc(gName(big.p.gameId))):'',tight?r('hand','Victoire la plus serrée',`+${fmtN(tight.gap)}`,esc(whoCap(tight.w))+' à '+esc(gName(tight.p.gameId))):'',co.length?r('team','Coopératifs gagnés',pct(cow,co.length),`${cow} victoire${cow>1?'s':''} sur ${co.length}`):''].join('');
+ const more=[shortest&&shortest!==longest?r('clock','Partie la plus rapide',durTxt(shortest.duration),esc(gName(shortest.gameId))+' · '+esc(fmtDate(shortest.date))):'',bd&&bd[1]>1?r('calendar','Plus de parties en un jour',bd[1],esc(fmtDate(bd[0]))):'',tight?r('hand','Victoire la plus serrée',`+${fmtN(tight.gap)}`,esc(whoCap(tight.w))+' à '+esc(gName(tight.p.gameId))):'',co.length?r('team','Coopérations gagnées',pct(cow,co.length),`${cow} victoire${cow>1?'s':''} sur ${co.length}`):''].join('');
  const recRows=Object.entries(rec).sort((a,b)=>gName(a[0]).localeCompare(gName(b[0]),'fr'));
- return (rows?card('Les exploits','Les records de la période choisie.',`<div>${rows}</div>`):'')
- +card('Meilleur score par jeu','Le meilleur score noté pour chaque jeu (le plus bas pour les jeux où le plus bas gagne).',recRows.length?`<div>${recRows.map(([gid,x],i)=>`<div class="li" style="padding:10px 0;cursor:default;border-top:${i?'1px solid var(--line)':'0'}">${thumb(gById(gid)||{name:'?'},'xs')}<span class="lt"><b class="t1" style="font-size:15px">${esc(gName(gid))}</b><span class="t3">${esc(whoCap(x.pid))} · ${esc(fmtDate(x.date))}</span></span><b style="font-size:20px">${esc(fmtN(x.v))}</b></div>`).join('')}</div>`:'<p class="hint">Note des scores dans tes parties pour voir apparaître les records.</p>');
+ // records personnels
+ const mineP=P.filter(p=>players(p).includes(who));let myHi=null;mineP.forEach(p=>{if(sheetOf(gById(p.gameId)).lowerWins)return;const v=num(obj(p.scores)[who],NaN);if(Number.isFinite(v)&&(!myHi||v>myHi.v))myHi={v,p}});
+ const gw={};mineP.forEach(p=>{if(p.mode==='coop')return;const x=gw[p.gameId]||(gw[p.gameId]={n:0,w:0});x.n++;if(winners(p).includes(who))x.w++});
+ const fet=Object.entries(gw).filter(([,x])=>x.n>=2).sort((a,b)=>b[1].w/b[1].n-a[1].w/a[1].n||b[1].n-a[1].n)[0];
+ const myDay={};mineP.forEach(p=>myDay[p.date]=(myDay[p.date]||0)+1);const md=Object.entries(myDay).sort((a,b)=>b[1]-a[1])[0];
+ const stw=streaks(P,who).best,T=who==='me';
+ const mine=[myHi?stLine(ICON('trophy'),T?'Ton meilleur score':'Son meilleur score',`${esc(fmtN(myHi.v))} à ${esc(gName(myHi.p.gameId))}`,esc(fmtDate(myHi.p.date)),det('Meilleur score',dPlays([myHi.p]))):'',stw>1?stLine(ICON('spark'),T?'Ta plus belle série':'Sa plus belle série',plural(stw,'victoire')+' d’affilée',''):'',fet?stLine(thumb(gById(fet[0])||{name:'?'},'xs'),T?'Ton jeu fétiche':'Son jeu fétiche',esc(gName(fet[0])),`${pct(fet[1].w,fet[1].n)} de victoires`):'',md&&md[1]>1?stLine(ICON('calendar'),T?'Ta plus grosse journée':'Sa plus grosse journée',plural(md[1],'partie'),esc(fmtDate(md[0]))):''].join('');
+ return (four.length?`<div class="tiles tt ex">${four.join('')}</div>`:'')
+ +(more?card('Autres exploits','',`<div>${more}</div>`):'')
+ +card('Meilleur score par jeu','Le meilleur score noté pour chaque jeu (le plus bas pour les jeux où le plus bas gagne).',recRows.length?`<div>${recRows.map(([gid,x],i)=>`<button type="button" class="li" data-det="${det(gName(gid),dPlays([x.p]))}" style="padding:10px 0;border-top:${i?'1px solid var(--line)':'0'}">${thumb(gById(gid)||{name:'?'},'xs')}<span class="lt"><b class="t1" style="font-size:15px">${esc(gName(gid))}</b><span class="t3">${esc(whoCap(x.pid))} · ${esc(fmtDate(x.date))}</span></span><b style="font-size:21px;font-family:var(--hf)">${esc(fmtN(x.v))}</b>${av(x.pid,'sm')}</button>`).join('')}</div>`:'<p class="hint">Note des scores dans tes parties pour voir apparaître les records.</p>')
+ +(mine?card(T?'Tes records':'Les records '+esc(deWho(who)),'',`<div class="bl">${mine}</div>`):'');
 }
-function statsTime(P){
- const ids=[...new Set(P.map(p=>p.gameId))].filter(id=>gById(id)&&P.some(p=>p.gameId===id&&num(p.duration)>0));
- if(!ids.length)return card('Durées réelles','Note la durée de tes parties, ou utilise le chronomètre de la feuille de score, pour connaître la vraie durée de chaque jeu.','');
- const rows=ids.map(id=>{const g=gById(id),d=durStats(id);return{g,d}}).sort((a,b)=>b.d.n-a.d.n);
- return card('Durées réelles','La durée moyenne mesurée de chaque jeu, comparée à celle de la boîte, et selon le nombre de joueurs.',`<div>${rows.map(({g,d},i)=>`<div class="li" style="padding:10px 0;cursor:default;align-items:flex-start;border-top:${i?'1px solid var(--line)':'0'}">${thumb(g,'xs')}<span class="lt"><b class="t1" style="font-size:15px">${esc(g.name)}</b><span class="t3">${num(g.duration)?'Boîte : '+durTxt(g.duration)+' · ':''}${plural(d.n,'partie')} mesurée${d.n>1?'s':''}</span><span class="t3" style="color:var(--sub)">${Object.entries(d.by).sort((a,b)=>a[0]-b[0]).map(([n,x])=>`à ${n} : ${durTxt(Math.round(x.avg))}`).join(' · ')}</span></span><b style="font-size:18px;white-space:nowrap">${durTxt(Math.round(d.avg))}</b></div>`).join('')}</div>`);
-}
-
 /* ---------- feuille de score ---------- */
 // Jeu de la feuille, avec les extensions choisies.
 const sgG=()=>{const g=gById(UI.sg);UI.sx=arr(UI.sx).filter(i=>extsOf(g).some(e=>e.id===i));return effG(g,UI.sx)};
@@ -2054,7 +2109,7 @@ function settings(){
  openDlg('Réglages',`<div class="db">
   <button class="li" data-f="me" style="background:var(--card);border:1px solid var(--line);border-radius:18px">${av('me','lg')}<span class="lt"><b class="t1">${esc(myName())}</b><span class="t3">Modifier ton prénom, ton avatar, ton couple</span></span>${ICON('chev')}</button>
   ${fbCard()}
-  ${card('Apparence','',seg('thm',[['system','Système'],['light','Clair'],['dark','Sombre']],(()=>{try{return localStorage.getItem('ludo-theme')||'system'}catch(e){return 'system'}})()))}
+  ${card('Apparence','Automatique suit le réglage du téléphone.',seg('thm',[['light','Clair'],['dark','Sombre'],['system','Automatique']],(()=>{try{return localStorage.getItem('ludo-theme')||'system'}catch(e){return 'system'}})())+`<b style="font-size:15px;margin-top:4px">Couleur du tapis</b>${palGrid()}<p class="hint">Chaque couleur a une version claire et une version sombre. Ton choix ne change que ce téléphone.</p>`)}
   ${!isStandalone()?card('Application','Installe Ludothèque sur ton téléphone pour l’ouvrir depuis son icône, en plein écran.',`<button type="button" class="btn sec wide" data-act="instShow">Installer l’application</button>`):''}
   ${typeof user!=='undefined'&&user?card('Compte',`Connecté avec ${esc(user.email||'')}.`,`<button type="button" class="btn sec" data-act="logout">Se déconnecter</button>`):''}
   ${isAdmin()?`<a class="li" href="#admin" data-act="close" style="background:var(--card);border:1px solid var(--line);border-radius:18px;text-decoration:none;color:inherit"><span class="rmic">${ICON('grid')}</span><span class="lt"><b class="t1">Administration</b><span class="t3">Jeux à valider${S.cat.filter(c=>c.status==='pending').length?' ('+S.cat.filter(c=>c.status==='pending').length+')':''}, comptes, activité</span></span>${ICON('chev')}</a>`:''}
@@ -2082,7 +2137,7 @@ function arm(btn,label){if(btn.dataset.armed)return true;btn.dataset.armed='1';c
 
 /* ---------- événements ---------- */
 document.addEventListener('click',async e=>{
- const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay],[data-thm],[data-gview],[data-sem],[data-cset],[data-seopen],[data-setie],[data-setd],[data-pc],[data-mn],[data-crit],[data-gz],[data-gzq],[data-rate],[data-adcf],[data-stmode],[data-icol],[data-icv],[data-icg],[data-icpt],[data-adina],[data-secol],[data-serm],[data-adtab],[data-adfp],[data-wnp],[data-stm],[data-tview],[data-rkv],[data-sx],[data-px],[data-adfbf],[data-fbt],[data-fbs],[data-fp],[data-gnd],[data-obp],[data-tm],[data-wt],[data-det],[data-crm],[data-ck]');
+ const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay],[data-thm],[data-gview],[data-sem],[data-cset],[data-seopen],[data-setie],[data-setd],[data-pc],[data-mn],[data-crit],[data-gz],[data-gzq],[data-rate],[data-adcf],[data-stmode],[data-icol],[data-icv],[data-icg],[data-icpt],[data-adina],[data-secol],[data-serm],[data-adtab],[data-adfp],[data-wnp],[data-stm],[data-tview],[data-rkv],[data-sx],[data-px],[data-adfbf],[data-fbt],[data-fbs],[data-fp],[data-pal],[data-pk],[data-gnd],[data-obp],[data-tm],[data-wt],[data-det],[data-crm],[data-ck]');
  if(!t)return;const d=t.dataset;
  if(d.opt!==undefined){const o=pkOpts[+d.opt];closePk();if(o&&pkCb)pkCb(o.v);return}
  if(d.g){closePk();const fromWiz=dlg.open&&ctx.kind==='wiz';RET=fromWiz?{...ctx}:null;gameDetail(d.g);if(fromWiz){const h=dlg.querySelector('.dh');if(h)h.insertAdjacentHTML('afterbegin',`<button class="iconbtn" data-act="retWiz" aria-label="Retour aux jeux proposés">${ICON('left')}</button>`)}return}
@@ -2104,7 +2159,7 @@ document.addEventListener('click',async e=>{
  if(d.fp){UI.first=UI.first===d.fp?'':d.fp;return render(true)}
  if(d.sx){const l=arr(UI.sx);UI.sx=l.includes(d.sx)?l.filter(x=>x!==d.sx):[...l,d.sx];return render(true)}
  if(d.px){ctx.exts=ctx.exts.includes(d.px)?ctx.exts.filter(x=>x!==d.px):[...ctx.exts,d.px];const z=$('#xz');if(z)z.innerHTML=playExtZone();return}
- if(d.period){UI.period=d.period;keepUI();return render()}
+ if(d.pk){const P=stPeriod();UI.pk=d.pk;UI.pv=d.pk==='y'?P.v.slice(0,4):d.pk==='m'?(P.k==='y'?(P.v===String(new Date().getFullYear())?bilanDef():P.v+'-12'):bilanDef()):'';keepUI();return render()}
  if(d.stab){UI.stab=d.stab;keepUI();render();return window.scrollTo(0,0)}
  if(d.tg){t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')!=='true');return}
  if(d.mn){const [m,v]=d.mn.split('|'),n=+v,l=ctx.mN[m]||(ctx.mN[m]=[]);ctx.mN[m]=l.includes(n)?l.filter(x=>x!==n):[...l,n];t.setAttribute('aria-pressed',ctx.mN[m].includes(n));return}
@@ -2137,7 +2192,8 @@ document.addEventListener('click',async e=>{
  if(d.ck&&SH){const a=SH.values[d.ck]=SH.values[d.ck]||[],i=+d.i,on=!isOn(a[i]);a[i]=on?'1':'';for(let k=0;k<a.length;k++)if(a[k]===undefined)a[k]='';t.setAttribute('aria-pressed',on);updTotals();saveDraft();return}
  if(d.crm!==undefined){ctx.sheet.cats.splice(+d.crm,1);return renderSE()}
  if(d.sw){setSwitch(d.sw,!ctx[d.sw]);if(d.sw==='teams'){const z=$('#tlim');if(z)z.hidden=!ctx.teams}if(['mSolo','mCoop','teams'].includes(d.sw)){const k=d.sw==='teams'?'team':d.sw==='mSolo'?'solo':'coop',z=$('#mn-'+k);if(z)z.hidden=!ctx[d.sw]}if(ctx.kind==='game'&&!ctx.mDuel&&!ctx.mSolo&&!ctx.mCoop&&!ctx.teams){setSwitch('mSolo',true);const z=$('#mn-solo');if(z)z.hidden=false}if(d.sw==='pcOn'){['#pcchips','#pchint'].forEach(q=>{const z=$(q);if(z)z.hidden=!ctx.pcOn})}if(ctx.kind==='wiz')renderWiz();return}
- if(d.thm){try{localStorage.setItem('ludo-theme',d.thm)}catch(e){}if(d.thm==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=d.thm;t.parentNode.querySelectorAll('[data-thm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.thm===d.thm));return}
+ if(d.pal){try{localStorage.setItem('ludo-pal',d.pal)}catch(e){}applyPal(d.pal);t.parentNode.querySelectorAll('[data-pal]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pal===d.pal));return}
+ if(d.thm){try{localStorage.setItem('ludo-theme',d.thm)}catch(e){}if(d.thm==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=d.thm;t.parentNode.querySelectorAll('[data-thm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.thm===d.thm));applyPal(curPal());return}
  if(d.gview){UI.gview=d.gview;keepUI();return render()}
  if(d.gtab){UI.gtab=d.gtab;UI.q='';keepUI();return render()}
  if(d.wwho){if(!ctx.who.includes(d.wwho)&&ctx.who.length>=ctx.np)return toast(`Déjà ${ctx.np} joueurs : augmente le nombre de joueurs`);ctx.who=ctx.who.includes(d.wwho)?ctx.who.filter(x=>x!==d.wwho):[...ctx.who,d.wwho];return renderWiz()}
@@ -2254,9 +2310,8 @@ document.addEventListener('click',async e=>{
   case 'pickDuel':{const side=d.side==='B'?'duelB':'duelA';return openPicker('Choisir un joueur',personOpts(peopleIds()),UI[side],v=>{UI[side]=v;render()})}
   case 'pickSheetGame':return openPicker('Quel jeu ?',gameOpts(false),UI.sg,v=>{if(v!==UI.sg)UI.sx=[];UI.sg=v;render(true)});
   case 'pickPartner':return openPicker('En couple avec',personOpts(peopleIds().filter(i=>i!==ctx.id),[{v:'',label:'Personne'}]),ctx.partner,v=>{ctx.partner=v;const z=$('#pbtn');if(z)z.innerHTML=partnerBtn()});
-  case 'bilanKind':{const k=UI.bp||bilanDef();UI.bp=d.k==='y'?k.slice(0,4):(k.length===4?(k===String(new Date().getFullYear())?bilanDef():k+'-12'):k);return render()}
-  case 'bilanStep':{const k=UI.bp||bilanDef(),n=bilanShift(k,num(d.k)),cur=iso(new Date()).slice(0,k.length);if(n>cur)return;UI.bp=n;return render()}
-  case 'bilanGo':{try{localStorage.setItem('ludo-bilan',d.k)}catch(e){}UI.stab='bilan';UI.bp=d.k;UI.spl='';keepUI();if(location.hash==='#stats')render(true);else location.hash='stats';return}
+  case 'perStep':{const P=stPeriod();if(P.k==='all')return;const n=bilanShift(P.v,num(d.k)),cur=iso(new Date()).slice(0,P.v.length);if(n>cur)return;UI.pv=n;return render()}
+  case 'bilanGo':{try{localStorage.setItem('ludo-bilan',d.k)}catch(e){}UI.stab='over';UI.pk=d.k.length===4?'y':'m';UI.pv=d.k;UI.spl='';keepUI();if(location.hash==='#stats')render(true);else location.hash='stats';return}
   case 'bilanHide':{try{localStorage.setItem('ludo-bilan',d.k)}catch(e){}return render(true)}
   case 'extEdit':return extEdit(num(d.i,-1));
   case 'exOwn':{extRead();const l=arr(EX.owners);EX.owners=l.includes(d.id)?l.filter(x=>x!==d.id):[...l,d.id];return renderExt()}
@@ -2416,7 +2471,7 @@ function subscribeAll(remote){
  }
 }
 const fbReady=()=>new Promise(r=>{if(window.LUDO_FB!==undefined)return r(window.LUDO_FB);let done=false;const fin=()=>{if(!done){done=true;r(window.LUDO_FB||null)}};addEventListener('ludo-fb',fin,{once:true});setTimeout(fin,15000)});
-async function init(){
+async function init(){applyPal(curPal());
  {const q=new URLSearchParams(location.search).get('invite');if(q){try{localStorage.setItem('ludo-invite',q.toUpperCase())}catch(e){}history.replaceState(null,'',location.pathname+location.hash)}}
  const configured=!!((window.LUDO_FIREBASE||{}).apiKey&&!/A_REMPLIR/.test(String(window.LUDO_FIREBASE.apiKey)));
  if(configured){document.body.classList.add('locked');main.innerHTML=LOADER('Chargement…')}

@@ -29,7 +29,7 @@ function subscribeAll(remote){
  }
 }
 const fbReady=()=>new Promise(r=>{if(window.LUDO_FB!==undefined)return r(window.LUDO_FB);let done=false;const fin=()=>{if(!done){done=true;r(window.LUDO_FB||null)}};addEventListener('ludo-fb',fin,{once:true});setTimeout(fin,15000)});
-async function init(){
+async function init(){applyPal(curPal());
  {const q=new URLSearchParams(location.search).get('invite');if(q){try{localStorage.setItem('ludo-invite',q.toUpperCase())}catch(e){}history.replaceState(null,'',location.pathname+location.hash)}}
  const configured=!!((window.LUDO_FIREBASE||{}).apiKey&&!/A_REMPLIR/.test(String(window.LUDO_FIREBASE.apiKey)));
  if(configured){document.body.classList.add('locked');main.innerHTML=LOADER('Chargement…')}

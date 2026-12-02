@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="fr" data-appv="1.5.2">
+<html lang="fr" data-appv="1.6.0">
 <head>
 <meta charset="utf-8">
-<script>try{var t=localStorage.getItem("ludo-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem("ludo-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;var p=localStorage.getItem("ludo-pal");if(p&&p!=="sauge")document.documentElement.dataset.pal=p}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ludothèque</title>
 <meta name="description" content="Ma ludothèque : jeux de société, parties, feuilles de score et statistiques">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#cfe3d6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1712" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/svg+xml" href="icon.svg?v=1.1.1"><link rel="icon" href="icon-192.png?v=1.1.1">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1.1.1">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Ludothèque">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
 <style>{{STYLE}}</style>
 </head>
 <body>
@@ -68,7 +68,7 @@
 <dialog id="pk"></dialog>
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
-<script type="module" src="fb.js?v=1.5.2"></script>
+<script type="module" src="fb.js?v=1.6.0"></script>
 <script>{{SCRIPT}}</script>
 </body>
 </html>

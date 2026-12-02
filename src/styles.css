@@ -2,9 +2,14 @@
 /* VOICE: un carnet de collectionneur, calme et très lisible
    IDEA: des listes nettes comme une étagère rangée, des fiches en tuiles, des panneaux qui montent du bas
    PICTURE: la photo de chaque boîte en vignette, les avatars des joueurs partout
-   COLOUR/TYPE: fond cassé, cartes blanches, encre profonde, un accent bleu ; Manrope 500-800
+   COLOUR/TYPE: « tapis » pastel au choix (6 couleurs, chacune claire et sombre), cartes crème en relief ; Bricolage Grotesque pour les titres, Manrope pour le texte
    LAYOUT: barre de titre, outils, liste en cartes ; navigation basse et bouton flottant */
-:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#0f1012);--card:light-dark(#ffffff,#18191d);--soft:light-dark(#eeeeea,#23242a);--ink:light-dark(#16161a,#f2f2f4);--sub:light-dark(#4f4f59,#b9b9c3);--mute:light-dark(#76767f,#8d8d97);--line:light-dark(#e3e3de,#2b2c32);--acc:light-dark(#2f5bd3,#8eaaff);--accs:light-dark(#e8eefc,#1d2747);--on:light-dark(#ffffff,#0f1012);--gold:#e0a100;--danger:light-dark(#b93a2c,#ff8f80);--safe-b:env(safe-area-inset-bottom)}
+:root{color-scheme:light dark;--bg:light-dark(#cfe3d6,#0c1712);--card:light-dark(#fffdf6,#16251d);--pan:light-dark(#b6d3c1,#1d3127);--pan2:light-dark(#e4f0e8,#08110d);--ink:light-dark(#1d2b24,#e8f1ec);--sub:light-dark(#4d6156,#9db5a8);--acc:light-dark(#2f6b4f,#8fd1ae);--label:light-dark(#b84a33,#f08a6c);--gold:light-dark(#f2b840,#f2b840);--goldink:light-dark(#2a2108,#1f1805);--golddeep:light-dark(#c98f17,#7d5c0e);--shadow:light-dark(#a3c2ae,#040906);--soft:color-mix(in srgb,var(--pan) 38%,var(--card));--line:color-mix(in srgb,var(--pan) 60%,var(--card));--mute:color-mix(in srgb,var(--sub) 82%,var(--card));--accs:color-mix(in srgb,var(--acc) 13%,var(--card));--on:var(--card);--danger:light-dark(#b0322a,#ff8f80);--safe-b:env(safe-area-inset-bottom);--hf:"Bricolage Grotesque",Manrope,system-ui,sans-serif}
+:root[data-pal=lavande]{--bg:light-dark(#dcd7f1,#110f1c);--card:light-dark(#fffdfb,#1c1a2d);--pan:light-dark(#c8c0e9,#26223c);--pan2:light-dark(#ece9f8,#0b0a14);--ink:light-dark(#231f38,#ecebf6);--sub:light-dark(#565173,#a9a5c6);--acc:light-dark(#5a46a8,#b3a6f0);--label:light-dark(#b23d63,#f08aab);--gold:light-dark(#f4b740,#f4b740);--goldink:light-dark(#2a2108,#1f1805);--golddeep:light-dark(#c78d16,#7d5c0e);--shadow:light-dark(#b6addc,#05040a)}
+:root[data-pal=peche]{--bg:light-dark(#f8dcc9,#1a110d);--card:light-dark(#fffaf5,#261913);--pan:light-dark(#f0c4a7,#33221a);--pan2:light-dark(#fbeadf,#120b08);--ink:light-dark(#33201a,#f7ece6);--sub:light-dark(#6b4f44,#c2a79a);--acc:light-dark(#2a7363,#6fcfb8);--label:light-dark(#b23f28,#f39a7b);--gold:light-dark(#3d9a86,#4fb39c);--goldink:light-dark(#ffffff,#06130f);--golddeep:light-dark(#2a7363,#235a4d);--shadow:light-dark(#e1b293,#090503)}
+:root[data-pal=ciel]{--bg:light-dark(#d3e5f5,#0b1220);--card:light-dark(#fffefb,#141f33);--pan:light-dark(#b9d4ee,#1b2841);--pan2:light-dark(#e7f1fa,#070c16);--ink:light-dark(#182638,#e7eef8);--sub:light-dark(#4a5c71,#9fb0c8);--acc:light-dark(#2a5ea8,#8ab8f5);--label:light-dark(#c04a33,#f39072);--gold:light-dark(#f3b63f,#f3b63f);--goldink:light-dark(#2a2108,#1f1805);--golddeep:light-dark(#c88d18,#7d5c0e);--shadow:light-dark(#a3c1e0,#03060c)}
+:root[data-pal=citron]{--bg:light-dark(#f3ebbd,#15140a);--card:light-dark(#ffffff,#22200f);--pan:light-dark(#e9dc9b,#2c2a16);--pan2:light-dark(#f9f4da,#0e0d06);--ink:light-dark(#2b2712,#f5f2df);--sub:light-dark(#615b38,#bcb68f);--acc:light-dark(#7a5a00,#e9cf6b);--label:light-dark(#b84a2c,#f59a76);--gold:light-dark(#ef7f55,#ef7f55);--goldink:light-dark(#2b1408,#1f0c04);--golddeep:light-dark(#c35d37,#7c3c22);--shadow:light-dark(#d6c983,#070602)}
+:root[data-pal=rose]{--bg:light-dark(#f6d7df,#1a0d12);--card:light-dark(#fffcfb,#27141b);--pan:light-dark(#eebfcb,#341d26);--pan2:light-dark(#fbe8ed,#12080c);--ink:light-dark(#331c24,#f8e9ee);--sub:light-dark(#6a4c55,#c6a1ae);--acc:light-dark(#a92e53,#f38bab);--label:light-dark(#b84a33,#f39a7b);--gold:light-dark(#f2b33d,#f2b33d);--goldink:light-dark(#2a2108,#1f1805);--golddeep:light-dark(#c68a15,#7d5c0e);--shadow:light-dark(#dfa8b6,#090305)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -99,7 +104,7 @@ label.f>input,label.f>textarea{color:var(--ink)}
 .win-av{position:relative;display:inline-flex}
 .win-av::after{content:"";position:absolute;right:-3px;top:-4px;width:13px;height:13px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 9l4 3 4-6 4 6 4-3-2 10H6z' fill='%23fff'/%3E%3C/svg%3E") center/9px no-repeat;box-shadow:0 0 0 2px var(--card)}
 /* cartes et tuiles */
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px;align-content:start}
+.card{background:var(--card);border:0;box-shadow:0 4px 0 var(--shadow);border-radius:22px;padding:18px;display:grid;gap:14px;align-content:start}
 .card h3{font-size:18px;font-weight:800}
 .card .hint,.hint{color:var(--sub);font-size:14px;margin:0;font-weight:500}
 .ch{display:grid;gap:4px}
@@ -469,3 +474,61 @@ details.solo[open]>summary{margin-bottom:12px}
 .ttrack i{display:block;height:100%;background:var(--acc);transition:width .25s linear}
 .tturn.over .ttrack i{background:var(--danger)}
 .tturn .row .btn{flex:1}
+
+/* charte « tapis » : titres, relief, onglets */
+.appbar h1,.card h3,.dh h2,.bhero h2{font-family:var(--hf);letter-spacing:-.01em}
+.appbar h1{font-size:32px}
+.card h3{font-size:20px}
+nav.tabs{background:color-mix(in srgb,var(--card) 94%,transparent)}
+nav.tabs a.on{color:var(--ink)}
+.chip{border-color:transparent;background:var(--card);box-shadow:0 2px 0 var(--shadow)}
+.chip[aria-pressed=true]{box-shadow:0 2px 0 var(--shadow)}
+.seg{background:var(--pan2)}
+.palg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}
+.palg button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:13px}
+.palg i{width:64px;height:64px;border-radius:18px;overflow:hidden;display:flex;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.palg i b{flex:1}.palg i em{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.palg button[aria-pressed=true] i{box-shadow:0 0 0 3px var(--ink)}
+.hplay{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--shadow);transform:rotate(-.6deg)}
+.hplay h2{font-family:var(--hf);font-size:26px}.hplay p{color:var(--sub)}
+.btn.play{background:var(--gold);color:var(--goldink);box-shadow:0 4px 0 var(--golddeep)}
+.btn.hp2{background:var(--ink);color:var(--on)}
+/* statistiques */
+.stop{display:grid;gap:10px}
+.stop>.pill{justify-self:start}
+.sper{background:var(--pan2);border-radius:18px;padding:8px;display:grid;gap:4px}
+.sper .seg{background:var(--pan)}
+.sstep{display:flex;align-items:center;justify-content:space-between}
+.sstep b,.splab{font-size:17px;font-weight:800;text-align:center}
+.splab{padding:10px 0 6px}
+.sstep .iconbtn[disabled]{opacity:.3}
+nav.stabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 6px}
+nav.stabs button{all:unset;cursor:pointer;flex:none;padding:9px 16px;border-radius:999px;background:var(--pan);color:var(--ink);font-size:14px;font-weight:700}
+nav.stabs button[aria-pressed=true]{background:var(--gold);color:var(--goldink);font-weight:800;box-shadow:0 3px 0 var(--golddeep)}
+.tiles.tt{gap:12px}
+.tiles.tt .tile{background:var(--card);box-shadow:0 5px 0 var(--shadow);border-radius:18px;padding:14px 16px;border:0}
+.tiles.tt .tile:nth-child(1){transform:rotate(-1.4deg)}.tiles.tt .tile:nth-child(2){transform:rotate(1.1deg)}.tiles.tt .tile:nth-child(3){transform:rotate(.9deg)}.tiles.tt .tile:nth-child(4){transform:rotate(-1deg)}
+.tiles.tt .tile>span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--label);font-weight:800}
+.tiles.tt .tile>b{font-family:var(--hf);font-size:34px;line-height:1.05}
+.tiles.tt .tile small{color:var(--sub);font-size:13px;font-weight:700}
+.tiles.ex .tile>b{font-size:30px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;text-align:center}
+.podium .pd{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.podium .pn{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podium .pb{width:100%;border-radius:12px 12px 4px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--pan)}
+.podium .pb b{font-family:var(--hf);font-size:22px;line-height:1}.podium .pb small{font-size:12px;font-weight:700}
+.podium .pd1 .pb{height:100px;background:var(--gold);color:var(--goldink);box-shadow:0 4px 0 var(--golddeep)}.podium .pd1 .pb b{font-size:30px}
+.podium .pd2 .pb{height:72px}.podium .pd3 .pb{height:54px;background:var(--pan2)}
+.podium .pd1 .av{box-shadow:0 0 0 3px var(--gold)}
+.podium .crown{fill:var(--gold)}
+.duel .dsc2{font-family:var(--hf);font-size:40px;white-space:nowrap}
+.duel .pickbtn{flex-direction:column;gap:6px;border:0;background:transparent}
+.duel .pickbtn span{display:flex;align-items:center;gap:2px}
+.dbar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}
+.dbar i{display:block;background:var(--ink)}.dbar i+i{background:var(--gold)}
+.lbl{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--label);margin-top:4px}
+.dsc{margin:0 -18px;padding:0 18px 4px}
+.dsc button{all:unset;cursor:pointer;flex:none;width:110px;display:flex;flex-direction:column;gap:6px}
+.dsc .th{width:110px;height:110px;border-radius:16px;font-size:30px}
+.dsc b{font-size:14px;line-height:1.25}
+.tiles.tt .tile.tap{padding-right:28px}

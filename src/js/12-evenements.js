@@ -1,6 +1,6 @@
 /* ---------- événements ---------- */
 document.addEventListener('click',async e=>{
- const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay],[data-thm],[data-gview],[data-sem],[data-cset],[data-seopen],[data-setie],[data-setd],[data-pc],[data-mn],[data-crit],[data-gz],[data-gzq],[data-rate],[data-adcf],[data-stmode],[data-icol],[data-icv],[data-icg],[data-icpt],[data-adina],[data-secol],[data-serm],[data-adtab],[data-adfp],[data-wnp],[data-stm],[data-tview],[data-rkv],[data-sx],[data-px],[data-adfbf],[data-fbt],[data-fbs],[data-fp],[data-gnd],[data-obp],[data-tm],[data-wt],[data-det],[data-crm],[data-ck]');
+ const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay],[data-thm],[data-gview],[data-sem],[data-cset],[data-seopen],[data-setie],[data-setd],[data-pc],[data-mn],[data-crit],[data-gz],[data-gzq],[data-rate],[data-adcf],[data-stmode],[data-icol],[data-icv],[data-icg],[data-icpt],[data-adina],[data-secol],[data-serm],[data-adtab],[data-adfp],[data-wnp],[data-stm],[data-tview],[data-rkv],[data-sx],[data-px],[data-adfbf],[data-fbt],[data-fbs],[data-fp],[data-pal],[data-pk],[data-gnd],[data-obp],[data-tm],[data-wt],[data-det],[data-crm],[data-ck]');
  if(!t)return;const d=t.dataset;
  if(d.opt!==undefined){const o=pkOpts[+d.opt];closePk();if(o&&pkCb)pkCb(o.v);return}
  if(d.g){closePk();const fromWiz=dlg.open&&ctx.kind==='wiz';RET=fromWiz?{...ctx}:null;gameDetail(d.g);if(fromWiz){const h=dlg.querySelector('.dh');if(h)h.insertAdjacentHTML('afterbegin',`<button class="iconbtn" data-act="retWiz" aria-label="Retour aux jeux proposés">${ICON('left')}</button>`)}return}
@@ -22,7 +22,7 @@ document.addEventListener('click',async e=>{
  if(d.fp){UI.first=UI.first===d.fp?'':d.fp;return render(true)}
  if(d.sx){const l=arr(UI.sx);UI.sx=l.includes(d.sx)?l.filter(x=>x!==d.sx):[...l,d.sx];return render(true)}
  if(d.px){ctx.exts=ctx.exts.includes(d.px)?ctx.exts.filter(x=>x!==d.px):[...ctx.exts,d.px];const z=$('#xz');if(z)z.innerHTML=playExtZone();return}
- if(d.period){UI.period=d.period;keepUI();return render()}
+ if(d.pk){const P=stPeriod();UI.pk=d.pk;UI.pv=d.pk==='y'?P.v.slice(0,4):d.pk==='m'?(P.k==='y'?(P.v===String(new Date().getFullYear())?bilanDef():P.v+'-12'):bilanDef()):'';keepUI();return render()}
  if(d.stab){UI.stab=d.stab;keepUI();render();return window.scrollTo(0,0)}
  if(d.tg){t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')!=='true');return}
  if(d.mn){const [m,v]=d.mn.split('|'),n=+v,l=ctx.mN[m]||(ctx.mN[m]=[]);ctx.mN[m]=l.includes(n)?l.filter(x=>x!==n):[...l,n];t.setAttribute('aria-pressed',ctx.mN[m].includes(n));return}
@@ -55,7 +55,8 @@ document.addEventListener('click',async e=>{
  if(d.ck&&SH){const a=SH.values[d.ck]=SH.values[d.ck]||[],i=+d.i,on=!isOn(a[i]);a[i]=on?'1':'';for(let k=0;k<a.length;k++)if(a[k]===undefined)a[k]='';t.setAttribute('aria-pressed',on);updTotals();saveDraft();return}
  if(d.crm!==undefined){ctx.sheet.cats.splice(+d.crm,1);return renderSE()}
  if(d.sw){setSwitch(d.sw,!ctx[d.sw]);if(d.sw==='teams'){const z=$('#tlim');if(z)z.hidden=!ctx.teams}if(['mSolo','mCoop','teams'].includes(d.sw)){const k=d.sw==='teams'?'team':d.sw==='mSolo'?'solo':'coop',z=$('#mn-'+k);if(z)z.hidden=!ctx[d.sw]}if(ctx.kind==='game'&&!ctx.mDuel&&!ctx.mSolo&&!ctx.mCoop&&!ctx.teams){setSwitch('mSolo',true);const z=$('#mn-solo');if(z)z.hidden=false}if(d.sw==='pcOn'){['#pcchips','#pchint'].forEach(q=>{const z=$(q);if(z)z.hidden=!ctx.pcOn})}if(ctx.kind==='wiz')renderWiz();return}
- if(d.thm){try{localStorage.setItem('ludo-theme',d.thm)}catch(e){}if(d.thm==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=d.thm;t.parentNode.querySelectorAll('[data-thm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.thm===d.thm));return}
+ if(d.pal){try{localStorage.setItem('ludo-pal',d.pal)}catch(e){}applyPal(d.pal);t.parentNode.querySelectorAll('[data-pal]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pal===d.pal));return}
+ if(d.thm){try{localStorage.setItem('ludo-theme',d.thm)}catch(e){}if(d.thm==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=d.thm;t.parentNode.querySelectorAll('[data-thm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.thm===d.thm));applyPal(curPal());return}
  if(d.gview){UI.gview=d.gview;keepUI();return render()}
  if(d.gtab){UI.gtab=d.gtab;UI.q='';keepUI();return render()}
  if(d.wwho){if(!ctx.who.includes(d.wwho)&&ctx.who.length>=ctx.np)return toast(`Déjà ${ctx.np} joueurs : augmente le nombre de joueurs`);ctx.who=ctx.who.includes(d.wwho)?ctx.who.filter(x=>x!==d.wwho):[...ctx.who,d.wwho];return renderWiz()}
@@ -172,9 +173,8 @@ document.addEventListener('click',async e=>{
   case 'pickDuel':{const side=d.side==='B'?'duelB':'duelA';return openPicker('Choisir un joueur',personOpts(peopleIds()),UI[side],v=>{UI[side]=v;render()})}
   case 'pickSheetGame':return openPicker('Quel jeu ?',gameOpts(false),UI.sg,v=>{if(v!==UI.sg)UI.sx=[];UI.sg=v;render(true)});
   case 'pickPartner':return openPicker('En couple avec',personOpts(peopleIds().filter(i=>i!==ctx.id),[{v:'',label:'Personne'}]),ctx.partner,v=>{ctx.partner=v;const z=$('#pbtn');if(z)z.innerHTML=partnerBtn()});
-  case 'bilanKind':{const k=UI.bp||bilanDef();UI.bp=d.k==='y'?k.slice(0,4):(k.length===4?(k===String(new Date().getFullYear())?bilanDef():k+'-12'):k);return render()}
-  case 'bilanStep':{const k=UI.bp||bilanDef(),n=bilanShift(k,num(d.k)),cur=iso(new Date()).slice(0,k.length);if(n>cur)return;UI.bp=n;return render()}
-  case 'bilanGo':{try{localStorage.setItem('ludo-bilan',d.k)}catch(e){}UI.stab='bilan';UI.bp=d.k;UI.spl='';keepUI();if(location.hash==='#stats')render(true);else location.hash='stats';return}
+  case 'perStep':{const P=stPeriod();if(P.k==='all')return;const n=bilanShift(P.v,num(d.k)),cur=iso(new Date()).slice(0,P.v.length);if(n>cur)return;UI.pv=n;return render()}
+  case 'bilanGo':{try{localStorage.setItem('ludo-bilan',d.k)}catch(e){}UI.stab='over';UI.pk=d.k.length===4?'y':'m';UI.pv=d.k;UI.spl='';keepUI();if(location.hash==='#stats')render(true);else location.hash='stats';return}
   case 'bilanHide':{try{localStorage.setItem('ludo-bilan',d.k)}catch(e){}return render(true)}
   case 'extEdit':return extEdit(num(d.i,-1));
   case 'exOwn':{extRead();const l=arr(EX.owners);EX.owners=l.includes(d.id)?l.filter(x=>x!==d.id):[...l,d.id];return renderExt()}
