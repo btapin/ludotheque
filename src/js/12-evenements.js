@@ -173,13 +173,14 @@ document.addEventListener('click',async e=>{
   case 'bilanHide':{try{localStorage.setItem('ludo-bilan',d.k)}catch(e){}return render(true)}
   case 'extEdit':return extEdit(num(d.i,-1));
   case 'exOwn':{extRead();const l=arr(EX.owners);EX.owners=l.includes(d.id)?l.filter(x=>x!==d.id):[...l,d.id];return renderExt()}
+  case 'exNoPh':{extRead();EX.photo='';return renderExt()}
   case 'exMod':{extRead();EX.mod=!EX.mod;return renderExt()}
   case 'exModeT':{extRead();const l=arr(EX.modes);EX.modes=l.includes(d.id)?l.filter(x=>x!==d.id):[...l,d.id];return renderExt()}
   case 'exCatAdd':{const v=((pkd.querySelector('#exc')||{}).value||'').trim().slice(0,40);extRead();if(v&&!arr(EX.cats).includes(v))EX.cats=[...arr(EX.cats),v].slice(0,12);renderExt();const i=pkd.querySelector('#exc');if(i)i.focus();return}
   case 'exCatDel':{extRead();EX.cats=arr(EX.cats).filter((_,i)=>i!==num(d.i));return renderExt()}
   case 'exDel':{if(!arm(t,'Touche encore pour supprimer'))return;ctx.exts.splice(EXi,1);closePk();extRefresh();return toast('Extension retirée · enregistre le jeu pour valider')}
   case 'exSave':{extRead();if(!EX.name){const m=pkd.querySelector('#exmsg');if(m)m.textContent='Donne un nom à l’extension.';return}
-   const e={id:EX.id,name:EX.name,owners:arr(EX.owners),mod:!!EX.mod,...(EX.mod?{minPlayers:EX.minPlayers,maxPlayers:EX.maxPlayers,duration:EX.duration,modes:arr(EX.modes),cats:arr(EX.cats)}:{})};
+   const e={id:EX.id,name:EX.name,photo:okPhoto(EX.photo),owners:arr(EX.owners),mod:!!EX.mod,...(EX.mod?{minPlayers:EX.minPlayers,maxPlayers:EX.maxPlayers,duration:EX.duration,modes:arr(EX.modes),cats:arr(EX.cats)}:{})};
    if(EXi>=0)ctx.exts[EXi]=e;else ctx.exts.push(e);closePk();extRefresh();return toast(EXi>=0?'Extension modifiée · enregistre le jeu pour valider':'Extension ajoutée · enregistre le jeu pour valider')}
   case 'cmtSend':{const sh=SHR(),i=$('#cmtIn'),v=i?i.value.trim():'';if(!sh||!v)return;i.value='';sh.comment(d.id,v).catch(()=>toast('Commentaire non envoyé'));return cmtRefresh(d.id)}
   case 'cmtDel':{const sh=SHR();if(!sh)return;if(!arm(t,'Supprimer ?'))return;sh.uncomment(d.id,num(d.at)).catch(()=>{});return cmtRefresh(d.id)}
@@ -215,6 +216,7 @@ document.addEventListener('change',e=>{
  if(SH&&SH.mode==='counter'&&e.target.dataset&&e.target.dataset.cell!==undefined&&rowFilled(SH.rows.length-1)){SH.rows.push(((SH.cfg&&SH.cfg.roundLabel)||'Tour')+' '+(SH.rows.length+(SH.rows[0]==='Départ'?0:1)));saveDraft();setTimeout(()=>{render(true);sheetEnd()},0)}
  {const t=e.target;if(SH&&t.dataset&&t.dataset.cell!==undefined){const bad=roundCap(t.dataset.cell,+t.dataset.i,t.value);if(bad){toast(bad);t.value='';t.dispatchEvent(new Event('input',{bubbles:true}));return}}}
  {const t=e.target,cf=SH&&SH.cfg;if(t.dataset&&t.dataset.cell!==undefined&&cf&&cf.roundTotal&&cf.autoLast&&SH.mode==='rounds'){const i=+t.dataset.i,empty=SH.players.filter(p=>String((SH.values[p]||[])[i]??'').trim()==='');if(empty.length&&SH.players.reduce((s,p)=>s+cellN((SH.values[p]||[])[i]),0)===cf.roundTotal){for(const p of empty){const a=SH.values[p]=SH.values[p]||[];a[i]='0';for(let k=0;k<a.length;k++)if(a[k]===undefined)a[k]='';const el=document.getElementById(`c-${p}-${i}`);if(el)el.value='0'}updTotals();saveDraft()}else if(empty.length===1){const sum=SH.players.reduce((s,p)=>s+cellN((SH.values[p]||[])[i]),0),v=String(Math.round((cf.roundTotal-sum)*100)/100),p=empty[0],a=SH.values[p]=SH.values[p]||[];a[i]=v;for(let k=0;k<a.length;k++)if(a[k]===undefined)a[k]='';const el=document.getElementById(`c-${p}-${i}`);if(el)el.value=v;updTotals();saveDraft()}}}
+ if(id==='xfile'&&e.target.files&&e.target.files[0]&&EX){blobToData(e.target.files[0],360).then(v=>{extRead();EX.photo=okPhoto(v).length<160000?okPhoto(v):'';if(!EX.photo)toast('Photo trop lourde');renderExt()}).catch(()=>toast('Impossible de lire cette image'))}
  if((id==='gfile'||id==='ffile')&&e.target.files&&e.target.files[0]){const file=e.target.files[0],sq=id==='ffile';blobToData(file,sq?320:800,sq).then(v=>{ctx.photo=v;sq?refreshAv():refreshGPhoto()}).catch(()=>toast('Impossible de lire cette image'))}
 });
 document.addEventListener('input',e=>{

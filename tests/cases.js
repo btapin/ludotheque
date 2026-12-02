@@ -210,6 +210,8 @@ test('extensions', async ({ ok, eq }) => {
     Q('#exn').value = 'Cartes bonus'; Q('[data-act=exSave]').click(); await W(150);
     Q('[data-act=extEdit][data-i="-1"]').click(); await W(150);
     Q('#exn').value = 'Joyaux'; Q('[data-act=exMod]').click(); await W(100);
+    EX.photo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='; renderExt(); await W(100);
+    ok(pkd.querySelector('.phbox img'), 'photo affichée dans l’éditeur');
     pkd.querySelector('[name=exMax]').value = '6'; pkd.querySelector('[name=exDur]').value = '15';
     Q('#exc').value = 'Joyaux'; Q('[data-act=exCatAdd]').click(); await W(100);
     Q('[data-act=exSave]').click(); await W(150);
@@ -217,6 +219,7 @@ test('extensions', async ({ ok, eq }) => {
   const g = azul(), X = extsOf(g);
   eq(X.map(e => e.name), ['Cartes bonus', 'Joyaux'], 'extensions enregistrées dans la fiche');
   const j = X[1];
+  ok(okPhoto(j.photo), 'photo de l’extension enregistrée');
   ok(!okN(g, 6) && okN(effG(g, [j.id]), 6), 'avec Joyaux, on peut jouer à 6');
   eq(num(effG(g, [j.id]).duration), 55, 'durée allongée');
   eq(extFor(g, 6), [j.id], 'l’assistant sait quelle extension il faut');
