@@ -204,6 +204,37 @@ test('reprise-feuille', async ({ ok }) => {
   ok(!SH && !S.config.some(c => c.id === 'sheet'), 'l’ancien téléphone libère la feuille');
 }, { budget: 25000 });
 
+test('extensions', async ({ ok, eq }) => {
+  await editAzul(async () => {
+    Q('[data-act=extEdit][data-i="-1"]').click(); await W(150);
+    Q('#exn').value = 'Cartes bonus'; Q('[data-act=exSave]').click(); await W(150);
+    Q('[data-act=extEdit][data-i="-1"]').click(); await W(150);
+    Q('#exn').value = 'Joyaux'; Q('[data-act=exMod]').click(); await W(100);
+    pkd.querySelector('[name=exMax]').value = '6'; pkd.querySelector('[name=exDur]').value = '15';
+    Q('#exc').value = 'Joyaux'; Q('[data-act=exCatAdd]').click(); await W(100);
+    Q('[data-act=exSave]').click(); await W(150);
+  });
+  const g = azul(), X = extsOf(g);
+  eq(X.map(e => e.name), ['Cartes bonus', 'Joyaux'], 'extensions enregistrées dans la fiche');
+  const j = X[1];
+  ok(!okN(g, 6) && okN(effG(g, [j.id]), 6), 'avec Joyaux, on peut jouer à 6');
+  eq(num(effG(g, [j.id]).duration), 55, 'durée allongée');
+  eq(extFor(g, 6), [j.id], 'l’assistant sait quelle extension il faut');
+  await sheetFor(['me', 'f1', 'f2', 'f3', 'f4']);
+  ok(main.textContent.includes('Extensions'), 'choix des extensions au lancement');
+  Q(`[data-sx="${j.id}"]`).click(); await W(200);
+  Q('[data-act=startSheet]').click(); await W(500);
+  ok(SH && SH.rows.includes('Joyaux') && SH.exts.includes(j.id), 'ligne de score ajoutée par l’extension');
+  finishSheet(); await W(400);
+  ok(ctx.exts && ctx.exts.includes(j.id), 'extension reprise en notant la partie');
+  Q('#pf').requestSubmit(); await W(800);
+  const p = S.plays.find(x => arr(x.exts).includes(j.id));
+  ok(p, 'partie enregistrée avec son extension');
+  ok(playRow(p).includes('Joyaux'), 'extension affichée dans la liste des parties');
+  editAzul(async () => {}); await W(300); Q('#gf').requestSubmit(); await W(700);
+  eq(extsOf(azul()).length, 2, 'les extensions restent après une nouvelle modification du jeu');
+}, { budget: 25000 });
+
 /* ---------- moteur ---------- */
 (() => {
   const t = TESTS[window.TEST_ONLY] || { fn: async () => { throw new Error('test inconnu'); }, opt: {} };

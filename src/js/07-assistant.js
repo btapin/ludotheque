@@ -8,11 +8,13 @@ function suggest(){
  const n=Math.max(ctx.np||0,ctx.who.length),t=num(ctx.time),gs=gStats(),now=Date.now(),out=[];
  for(const g of S.games){
   if(!placeMatch(g,ctx.place))continue;
-  const mn=num(g.minPlayers,1),mx=num(g.maxPlayers,99);if(!okN(g,n))continue;
-  const d=estDur(g,n);if(t&&d&&d>t)continue;
+  let xs=[];if(!okN(g,n)){xs=extFor(g,n);if(!xs)continue}
+  const G=xs.length?effG(g,xs):g;
+  const mn=num(G.minPlayers,1),mx=num(G.maxPlayers,99);
+  const d=estDur(G,n);if(t&&d&&d>t)continue;
   const cx=Math.round(num(g.complexity)),w=WWEIGHT[ctx.weight];if(w&&cx&&(cx<w[0]||cx>w[1]))continue;
   const types=arr(g.types),mm=ctx.moods.filter(m=>types.includes(m)||(m==='Duel'&&mx===2));if(ctx.moods.length&&!mm.length)continue;
-  let score=0;const why=[],s=gs[g.id];
+  let score=0;const why=xs.length?['Avec '+joinFr(extNames(g,xs))]:[],s=gs[g.id];
   if(ctx.fresh){if(!s){score+=4;why.push('Jamais joué')}else{const days=(now-dt(s.last))/864e5;if(days>60){score+=Math.min(4,days/60);why.push('Dernière partie '+fmtRel(s.last))}}}
   else if(s){score+=Math.min(3,s.n/3);if(s.n>2)why.push(`Joué ${s.n} fois`)}
   if((n>mn&&n<mx)||mn===mx){score+=1;why.push(`Idéal à ${n}`)}
@@ -54,5 +56,5 @@ function renderWiz(){
 }
 function playWizard(){if(!S.games.length){location.hash='jeux';return toast('Ajoute d’abord un jeu')}ctx={kind:'wiz',step:1,np:2,who:['me'],place:'me',time:'any',moods:[],weight:'any',fresh:true,pickIdx:0,random:false};renderWiz();dlg.scrollTop=0}
 let RET=null;
-function launchGame(id){if(SH||draft()){closeDlg();toast('Une feuille est déjà en cours : termine-la d’abord');location.hash='feuille';return}UI.sg=id;UI.sp=[...ctx.who];closeDlg();if(startSheet())location.hash='feuille'}
+function launchGame(id){if(SH||draft()){closeDlg();toast('Une feuille est déjà en cours : termine-la d’abord');location.hash='feuille';return}UI.sg=id;UI.sp=[...ctx.who];{const g=gById(id),n=Math.max(ctx.np||0,ctx.who.length);UI.sx=g&&!okN(g,n)?(extFor(g,n)||[]):[]}closeDlg();if(startSheet())location.hash='feuille'}
 

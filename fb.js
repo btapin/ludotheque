@@ -30,7 +30,7 @@ function makeShared(FS, db, uid, email) {
       const mKeys = (o, f) => o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).map(([k, v]) => [f(k), v])) : o;
       function mapDoc(c, d, f) {
         d = { ...d };
-        if (c === 'games') { d.owners = mArr(d.owners, f); if (typeof d.owner === 'string') d.owner = f(d.owner); }
+        if (c === 'games') { d.owners = mArr(d.owners, f); if (typeof d.owner === 'string') d.owner = f(d.owner); if (Array.isArray(d.exts)) d.exts = d.exts.map(e => ({ ...e, owners: mArr(e && e.owners, f) })); }
         if (c === 'plays') {
           d.players = mArr(d.players, f); d.winners = mArr(d.winners, f); d.scores = mKeys(d.scores, f);
           if (d.teams) d.teams = mKeys(d.teams, f);

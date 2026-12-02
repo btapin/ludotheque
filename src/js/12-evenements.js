@@ -1,6 +1,6 @@
 /* ---------- événements ---------- */
 document.addEventListener('click',async e=>{
- const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay],[data-thm],[data-gview],[data-sem],[data-cset],[data-seopen],[data-setie],[data-setd],[data-pc],[data-mn],[data-crit],[data-gz],[data-gzq],[data-rate],[data-adcf],[data-stmode],[data-icol],[data-icv],[data-icg],[data-icpt],[data-adina],[data-secol],[data-serm],[data-adtab],[data-adfp],[data-wnp],[data-stm],[data-tview],[data-rkv],[data-gnd],[data-obp],[data-tm],[data-wt],[data-det],[data-crm],[data-ck]');
+ const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay],[data-thm],[data-gview],[data-sem],[data-cset],[data-seopen],[data-setie],[data-setd],[data-pc],[data-mn],[data-crit],[data-gz],[data-gzq],[data-rate],[data-adcf],[data-stmode],[data-icol],[data-icv],[data-icg],[data-icpt],[data-adina],[data-secol],[data-serm],[data-adtab],[data-adfp],[data-wnp],[data-stm],[data-tview],[data-rkv],[data-sx],[data-px],[data-gnd],[data-obp],[data-tm],[data-wt],[data-det],[data-crm],[data-ck]');
  if(!t)return;const d=t.dataset;
  if(d.opt!==undefined){const o=pkOpts[+d.opt];closePk();if(o&&pkCb)pkCb(o.v);return}
  if(d.g){closePk();const fromWiz=dlg.open&&ctx.kind==='wiz';RET=fromWiz?{...ctx}:null;gameDetail(d.g);if(fromWiz){const h=dlg.querySelector('.dh');if(h)h.insertAdjacentHTML('afterbegin',`<button class="iconbtn" data-act="retWiz" aria-label="Retour aux jeux proposés">${ICON('left')}</button>`)}return}
@@ -16,6 +16,8 @@ document.addEventListener('click',async e=>{
  if(d.adfp){AD.fp=+d.adfp;return render(true)}
  if(d.tview){UI.tview=d.tview;return render()}
  if(d.rkv){UI.rkv=d.rkv;return render()}
+ if(d.sx){const l=arr(UI.sx);UI.sx=l.includes(d.sx)?l.filter(x=>x!==d.sx):[...l,d.sx];return render(true)}
+ if(d.px){ctx.exts=ctx.exts.includes(d.px)?ctx.exts.filter(x=>x!==d.px):[...ctx.exts,d.px];const z=$('#xz');if(z)z.innerHTML=playExtZone();return}
  if(d.period){UI.period=d.period;keepUI();return render()}
  if(d.stab){UI.stab=d.stab;keepUI();render();return window.scrollTo(0,0)}
  if(d.tg){t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')!=='true');return}
@@ -64,7 +66,7 @@ document.addEventListener('click',async e=>{
  if(d.ph!==undefined){const x=(ctx.phc||[])[+d.ph];if(!x)return;t.parentNode.querySelectorAll('.phpick').forEach(b=>b.style.borderColor='');t.style.borderColor='var(--acc)';ctx.photo=x.src;refreshGPhoto();const v=await urlToData(x.src,640);if(ctx.photo===x.src){ctx.photo=okPhoto(v)||x.src;refreshGPhoto()}return}
  if(d.other!==undefined){const o=(ctx.others||[])[+d.other];if(o){const n=str(o.name,80)+(num(o.year)?' ('+num(o.year)+')':'');$('#gname').value=str(o.name,80);ctx.photo='';ctx.phc=[];ctx.wiki='';refreshGPhoto();findPhoto();aiFill(null,n)}return}
  if(d.pick){ctx.players=ctx.players.includes(d.pick)?ctx.players.filter(x=>x!==d.pick):[...ctx.players,d.pick];return refreshPzone()}
- if(d.spick){const g=gById(UI.sg);if(!UI.sp.includes(d.spick)&&g&&UI.sp.length>=num(g.maxPlayers,99))return toast(`${g.name} se joue à ${num(g.maxPlayers)} maximum`);UI.sp=UI.sp.includes(d.spick)?UI.sp.filter(x=>x!==d.spick):[...UI.sp,d.spick];return render(true)}
+ if(d.spick){const g=sgG();if(!UI.sp.includes(d.spick)&&g&&UI.sp.length>=num(g.maxPlayers,99))return toast(`${g.name} se joue à ${num(g.maxPlayers)} maximum`);UI.sp=UI.sp.includes(d.spick)?UI.sp.filter(x=>x!==d.spick):[...UI.sp,d.spick];return render(true)}
  if(d.win){ctx.winners=ctx.winners.includes(d.win)?ctx.winners.filter(x=>x!==d.win):[...ctx.winners,d.win];t.setAttribute('aria-pressed',ctx.winners.includes(d.win));return}
  if(d.mode){ctx.mode=d.mode;return refreshPzone()}
  if(d.res){ctx.result=d.res;return refreshPzone()}
@@ -130,8 +132,8 @@ document.addEventListener('click',async e=>{
   case 'pkBack':{const h=PKS.pop();if(h!==undefined){pkd.innerHTML=h;pkd.scrollTop=0}return}
   case 'coopEnd':{closePk();const mins=Math.max(1,Math.round(elapsed()/60000));render(true);playForm({gameId:SH.gameId,date:today(),duration:mins<600?mins:'',timed:true,players:SH.players,mode:'coop',result:d.r==='loss'?'loss':'win',teams:{},winners:[],scores:{}},null,true);return}
   case 'teamWin':{closePk();const k=d.k,mins=Math.max(1,Math.round(elapsed()/60000));render(true);playForm({gameId:SH.gameId,date:today(),duration:mins<600?mins:'',timed:true,players:SH.players,mode:SH.solo?'comp':'team',teams:SH.solo?{}:{...SH.teams},winTeam:SH.solo?'':k,winners:k?SH.players.filter(id=>String(SH.teams[id])===k):[],scores:{}},null,true);return}
-  case 'stAdd':UI.stN=Math.min(tLim(gById(UI.sg)).b,(UI.stN||2)+1);return render(true);
-  case 'stDel':{UI.stN=Math.max(tLim(gById(UI.sg)).a,(UI.stN||2)-1);for(const k of Object.keys(UI.stm||{}))if(+UI.stm[k]>UI.stN)UI.stm[k]=String(UI.stN);return render(true)}
+  case 'stAdd':UI.stN=Math.min(tLim(sgG()).b,(UI.stN||2)+1);return render(true);
+  case 'stDel':{UI.stN=Math.max(tLim(sgG()).a,(UI.stN||2)-1);for(const k of Object.keys(UI.stm||{}))if(+UI.stm[k]>UI.stN)UI.stm[k]=String(UI.stN);return render(true)}
   case 'retWiz':{if(RET){ctx=RET;RET=null;renderWiz()}return}
   case 'tAdd':ctx.tN=Math.min(tLim(gById(ctx.gameId)).b,(ctx.tN||2)+1);return refreshPzone();
   case 'tDel':{ctx.tN=Math.max(tLim(gById(ctx.gameId)).a,(ctx.tN||2)-1);for(const k of Object.keys(ctx.tms))if(+ctx.tms[k]>ctx.tN)ctx.tms[k]=String(ctx.tN);if(+ctx.wt>ctx.tN)ctx.wt='';return refreshPzone()}
@@ -159,21 +161,31 @@ document.addEventListener('click',async e=>{
   case 'editGame':{const g=gById(d.id||ctx.id);if(g&&!canEditGame(g))return toast('Ce jeu est géré par son propriétaire');return gameForm(g)}
   case 'aiFill':return aiFill(t);
   case 'newPlay':if(!S.games.length){closeDlg();location.hash='jeux';return toast('Ajoute d’abord un jeu')}return playForm(null,d.game);
-  case 'pickGame':return openPicker('Quel jeu ?',gameOpts(false),ctx.gameId,v=>{ctx.gameId=v;const z=$('#gbtn');if(z)z.innerHTML=gameBtn();const g=gById(v),di=dlg.querySelector('[name=duration]');if(g&&di&&!di.value&&num(g.duration))di.value=boxDur(g,ctx.players.length);if(g&&arr(g.types).includes('Coopératif')&&ctx.mode!=='coop'&&!ctx.id){ctx.mode='coop';refreshPzone()}});
+  case 'pickGame':return openPicker('Quel jeu ?',gameOpts(false),ctx.gameId,v=>{if(v!==ctx.gameId)ctx.exts=[];ctx.gameId=v;const z=$('#gbtn');if(z)z.innerHTML=gameBtn();const xz=$('#xz');if(xz)xz.innerHTML=playExtZone();const g=gById(v),di=dlg.querySelector('[name=duration]');if(g&&di&&!di.value&&num(g.duration))di.value=boxDur(g,ctx.players.length);if(g&&arr(g.types).includes('Coopératif')&&ctx.mode!=='coop'&&!ctx.id){ctx.mode='coop';refreshPzone()}});
   case 'pickPG':return openPicker('Filtrer par jeu',gameOpts(true),UI.pg,v=>{UI.pg=v;render()});
   case 'pickPP':return openPicker('Filtrer par joueur',personOpts(peopleIds(),[{v:'',label:'Tout le monde'}]),UI.pp,v=>{UI.pp=v;render()});
   case 'pickDuel':{const side=d.side==='B'?'duelB':'duelA';return openPicker('Choisir un joueur',personOpts(peopleIds()),UI[side],v=>{UI[side]=v;render()})}
-  case 'pickSheetGame':return openPicker('Quel jeu ?',gameOpts(false),UI.sg,v=>{UI.sg=v;render(true)});
+  case 'pickSheetGame':return openPicker('Quel jeu ?',gameOpts(false),UI.sg,v=>{if(v!==UI.sg)UI.sx=[];UI.sg=v;render(true)});
   case 'pickPartner':return openPicker('En couple avec',personOpts(peopleIds().filter(i=>i!==ctx.id),[{v:'',label:'Personne'}]),ctx.partner,v=>{ctx.partner=v;const z=$('#pbtn');if(z)z.innerHTML=partnerBtn()});
   case 'bilanKind':{const k=UI.bp||bilanDef();UI.bp=d.k==='y'?k.slice(0,4):(k.length===4?(k===String(new Date().getFullYear())?bilanDef():k+'-12'):k);return render()}
   case 'bilanStep':{const k=UI.bp||bilanDef(),n=bilanShift(k,num(d.k)),cur=iso(new Date()).slice(0,k.length);if(n>cur)return;UI.bp=n;return render()}
   case 'bilanGo':{try{localStorage.setItem('ludo-bilan',d.k)}catch(e){}UI.stab='bilan';UI.bp=d.k;UI.spl='';keepUI();if(location.hash==='#stats')render(true);else location.hash='stats';return}
   case 'bilanHide':{try{localStorage.setItem('ludo-bilan',d.k)}catch(e){}return render(true)}
+  case 'extEdit':return extEdit(num(d.i,-1));
+  case 'exOwn':{extRead();const l=arr(EX.owners);EX.owners=l.includes(d.id)?l.filter(x=>x!==d.id):[...l,d.id];return renderExt()}
+  case 'exMod':{extRead();EX.mod=!EX.mod;return renderExt()}
+  case 'exModeT':{extRead();const l=arr(EX.modes);EX.modes=l.includes(d.id)?l.filter(x=>x!==d.id):[...l,d.id];return renderExt()}
+  case 'exCatAdd':{const v=((pkd.querySelector('#exc')||{}).value||'').trim().slice(0,40);extRead();if(v&&!arr(EX.cats).includes(v))EX.cats=[...arr(EX.cats),v].slice(0,12);renderExt();const i=pkd.querySelector('#exc');if(i)i.focus();return}
+  case 'exCatDel':{extRead();EX.cats=arr(EX.cats).filter((_,i)=>i!==num(d.i));return renderExt()}
+  case 'exDel':{if(!arm(t,'Touche encore pour supprimer'))return;ctx.exts.splice(EXi,1);closePk();extRefresh();return toast('Extension retirée · enregistre le jeu pour valider')}
+  case 'exSave':{extRead();if(!EX.name){const m=pkd.querySelector('#exmsg');if(m)m.textContent='Donne un nom à l’extension.';return}
+   const e={id:EX.id,name:EX.name,owners:arr(EX.owners),mod:!!EX.mod,...(EX.mod?{minPlayers:EX.minPlayers,maxPlayers:EX.maxPlayers,duration:EX.duration,modes:arr(EX.modes),cats:arr(EX.cats)}:{})};
+   if(EXi>=0)ctx.exts[EXi]=e;else ctx.exts.push(e);closePk();extRefresh();return toast(EXi>=0?'Extension modifiée · enregistre le jeu pour valider':'Extension ajoutée · enregistre le jeu pour valider')}
   case 'cmtSend':{const sh=SHR(),i=$('#cmtIn'),v=i?i.value.trim():'';if(!sh||!v)return;i.value='';sh.comment(d.id,v).catch(()=>toast('Commentaire non envoyé'));return cmtRefresh(d.id)}
   case 'cmtDel':{const sh=SHR();if(!sh)return;if(!arm(t,'Supprimer ?'))return;sh.uncomment(d.id,num(d.at)).catch(()=>{});return cmtRefresh(d.id)}
   case 'takeSheet':{const sh=SHR();if(!sh)return;if((SH||draft())&&!arm(t,'Touche encore : ta feuille en cours sera remplacée'))return;const x=S.live.find(l=>l.id===d.id);const n=sh.takeSheet(d.id);if(!n)return toast('Cette feuille n’est plus disponible');const had=SH||draft();if(PAD)closePad();dropDraft();if(had)del('config','sheet');gone.delete('sheet');SH=adopt(n);save('config','sheet',SH);toast(`Feuille reprise${x?' de '+pName(x.holder):''}`);if(location.hash==='#feuille')render(true);else location.hash='feuille';return}
   case 'openSheet':if(!S.games.length){location.hash='jeux';return toast('Ajoute d’abord un jeu')}location.hash='feuille';return;
-  case 'sheetFor':closeDlg();if(!SH&&!draft())UI.sg=d.game;else toast('Une feuille est déjà en cours');if(location.hash==='#feuille')render(true);else location.hash='feuille';return;
+  case 'sheetFor':closeDlg();if(!SH&&!draft()){if(UI.sg!==d.game)UI.sx=[];UI.sg=d.game}else toast('Une feuille est déjà en cours');if(location.hash==='#feuille')render(true);else location.hash='feuille';return;
   case 'startSheet':return startSheet();
   case 'addRow':{if(PAD&&!padCommit())return;if(t.hidden)return;const n=SH.rows.length+1;SH.rows.push(SH.mode==='rounds'?((SH.cfg&&SH.cfg.roundLabel)||'Manche')+' '+n:'Ligne '+n);saveDraft();render(true);sheetEnd();if(!kbdPref())openPad(SH.players[0],n-1);else{const c=document.getElementById(`c-${SH.players[0]}-${n-1}`);if(c)c.focus()}return}
   case 'finishSheet':return finishSheet();

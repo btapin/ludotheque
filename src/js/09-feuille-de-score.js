@@ -1,4 +1,6 @@
 /* ---------- feuille de score ---------- */
+// Jeu de la feuille, avec les extensions choisies.
+const sgG=()=>{const g=gById(UI.sg);UI.sx=arr(UI.sx).filter(i=>extsOf(g).some(e=>e.id===i));return effG(g,UI.sx)};
 const gone=new Set();
 let chronoIv=0;
 const elapsed=()=>SH?num(SH.elapsed)+(SH.run?Date.now()-num(SH.run):0):0;
@@ -11,10 +13,11 @@ function renderSheet(){
  if(!SH){const d=draft();if(d)SH=adopt(d)}
  const back=`<a class="back" href="#parties" aria-label="Retour aux parties">${ICON('left')}</a>`;
  if(!SH){
-  const g=gById(UI.sg),s=g?sheetOf(g):null,n=UI.sp.length;
+  const g=sgG(),s=g?sheetOf(g):null,n=UI.sp.length;
   const ok=g&&okN(g,n)&&!(sheetOf(g).mode==='teams'&&n>=2&&stBad().length);
   main.innerHTML=appbar('Feuille de score','',back)+`<div class="stack">
    ${card('Jeu','La feuille reprend les lignes de score définies dans la fiche du jeu.',`<button class="pickbtn" data-act="pickSheetGame">${g?thumb(g,'xs')+`<span>${esc(g.name)}</span>`:'<span class="ph">Choisir un jeu…</span>'}<span class="sp"></span>${ICON('down')}</button>${g?`<p class="hint">${esc(SHM[s.mode])}${s.mode==='categories'&&s.rows.length?' : '+esc(s.rows.join(', ')):''}${s.lowerWins?' · le score le plus bas gagne':''}. <button class="link" data-act="editGame" data-id="${esc(g.id)}">Modifier la feuille</button></p>`:''}`)}
+   ${g&&extsOf(g).length?card('Extensions','Coche celles que vous utilisez.',extChips(extsOf(g),UI.sx,'sx')):''}
    ${card('Joueurs',g?`${esc(g.name)} se joue ${pcOf(g).length&&!isRun(pcOf(g))?'à':'de'} ${esc(limitTxt(g)).replace(/^(\d+) à/,'$1 à')} · ${plural(n,'joueur')} choisi${n>1?'s':''}.`:'Touche les joueurs autour de la table.',`${g&&n&&!okN(g,n)&&n>=num(g.minPlayers,1)&&n<=num(g.maxPlayers,99)?`<p class="twarn">${ICON('spark')}<span>Pas de partie à ${n} : ${esc(g.name)} se joue à ${esc(limitTxt(g))}.</span></p>`:''}<div class="chips">${peopleIds().map(id=>{const on=UI.sp.includes(id),full=g&&!on&&(n>=num(g.maxPlayers,99)||(sheetOf(g).mode==='teams'&&modesOf(g).length>1&&stMode(g)==='duel'&&n>=2));return `<button type="button" class="chip pick" data-spick="${esc(id)}" aria-pressed="${on}"${full?' style="opacity:.45"':''}>${av(id,'sm')}${esc(pName(id))}</button>`}).join('')}</div>`)}
    ${g&&s.mode==='teams'?stSetup():''}
    <button class="btn wide" data-act="startSheet"${ok?'':' style="opacity:.5"'}>${ICON('play')}Commencer la partie</button></div>`;
@@ -36,7 +39,7 @@ function renderSheet(){
  if(!chronoIv)chronoIv=setInterval(tickChrono,1000);
 }
 function startSheet(){
- const g=gById(UI.sg);if(!g){toast('Choisis un jeu');return false}
+ const g=sgG();if(!g){toast('Choisis un jeu');return false}
  const n=UI.sp.length,a=num(g.minPlayers,1),b=num(g.maxPlayers,99);
  if(!n){toast('Choisis les joueurs');return false}
  if(n<a){toast(`${g.name} se joue à ${a} minimum : ajoute ${a-n} joueur${a-n>1?'s':''}`);return false}
@@ -44,9 +47,9 @@ function startSheet(){
  if(!okN(g,n)){toast(`${g.name} se joue à ${limitTxt(g)}`);return false}
  const s=sheetOf(g),lab=s.roundLabel;
  if(s.mode==='teams'){stFix();if(stBad().length){const m=stMode(g);toast(m==='team'?(stBad()[0]==='eq'?'Avec un nombre pair de joueurs, les équipes doivent être égales':`Équipes à revoir : ${tLimTxt(tLim(g))}`):`${MODEL[m]} se joue à ${joinOu(mNof(g,m).map(String))} joueurs`);return false}const used=new Set(UI.sp.map(id=>UI.stm[id]));if(used.size<2){toast('Il faut au moins deux équipes avec des joueurs');return false}
-  SH={id:uid(),lid:uid(),gameId:g.id,players:[...UI.sp],rows:[],values:{},mode:'teams',solo:stSolo(g),coop:stMode(g)==='coop',lowerWins:false,teams:{...UI.stm},tN:UI.stN,cfg:{cats:[]},startedAt:Date.now(),elapsed:0,run:Date.now()};save('config','sheet',SH);render(true);return true}
+  SH={id:uid(),lid:uid(),gameId:g.id,exts:[...arr(UI.sx)],players:[...UI.sp],rows:[],values:{},mode:'teams',solo:stSolo(g),coop:stMode(g)==='coop',lowerWins:false,teams:{...UI.stm},tN:UI.stN,cfg:{cats:[]},startedAt:Date.now(),elapsed:0,run:Date.now()};save('config','sheet',SH);render(true);return true}
  const nR=s.perPlayer?s.perPlayer*UI.sp.length:s.maxRounds,rows=s.mode==='categories'&&s.cats.length?s.cats.map(c=>c.name):s.mode==='total'?['Score']:s.mode==='counter'?[s.start?lab+' 1':'Départ']:range(1,Math.max(1,nR||1)).map(i=>lab+' '+i);
- SH={id:uid(),lid:uid(),gameId:g.id,players:[...UI.sp],rows,values:{},mode:s.mode==='categories'&&!s.cats.length?'rounds':s.mode,lowerWins:s.lowerWins,cfg:{cats:s.mode==='categories'?s.cats:[],roundTotal:s.mode==='rounds'?s.roundTotal:0,endScore:s.endScore,autoLast:s.autoLast,roundLabel:lab,fixed:s.mode==='rounds'&&!!nR,start:s.mode==='counter'?s.start:0,elim:s.elim,lastOne:s.lastOne,color:s.color,stripes:s.stripes,tie:s.tie,tieDir:s.tieDir,desc:s.desc},startedAt:Date.now(),elapsed:0,run:Date.now()};
+ SH={id:uid(),lid:uid(),gameId:g.id,exts:[...arr(UI.sx)],players:[...UI.sp],rows,values:{},mode:s.mode==='categories'&&!s.cats.length?'rounds':s.mode,lowerWins:s.lowerWins,cfg:{cats:s.mode==='categories'?s.cats:[],roundTotal:s.mode==='rounds'?s.roundTotal:0,endScore:s.endScore,autoLast:s.autoLast,roundLabel:lab,fixed:s.mode==='rounds'&&!!nR,start:s.mode==='counter'?s.start:0,elim:s.elim,lastOne:s.lastOne,color:s.color,stripes:s.stripes,tie:s.tie,tieDir:s.tieDir,desc:s.desc},startedAt:Date.now(),elapsed:0,run:Date.now()};
  save('config','sheet',SH);render(true);return true;
 }
 function finishSheet(skip){
@@ -62,7 +65,7 @@ function finishSheet(skip){
 }
 let dT=0;
 const saveDraft=()=>{clearTimeout(dT);dT=setTimeout(()=>{if(SH)save('config','sheet',SH)},700)};
-function adopt(d){return{lid:str(d.lid,60)||'s'+num(d.startedAt,Date.now()).toString(36),solo:!!d.solo,coop:!!d.coop,teams:Object.fromEntries(Object.entries(obj(d.teams)).map(([k,v])=>[k,String(v)])),tN:Math.min(d.solo?20:6,Math.max(2,num(d.tN,2))),id:str(d.id||uid(),60)||uid(),gameId:str(d.gameId,100),players:arr(d.players),rows:arr(d.rows).slice(0,60),values:Object.fromEntries(Object.entries(obj(d.values)).map(([k,v])=>[k,Array.isArray(v)?v.map(x=>str(x,12)):[]])),mode:SHM[d.mode]?d.mode:'rounds',lowerWins:!!d.lowerWins,cfg:(c=>({cats:Array.isArray(c.cats)?c.cats.filter(x=>x&&typeof x.name==='string').map(normCat):[],roundTotal:num(c.roundTotal),endScore:num(c.endScore),autoLast:c.autoLast!==false,roundLabel:str(c.roundLabel,20)||'Manche',fixed:!!c.fixed,start:num(c.start),elim:c.elim!==false,lastOne:c.lastOne!==false,color:str(c.color,10),stripes:!!c.stripes,tie:str(c.tie,24),tieDir:c.tieDir==='less'?'less':'more',desc:str(c.desc,300)}))(obj(d.cfg)),keep:Object.fromEntries(Object.entries(obj(d.keep)).filter(([,v])=>v===true)),startedAt:num(d.startedAt,Date.now()),elapsed:num(d.elapsed,0),run:d.run===undefined&&d.elapsed===undefined?num(d.startedAt,Date.now()):num(d.run,0)}}
+function adopt(d){return{exts:arr(d.exts),lid:str(d.lid,60)||'s'+num(d.startedAt,Date.now()).toString(36),solo:!!d.solo,coop:!!d.coop,teams:Object.fromEntries(Object.entries(obj(d.teams)).map(([k,v])=>[k,String(v)])),tN:Math.min(d.solo?20:6,Math.max(2,num(d.tN,2))),id:str(d.id||uid(),60)||uid(),gameId:str(d.gameId,100),players:arr(d.players),rows:arr(d.rows).slice(0,60),values:Object.fromEntries(Object.entries(obj(d.values)).map(([k,v])=>[k,Array.isArray(v)?v.map(x=>str(x,12)):[]])),mode:SHM[d.mode]?d.mode:'rounds',lowerWins:!!d.lowerWins,cfg:(c=>({cats:Array.isArray(c.cats)?c.cats.filter(x=>x&&typeof x.name==='string').map(normCat):[],roundTotal:num(c.roundTotal),endScore:num(c.endScore),autoLast:c.autoLast!==false,roundLabel:str(c.roundLabel,20)||'Manche',fixed:!!c.fixed,start:num(c.start),elim:c.elim!==false,lastOne:c.lastOne!==false,color:str(c.color,10),stripes:!!c.stripes,tie:str(c.tie,24),tieDir:c.tieDir==='less'?'less':'more',desc:str(c.desc,300)}))(obj(d.cfg)),keep:Object.fromEntries(Object.entries(obj(d.keep)).filter(([,v])=>v===true)),startedAt:num(d.startedAt,Date.now()),elapsed:num(d.elapsed,0),run:d.run===undefined&&d.elapsed===undefined?num(d.startedAt,Date.now()):num(d.run,0)}}
 const cellN=v=>{const n=Number(String(v??'').replace(',','.'));return Number.isFinite(n)?n:0};
 const isOn=v=>{v=String(v??'').trim();return v!==''&&v!=='0'};
 function catVal(k,v){if(!k)return cellN(v);if(k.kind==='check')return isOn(v)?k.pts:0;if(k.kind==='win'||!k.count)return 0;let x=cellN(v)*k.mul/k.div;if(k.div!==1||k.mul%1)x=k.rnd==='floor'?Math.floor(x+1e-9):k.rnd==='round'?Math.round(x):Math.round(x*100)/100;return (k.sign===0?1:k.sign)*x}
