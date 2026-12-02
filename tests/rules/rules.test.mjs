@@ -60,6 +60,20 @@ test('parties : les participants ajoutent des commentaires', async () => {
   await assertFails(updateDoc(doc(db('eve'), 'plays/p1'), { comments: arrayUnion({ by: 'P_E', at: 2, text: 'Spam' }) }));
 });
 
+test('messages à l’administrateur : l’auteur et l’administrateur seulement', async () => {
+  const F = { by: 'bob', type: 'bug', text: 'Souci', status: 'new', at: 1, lastAt: 1, replies: [] };
+  await assertSucceeds(setDoc(doc(db('bob'), 'feedback/f1'), F));
+  await assertFails(setDoc(doc(db('bob'), 'feedback/f2'), { ...F, status: 'done' }));
+  await assertFails(setDoc(doc(db('eve'), 'feedback/f3'), F));
+  await assertSucceeds(getDoc(doc(db('bob'), 'feedback/f1')));
+  await assertFails(getDoc(doc(db('eve'), 'feedback/f1')));
+  await assertSucceeds(getDocs(query(collection(db('bob'), 'feedback'), where('by', '==', 'bob'))));
+  await assertSucceeds(updateDoc(doc(db('bob'), 'feedback/f1'), { replies: arrayUnion({ at: 2, text: 'Précision' }), lastAt: 2 }));
+  await assertFails(updateDoc(doc(db('bob'), 'feedback/f1'), { status: 'done' }));
+  await assertSucceeds(updateDoc(doc(db('admin', ADMIN), 'feedback/f1'), { status: 'doing' }));
+  await assertSucceeds(getDocs(collection(db('admin', ADMIN), 'feedback')));
+});
+
 test('feuilles en cours : les joueurs la voient et peuvent la reprendre', async () => {
   const L = { createdBy: 'alice', holder: 'alice', holderPid: 'P_A', players: ['P_A', 'P_B'], at: 1, sheet: { gameId: 'g1' } };
   await assertSucceeds(setDoc(doc(db('alice'), 'live/s1'), L));

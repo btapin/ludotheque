@@ -238,6 +238,61 @@ test('extensions', async ({ ok, eq }) => {
   eq(extsOf(azul()).length, 2, 'les extensions restent après une nouvelle modification du jeu');
 }, { budget: 25000 });
 
+test('rivalites', async ({ ok }) => {
+  location.hash = 'stats'; await W(400); UI.stab = 'people'; UI.period = 'all'; render(true); await W(300);
+  ok(main.textContent.includes('Rivalités') && main.textContent.includes('Jeu par jeu'), 'rivalités au total et par jeu');
+  const o = Q('[data-act=duelSet]'); ok(o, 'autres adversaires listés'); const id = o.dataset.id; o.click(); await W(300);
+  ok(UI.duelB === id, 'toucher un adversaire l’affiche en duel');
+  ok(!main.textContent.includes('Face à face'), 'plus de bloc séparé');
+});
+
+test('amis', async ({ ok }) => {
+  FAKEDB.set('people/f1', { ...FAKEDB.get('people/f1'), uid: 'U_F' }); FAKEFIRE(); await W(400);
+  location.hash = 'amis'; await W(300); render(true); await W(200);
+  ok(main.textContent.includes('Mon cercle d’amis'), 'cercle d’amis');
+  const cercle = [...document.querySelectorAll('.card')].find(c => c.textContent.includes('Mon cercle'));
+  ok(cercle.querySelector('.fbox') && cercle.textContent.includes('Emma') && !cercle.textContent.includes('Sam'), 'seuls les amis inscrits dans le cercle, dans un bloc qui défile');
+  const solo = Q('details.solo'); ok(solo && solo.textContent.includes('Sam'), 'joueurs sans compte à part');
+  ok(document.querySelector('nav').textContent.includes('Amis'), 'onglet renommé');
+});
+
+test('reclamations', async ({ ok }) => {
+  settings(); await W(300);
+  ok(Q('[data-act=fbNew]'), 'bouton dans les réglages');
+  Q('[data-act=fbNew]').click(); await W(200);
+  Q('[data-fbt=bug]').click(); await W(100);
+  Q('#fbtx').value = 'Le total ne se met pas à jour'; Q('[data-act=fbSend]').click(); await W(500);
+  const f = S.fb[0]; ok(f && f.type === 'bug' && f.status === 'new' && f.appv === APPV, 'message envoyé avec la version');
+  ok([...FAKEDB.keys()].some(k => k.startsWith('notifs/') && FAKEDB.get(k).to === 'admin' && FAKEDB.get(k).type === 'fb_new'), 'l’administrateur est prévenu');
+  FAKEDB.set('feedback/' + f.id, { ...FAKEDB.get('feedback/' + f.id), by: 'U_X' });
+  AUTH(ADMIN); await W(1800);
+  location.hash = 'admin'; await W(300); ok(Q('[data-adtab=fb]'), 'onglet Messages'); Q('[data-adtab=fb]').click(); await W(300);
+  ok(Q('[data-act=fbView]'), 'message listé : ' + S.fb.length);
+  ok(main.textContent.includes('Le total ne se met pas'), 'visible dans l’administration');
+  Q('[data-act=fbView]').click(); await W(200);
+  Q('[data-fbs=doing]').click(); await W(300);
+  Q('#fbre').value = 'Merci, je regarde !'; Q('[data-act=fbReply]').click(); await W(400);
+  const d = FAKEDB.get('feedback/' + f.id);
+  ok(d.status === 'doing' && d.replies.length === 1 && d.replies[0].admin, 'statut et réponse enregistrés');
+  ok([...FAKEDB.keys()].some(k => k.startsWith('notifs/') && FAKEDB.get(k).to === 'U_X' && FAKEDB.get(k).type === 'fb_reply'), 'l’utilisateur est prévenu de la réponse');
+}, { budget: 25000 });
+
+test('premier-joueur-minuteur', async ({ ok, eq }) => {
+  await editAzul(async () => { sheetEditor(); await W(300); const i = Q('[data-se=first]'); i.value = 'Le plus jeune'; i.dispatchEvent(new Event('input', { bubbles: true })); const t = Q('[data-se=turnSec]'); t.value = '30'; t.dispatchEvent(new Event('input', { bubbles: true })); await W(100); Q('[data-act=seDone]').click(); await W(200); });
+  eq(sheetOf(azul()).first, 'Le plus jeune', 'règle enregistrée'); eq(sheetOf(azul()).turnSec, 30, 'minuteur enregistré');
+  await sheetFor(['me', 'f1', 'f2']);
+  ok(main.textContent.includes('Règle du jeu : Le plus jeune'), 'règle rappelée au lancement');
+  Q('[data-act=drawFirst]').click(); await W(3500);
+  ok(['me', 'f1', 'f2'].includes(UI.first), 'tirage au sort');
+  const f = UI.first; Q('[data-act=startSheet]').click(); await W(500);
+  eq(SH.players[0], f, 'le premier joueur est en tête');
+  ok(Q('.tturn') && Q('#ttime').textContent === '0:30', 'minuteur affiché');
+  Q('[data-act=ttGo]').click(); await W(200); ok(TT.run, 'minuteur lancé');
+  Q('[data-act=ttNext]').click(); await W(200); eq(SH.turn, 1, 'joueur suivant');
+  TT.end = Date.now() - 1; ttTick(); await W(200);
+  ok(Q('.tturn.over'), 'temps écoulé signalé');
+}, { budget: 25000 });
+
 /* ---------- moteur ---------- */
 (() => {
   const t = TESTS[window.TEST_ONLY] || { fn: async () => { throw new Error('test inconnu'); }, opt: {} };

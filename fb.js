@@ -21,9 +21,9 @@ function makeShared(FS, db, uid, email) {
       const bg = (p, onErr) => { p.catch(onErr); return Promise.resolve(); };
       const chunks = (a, n = 30) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
       let pid = '', circle = {}, started = false;
-      const raw = { games: new Map(), plays: new Map(), people: new Map(), config: new Map(), gref: new Map(), reqIn: new Map(), reqOut: new Map(), cat: new Map(), notifs: new Map(), sugg: new Map(), rates: new Map(), live: new Map() };
+      const raw = { games: new Map(), plays: new Map(), people: new Map(), config: new Map(), gref: new Map(), reqIn: new Map(), reqOut: new Map(), cat: new Map(), notifs: new Map(), sugg: new Map(), rates: new Map(), live: new Map(), fb: new Map() };
       const subsGames = new Map(), subsPlays = new Map(), subsPeople = new Map();
-      const fns = { games: [], plays: [], friends: [], config: [], ext: [], gref: [], pend: [], reqs: [], cat: [], notifs: [], sugg: [], rates: [], live: [] }, errs = [];
+      const fns = { games: [], plays: [], friends: [], config: [], ext: [], gref: [], pend: [], reqs: [], cat: [], notifs: [], sugg: [], rates: [], live: [], fb: [] }, errs = [];
       const live = [];
       const toUI = v => v === pid ? 'me' : v, toDB = v => v === 'me' ? pid : v;
       const mArr = (a, f) => Array.isArray(a) ? a.map(f) : a;
@@ -38,7 +38,7 @@ function makeShared(FS, db, uid, email) {
           if (Array.isArray(d.history)) d.history = d.history.map(h => ({ ...h, by: f(h && h.by) }));
           if (Array.isArray(d.comments)) d.comments = d.comments.map(c => ({ ...c, by: f(c && c.by) }));
         }
-        if (c === 'sheet') { d.players = mArr(d.players, f); d.values = mKeys(d.values, f); d.teams = mKeys(d.teams, f); d.keep = mKeys(d.keep, f); }
+        if (c === 'sheet') { if (typeof d.first === 'string' && d.first) d.first = f(d.first); d.players = mArr(d.players, f); d.values = mKeys(d.values, f); d.teams = mKeys(d.teams, f); d.keep = mKeys(d.keep, f); }
         if (c === 'people' && typeof d.partner === 'string') d.partner = f(d.partner);
         return d;
       }
@@ -66,7 +66,8 @@ function makeShared(FS, db, uid, email) {
           const rates = [...raw.rates.values()];
           const live = [...raw.live.values()].filter(d => d.sheet)
             .map(d => ({ id: d.id, at: d.at, mine: d.holder === uid, holder: toUI(d.holderPid), sheet: mapDoc('sheet', { ...d.sheet, lid: d.id }, toUI) }));
-          const out = { games, plays, friends, config, ext, gref, pend, reqs, cat, notifs, sugg, rates, live };
+          const fb = [...raw.fb.values()].map(d => ({ ...d, mine: d.by === uid })).sort((a, b) => (b.lastAt || b.at) - (a.lastAt || a.at));
+          const out = { games, plays, friends, config, ext, gref, pend, reqs, cat, notifs, sugg, rates, live, fb };
           for (const k in fns) fns[k].forEach(f => f(out[k], { fromCache: false }));
           fetchMissing();
         }, 30);
@@ -189,6 +190,10 @@ function makeShared(FS, db, uid, email) {
             }
           });
         }, fail));
+        // Réclamations et suggestions : les miennes, ou toutes pour l'administrateur.
+        live.push(FS.onSnapshot(ADMIN ? C('feedback') : FS.query(C('feedback'), FS.where('by', '==', uid)), s => {
+          raw.fb.clear(); s.docs.forEach(d => raw.fb.set(d.id, { ...d.data(), id: d.id })); emit();
+        }, e => console.warn('retours', e)));
         // Feuilles en cours où je joue : on peut les reprendre si le téléphone de celui qui la tient s'éteint.
         live.push(FS.onSnapshot(FS.query(C('live'), FS.where('players', 'array-contains', pid)), s => {
           raw.live.clear(); s.docs.forEach(d => raw.live.set(d.id, { ...d.data(), id: d.id })); emit();
@@ -324,6 +329,24 @@ function makeShared(FS, db, uid, email) {
           raw.live.set(id, { ...l, holder: uid, holderPid: pid, at: Date.now() });
           return sh;
         },
+        // Réclamations et suggestions envoyées à l'administrateur, avec un fil de réponses.
+        async feedback(type, text, photo, meta) {
+          const id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), now = Date.now();
+          const me = raw.people.get(pid) || {};
+          const d = { by: uid, byPid: pid, name: String(me.name || ''), handle: String(me.handle || ''), email: String(email || ''), type: ['bug', 'idea', 'complaint'].includes(type) ? type : 'idea', text: String(text || '').trim().slice(0, 2000), photo: photo || '', status: 'new', at: now, lastAt: now, replies: [], ...(meta || {}) };
+          raw.fb.set(id, { ...d, id }); emit();
+          await FS.setDoc(D('feedback', id), d);
+          api.notify('admin', 'fb_new', `${d.name || 'Quelqu’un'} : ${d.text.slice(0, 140)}`, id);
+          return id;
+        },
+        async fbReply(id, text) {
+          const f = raw.fb.get(id); if (!f) return; const r = { at: Date.now(), text: String(text || '').trim().slice(0, 2000), admin: ADMIN && f.by !== uid }; if (!r.text) return;
+          raw.fb.set(id, { ...f, replies: [...(f.replies || []), r], lastAt: r.at }); emit();
+          const st = r.admin && f.status === 'new' ? { status: 'doing' } : {};
+          if (st.status) raw.fb.set(id, { ...raw.fb.get(id), ...st });
+          await FS.updateDoc(D('feedback', id), { replies: FS.arrayUnion(r), lastAt: r.at, ...st });
+          if (r.admin) api.notify(f.by, 'fb_reply', r.text.slice(0, 160), id); else api.notify('admin', 'fb_new', `${f.name || 'Quelqu’un'} a répondu : ${r.text.slice(0, 120)}`, id);
+        },
         // Commentaires sur une partie : chaque participant ajoute les siens.
         async comment(playId, text) {
           const p = raw.plays.get(playId); if (!p) return;
@@ -446,6 +469,11 @@ function makeShared(FS, db, uid, email) {
             if (ok) await api.admin.saveCatalog(sg.cid, { ...catFields(raw.cat.get(sg.cid) || {}), ...catFields(fields || sg.changes) }, false);
             await FS.updateDoc(D('suggestions', sid), { status: ok ? 'accepted' : 'refused', answeredAt: Date.now() });
             raw.sugg.delete(sid); emit();
+          },
+          async fbStatus(id, status) {
+            const f = raw.fb.get(id); if (!f) return; raw.fb.set(id, { ...f, status }); emit();
+            await FS.updateDoc(D('feedback', id), { status });
+            if (status === 'done' && f.status !== 'done') api.notify(f.by, 'fb_done', `Ton message « ${String(f.text).slice(0, 80)} » est traité`, id);
           },
           async setStatus(cid, status) { await FS.updateDoc(D('catalog', cid), { status, ...(status === 'ok' ? { validatedAt: Date.now() } : {}) }); },
           async merge(from, to) {

@@ -1,6 +1,6 @@
 // Service worker : l'appli s'ouvre même sans réseau.
 // Version de l'appli (même numéro que version.json et index.html, voir LISEZMOI).
-const VERSION = 'ludo-1.4.2';
+const VERSION = 'ludo-1.5.0';
 const SHELL = ['./', './index.html', './config.js', './fb.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './icon.svg', './icon-maskable-512.png', './emo-fr.js', './ico.js', './ico-pre.js'];
 const CDN = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'upload.wikimedia.org', 'cdn.jsdelivr.net'];
 

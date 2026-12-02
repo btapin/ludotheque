@@ -117,6 +117,15 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // Réclamations et suggestions : l'auteur et l'administrateur échangent dans un fil.
+    match /feedback/{id} {
+      allow create: if signed() && request.resource.data.by == me() && request.resource.data.status == 'new';
+      allow read: if isAdmin() || (signed() && resource.data.by == me());
+      allow update: if isAdmin() || (signed() && resource.data.by == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies', 'lastAt']));
+      allow delete: if isAdmin();
+    }
+
     // Notes des jeux : chacun note pour lui-même, tout le monde voit les moyennes.
     match /ratings/{id} {
       allow read: if signed();

@@ -1,5 +1,5 @@
 /* ---------- notifications ---------- */
-const NTY={game_new:['Nouveau jeu à valider','plus'],sugg_new:['Modification suggérée','edit'],game_ok:['Jeu validé','check'],game_refused:['Jeu refusé','x'],game_merged:['Jeu fusionné','check'],sugg_ok:['Modification acceptée','check'],sugg_ko:['Modification refusée','x'],comment:['Nouveau commentaire','cmessage-circle']};
+const NTY={game_new:['Nouveau jeu à valider','plus'],sugg_new:['Modification suggérée','edit'],game_ok:['Jeu validé','check'],game_refused:['Jeu refusé','x'],game_merged:['Jeu fusionné','check'],sugg_ok:['Modification acceptée','check'],sugg_ko:['Modification refusée','x'],comment:['Nouveau commentaire','cmessage-circle'],fb_new:['Nouveau message d’un utilisateur','cmessage-circle'],fb_reply:['Réponse de l’administrateur','cmessage-circle'],fb_done:['Message traité','check']};
 const meName=()=>{const p=S.config.find(c=>c.id==='profile');return p&&p.name||'Quelqu’un'};
 const unread=()=>S.notifs.filter(n=>!n.read).length;
 const nTime=at=>new Date(num(at)).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -19,6 +19,7 @@ function notifPanel(){
  ${L.length?`<div class="list">${L.map(n=>`<button class="li${n.read?'':' unr'}" data-act="notifGo" data-id="${esc(n.id)}"><span class="rmic">${ICON((NTY[n.type]||['','bell'])[1])}</span><span class="lt"><b class="t1">${esc((NTY[n.type]||['Notification'])[0])}</b><span class="t3">${esc(n.text)}</span><span class="t3">${esc(nTime(n.at))}</span></span>${n.read?'':'<span class="ndot" aria-label="Non lue"></span>'}</button>`).join('')}</div>`:'<p class="hint" style="text-align:center;padding:30px 0">Aucune notification pour l’instant.</p>'}</div>`);
  const ids=L.filter(n=>!n.read).map(n=>n.id);if(ids.length)setTimeout(()=>{try{SHR().readNotifs(ids)}catch(e){}},1500)}
 function notifGo(id){const n=S.notifs.find(x=>x.id===id);closeDlg();if(!n)return;
+ if(n.type==='fb_new'||n.type==='fb_reply'||n.type==='fb_done'){if(n.type==='fb_new'){AD.tab='fb';if(UI.tab!=='admin')location.hash='admin'}setTimeout(()=>fbView(n.ref),n.type==='fb_new'?400:0);return}
  if(n.type==='comment'){const p=S.plays.find(x=>x.id===n.ref);if(p)return playView(p);location.hash='parties';return}
  if(n.to==='admin'){AD.tab='games';if(UI.tab==='admin')render(true);else location.hash='admin';return}
  const g=S.games.find(x=>x.catalogId===n.ref);if(g)gameDetail(g.id);else location.hash='jeux'}
@@ -53,3 +54,29 @@ function tNote(L,tms,pl,n){const t=tLimTxt(L),bad=tBad(L,tms,pl,n);
  if(!bad.length&&tUneven(tms,pl,n))return `<p class="twarn">${ICON('spark')}<span>Avec ${pl.length} joueurs, les équipes doivent avoir le même nombre de joueurs.</span></p>`;
  if(!t)return '';
  return bad.length?`<p class="twarn">${ICON('spark')}<span>${bad.length>1?'Les équipes '+joinFr(bad.map(String))+' ne respectent':'L’équipe '+bad[0]+' ne respecte'} pas la règle : ${esc(t)}.</span></p>`:`<p class="hint">Règle du jeu : ${esc(t)}.</p>`}
+
+/* ---------- réclamations et suggestions ---------- */
+const FBT={idea:['Suggestion','cbulb'],bug:['Bug','spark'],complaint:['Réclamation','bell']},FBS={new:'Nouveau',doing:'En cours',done:'Traité'};
+let FBN=null;
+const fbBadge=st=>`<span class="fbst fb-${esc(st)}">${esc(FBS[st]||st)}</span>`;
+const fbUnread=f=>{const r=arr(f.replies&&f.replies.map(x=>x&&x.admin?String(x.at):'')).filter(Boolean);let seen=0;try{seen=num(JSON.parse(localStorage.getItem('ludo-fbseen')||'{}')[f.id])}catch(e){}return r.some(a=>+a>seen)};
+function fbRows(L,admin){return L.length?`<div class="list">${L.map(f=>`<button type="button" class="li" data-act="fbView" data-id="${esc(f.id)}"><span class="rmic">${ICON((FBT[f.type]||FBT.idea)[1])}</span><span class="lt"><b class="t1">${esc((FBT[f.type]||FBT.idea)[0])}${admin?' · '+esc(f.handle?'@'+f.handle:f.name||f.email||'?'):''}</b><span class="t3 fbtx">${esc(String(f.text).slice(0,120))}</span><span class="t3">${esc(nTime(f.lastAt||f.at))}${arr(f.replies&&f.replies.map(()=>'x')).length?' · '+plural(f.replies.length,'réponse'):''}</span></span>${fbBadge(f.status)}${!admin&&fbUnread(f)?'<span class="ndot" aria-label="Nouvelle réponse"></span>':''}</button>`).join('')}</div>`:'<p class="hint" style="margin:0">Aucun message.</p>'}
+function fbNew(type){FBN={type:FBT[type]?type:'idea',text:'',photo:''};fbForm();show(pkd);pkd.scrollTop=0}
+function fbForm(){pkOpts=[];pkCb=null;pkd.dataset.ask='';
+ pkd.innerHTML=`<div class="dh"><h2>Écrire à l’administrateur</h2><button class="x" data-act="pkClose" aria-label="Fermer">${ICON('x')}</button></div><div class="db">
+ ${seg('fbt',Object.entries(FBT).map(([k,v])=>[k,v[0]]),FBN.type)}
+ <label class="f">${FBN.type==='bug'?'Que s’est-il passé ? Qu’attendais-tu ?':FBN.type==='complaint'?'Qu’est-ce qui ne va pas ?':'Ton idée'}<textarea id="fbtx" rows="5" maxlength="2000" placeholder="${FBN.type==='bug'?'Ex. Sur la feuille de score d’Azul, le total ne se met pas à jour quand…':FBN.type==='complaint'?'Explique-nous ce qui te gêne…':'Ex. Ce serait pratique de pouvoir…'}">${esc(FBN.text)}</textarea></label>
+ <div class="phrow"><div class="phbox" style="width:96px;height:96px">${FBN.photo?`<img src="${esc(FBN.photo)}" alt="">`:'Pas de capture'}</div><div class="row"><label class="btn sec filebtn">${FBN.photo?'Changer':'Ajouter une capture'}<input type="file" accept="image/*" id="fbfile" aria-label="Capture d’écran"></label>${FBN.photo?'<button type="button" class="btn sec" data-act="fbNoPh">Retirer</button>':''}</div></div>
+ <p class="hint" style="margin:0">Facultatif : une capture d’écran aide beaucoup pour un bug. La version de l’appli est jointe automatiquement.</p>
+ <p id="fbmsg" class="hint" role="alert" style="color:var(--danger)"></p>
+ </div><div class="df"><button class="btn sec" data-act="pkClose">Annuler</button><button class="btn" data-act="fbSend">Envoyer</button></div>`}
+function fbView(id){const f=S.fb.find(x=>x.id===id);if(!f)return toast('Message introuvable');const admin=isAdmin()&&!f.mine;
+ try{const k=JSON.parse(localStorage.getItem('ludo-fbseen')||'{}');k[id]=Date.now();localStorage.setItem('ludo-fbseen',JSON.stringify(k))}catch(e){}
+ pkOpts=[];pkCb=null;pkd.dataset.ask='';
+ const msg=(who,at,text,me)=>`<div class="fbm${me?' me':''}"><span class="t3"><b>${esc(who)}</b> · ${esc(nTime(at))}</span><p>${esc(text)}</p></div>`;
+ pkd.innerHTML=`<div class="dh"><h2>${esc((FBT[f.type]||FBT.idea)[0])}</h2>${fbBadge(f.status)}<button class="x" data-act="pkClose" aria-label="Fermer">${ICON('x')}</button></div><div class="db">
+ ${admin?`<p class="t3" style="margin:0">${esc(f.handle?'@'+f.handle:f.name||'?')}${f.email?' · '+esc(f.email):''}${f.appv?' · version '+esc(f.appv):''}${f.ua?' · '+esc(String(f.ua).slice(0,80)):''}</p>${seg('fbs',Object.entries(FBS),f.status)}`:''}
+ <div class="fbthread">${msg(admin?(f.name||'Utilisateur'):'Toi',f.at,f.text,!admin)}${f.photo&&okPhoto(f.photo)?`<a href="${esc(f.photo)}" target="_blank" rel="noopener" class="fbph"><img src="${esc(f.photo)}" alt="Capture jointe"></a>`:''}${arr(f.replies&&f.replies.map((_,i)=>String(i))).map(i=>{const r=f.replies[+i];return msg(r.admin?(admin?'Toi':'Administrateur'):(admin?(f.name||'Utilisateur'):'Toi'),r.at,r.text,admin?!!r.admin:!r.admin)}).join('')}</div>
+ <div class="cmtin"><textarea id="fbre" rows="2" maxlength="2000" placeholder="${admin?'Ta réponse…':'Ajouter une précision…'}" aria-label="Réponse"></textarea><button class="btn" data-act="fbReply" data-id="${esc(id)}">Envoyer</button></div>
+ </div>`;show(pkd);const t=pkd.querySelector('.fbthread');if(t)t.lastElementChild&&t.lastElementChild.scrollIntoView({block:'nearest'})}
+const fbCard=()=>SHR()?card('Une idée, un souci ?','Envoie une suggestion, signale un bug ou fais une réclamation : l’administrateur te répond ici.',`<button type="button" class="btn sec wide" data-act="fbNew">${ICON('edit')}Écrire à l’administrateur</button>${S.fb.filter(f=>f.mine).length?`<h3 class="rvh" style="margin-top:6px">Mes messages</h3>${fbRows(S.fb.filter(f=>f.mine),false)}`:''}`):'';
