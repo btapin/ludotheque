@@ -1,6 +1,6 @@
 /* ---------- événements ---------- */
 document.addEventListener('click',async e=>{
- const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay],[data-thm],[data-gview],[data-sem],[data-cset],[data-seopen],[data-setie],[data-setd],[data-pc],[data-mn],[data-crit],[data-gz],[data-gzq],[data-rate],[data-adcf],[data-stmode],[data-icol],[data-icv],[data-icg],[data-icpt],[data-adina],[data-secol],[data-serm],[data-adtab],[data-adfp],[data-wnp],[data-stm],[data-tview],[data-rkv],[data-sx],[data-px],[data-adfbf],[data-fbt],[data-fbs],[data-fp],[data-pal],[data-pk],[data-gnd],[data-obp],[data-tm],[data-wt],[data-det],[data-crm],[data-ck]');
+ const t=e.target.closest('[data-act],[data-g],[data-p],[data-f],[data-np],[data-fk],[data-ft],[data-fnever],[data-rmf],[data-tg],[data-cx],[data-sm],[data-own],[data-ownc],[data-stp],[data-sw],[data-pick],[data-spick],[data-win],[data-mode],[data-res],[data-col],[data-avm],[data-avs],[data-avk],[data-ph],[data-other],[data-period],[data-stab],[data-opt],[data-cand],[data-gtab],[data-wwho],[data-wplace],[data-wtime],[data-wmood],[data-wweight],[data-wplay],[data-thm],[data-gview],[data-sem],[data-cset],[data-seopen],[data-setie],[data-setd],[data-pc],[data-mn],[data-crit],[data-gz],[data-gzq],[data-rate],[data-adcf],[data-stmode],[data-icol],[data-icv],[data-icg],[data-icpt],[data-adina],[data-secol],[data-serm],[data-adtab],[data-adfp],[data-wnp],[data-stm],[data-tview],[data-cview],[data-rkv],[data-sx],[data-px],[data-adfbf],[data-fbt],[data-fbs],[data-fp],[data-pal],[data-pk],[data-gnd],[data-obp],[data-tm],[data-wt],[data-det],[data-crm],[data-ck]');
  if(!t)return;const d=t.dataset;
  if(d.opt!==undefined){const o=pkOpts[+d.opt];closePk();if(o&&pkCb)pkCb(o.v);return}
  if(d.g){closePk();const fromWiz=dlg.open&&ctx.kind==='wiz';RET=fromWiz?{...ctx}:null;gameDetail(d.g);if(fromWiz){const h=dlg.querySelector('.dh');if(h)h.insertAdjacentHTML('afterbegin',`<button class="iconbtn" data-act="retWiz" aria-label="Retour aux jeux proposés">${ICON('left')}</button>`)}return}
@@ -19,6 +19,7 @@ document.addEventListener('click',async e=>{
  if(d.adfp){AD.fp=+d.adfp;return render(true)}
  if(d.tview){UI.tview=d.tview;return render()}
  if(d.rkv){UI.rkv=d.rkv;return render()}
+ if(d.cview){UI.cview=d.cview;return render()}
  if(d.fp){UI.first=UI.first===d.fp?'':d.fp;return render(true)}
  if(d.sx){const l=arr(UI.sx);UI.sx=l.includes(d.sx)?l.filter(x=>x!==d.sx):[...l,d.sx];return render(true)}
  if(d.px){ctx.exts=ctx.exts.includes(d.px)?ctx.exts.filter(x=>x!==d.px):[...ctx.exts,d.px];const z=$('#xz');if(z)z.innerHTML=playExtZone();return}

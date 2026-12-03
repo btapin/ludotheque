@@ -299,6 +299,16 @@ test('premier-joueur-minuteur', async ({ ok, eq }) => {
   ok(Q('.tturn.over'), 'temps écoulé signalé');
 }, { budget: 25000 });
 
+test('radar-caracteristiques', async ({ ok }) => {
+  S.games.forEach((g, i) => { g.complexity = 1 + i % 5; g.strat = 5 - i % 5; g.luck = 1 + (i * 2) % 5; g.inter = 3; g.crit = ['cx', 'strat', 'luck', 'inter', 'amb']; g.gzx = { amb: 1 + (i * 3) % 5 }; });
+  const r = critWins(S.plays, 'me');
+  ok(r.length >= 3 && r.every(([, x]) => x.n > 0 && x.w <= x.n), 'taux de victoire par caractéristique');
+  location.hash = 'stats'; await W(300); UI.stab = 'games'; UI.pk = 'all'; UI.cview = 'radar'; render(true); await W(300);
+  ok(main.textContent.includes('Là où tu es le plus à l’aise') && Q('.radar[aria-label]'), 'radar affiché');
+  Q('[data-cview=list]').click(); await W(200);
+  ok(main.textContent.includes('Point fort'), 'liste avec point fort');
+});
+
 /* ---------- moteur ---------- */
 (() => {
   const t = TESTS[window.TEST_ONLY] || { fn: async () => { throw new Error('test inconnu'); }, opt: {} };
