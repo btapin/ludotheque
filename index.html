@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-appv="1.9.2">
+<html lang="fr" data-appv="1.9.3">
 <head>
 <meta charset="utf-8">
 <script>try{var t=localStorage.getItem("ludo-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;var p=localStorage.getItem("ludo-pal");if(p&&p!=="sauge")document.documentElement.dataset.pal=p}catch(e){}</script>
@@ -656,11 +656,11 @@ body.f7on{overflow:hidden}
 <dialog id="pk"></dialog>
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
-<script type="module" src="fb.js?v=1.9.2"></script>
+<script type="module" src="fb.js?v=1.9.3"></script>
 <script>
 {
-const APPV='1.9.2';
-const CHANGES={'1.9.2':['Flip 7 conforme à la règle française : noms officiels (Stop, Trois à la suite, Seconde Chance), action tirée pendant un Trois à la suite appliquée après les 3 cartes (vers un autre joueur en cas de saut), égalité à 200 points départagée par une manche de plus'],'1.9.1':['Flip 7 : le Gel vise forcément un autre joueur (sauf s’il ne reste que toi), et un Pioche 3 tiré pendant un Pioche 3 va à quelqu’un d’autre'],'1.9.0':['Flip 7 : partie d’entraînement contre des robots (réservée à l’administrateur pour le moment)'],'1.8.0':['Filtre « Seulement ceux que je n’ai pas » dans les autres jeux, plus de mention « à moi » dans Mes jeux, accueil qui s’adapte au moment de la journée, phrases neutres et champ genre retiré'],'1.7.2':["Détail de l'erreur affiché quand le partage ne démarre pas"],'1.7.1':["Icône d'application plus colorée (bleu nuit et terracotta)"],'1.7.0':["Nouvelle icône d'application : carte, pièce et dé, façon 7 Wonders et Zenith"],'1.6.4':['Une fiche en cours de saisie ne se ferme plus en touchant à côté ; le bouton retour demande de confirmer'],'1.6.3':['Remplissage automatique : message clair quand le crédit Gemini est épuisé'],'1.6.2':['L’administrateur ne voit plus « Écrire à l’administrateur » dans ses réglages'],'1.6.1':['Statistiques → Jeux : nouveau radar « Là où tu es le plus à l’aise », le taux de victoire selon les caractéristiques des jeux (stratégie, chance, interaction…)'],'1.6.0':['Nouvelle charte « tapis de jeu » : cartes en relief, titres plus marqués', 'Réglages → Apparence : 6 couleurs au choix, chacune en version claire et sombre', 'Statistiques repensées : une seule période (mois, année ou tout) et 4 sections : Résumé, Jeux, Rivalités, Records', 'Nouveau : podium du classement, durée réelle comparée à la boîte, tes records personnels'],'1.5.2':['Les messages d’erreur s’affichent aussi quand une fenêtre est ouverte'],'1.5.1':['Ton propre profil n’apparaît plus dans ton cercle d’amis'],'1.5.0':['Rivalités : duel au total et jeu par jeu, avec tous les adversaires, au même endroit', 'Onglet Amis : ton cercle d’amis inscrits, et les joueurs sans compte à part', 'Réglages → « Écrire à l’administrateur » : suggestions, bugs et réclamations, avec réponses et suivi', 'Qui commence ? Tirage au sort et rappel de la règle du jeu au lancement', 'Minuteur de tour réglable dans la feuille de score du jeu'],'1.4.2':['Extensions plus lisibles : grandes vignettes avec photo pour les choisir, photo plus grande dans la fiche du jeu'],'1.4.1':['Photo pour chaque extension'],'1.4.0':['Extensions : rattachées à leur jeu, elles peuvent changer les joueurs, la durée, les modes et ajouter des lignes de score', 'On coche les extensions utilisées au lancement de la feuille ou en notant une partie', 'L’assistant propose aussi les jeux jouables grâce à une extension'],'1.3.2':['Quand la limite de points est atteinte, la feuille ne propose plus de manche supplémentaire'],'1.3.1':['Une feuille en cours reste disponible pour les autres joueurs jusqu’à la fin de la partie, même sur plusieurs soirées'],'1.3.0':['Feuille en cours : si le téléphone de celui qui la tient s’éteint, un autre joueur peut la reprendre', 'Classement Elo, global et sur chaque fiche de jeu', 'Bilan du mois et de l’année dans les statistiques, avec un rappel sur l’accueil', 'Commentaires sur les parties, avec une notification pour les autres joueurs'],'1.2.1':['Feuilles par catégories : couleur de la feuille et une ligne sur deux en couleur'],'1.2.0':['Départage par un autre élément qui ne compte pas dans le total (ex. les pièces dans Château Combo) ; si l’égalité persiste, la victoire est partagée'],'1.1.8':['Icônes dessinées : tous les dessins sont téléchargés une seule fois puis gardés, au lieu d’un téléchargement par icône qui finissait par être bloqué'],'1.1.7':['Diagnostic affiché si des icônes ne se chargent pas'],'1.1.6':['Icônes dessinées : si l’appli ne peut pas les fournir, elles sont chargées depuis un serveur de secours'],'1.1.5':['Affichage des icônes dessinées plus fiable : sélection préchargée, téléchargement à l’affichage, nouveaux essais automatiques'],'1.1.4':['Descriptions de ligne plus longues (300 caractères)'],'1.1.3':['Les dessins d’icônes sont hébergés par l’appli : chargement plus rapide et fiable','Plus de bouton « Ajouter une ligne » sur les feuilles par catégories'],'1.1.2':['En coopération ou chacun pour soi, la feuille n’affiche plus d’équipes'],'1.1.1':['Nombre de joueurs affiché « de 2 à 8 » quand tous les nombres sont possibles','Avec un nombre pair de joueurs, les équipes doivent être égales','Nouvelle icône aussi dans le bandeau d’installation'],'1.1.0':['Nouvelle icône : une étagère remplie de jeux'],'1.0.0':['Numéro de version et proposition de mise à jour quand une nouvelle version est prête','Modes de jeu par nombre de joueurs : un contre un, chacun pour soi, en coopération, en équipes','Critères du profil de jeu à choisir parmi une liste plus large','Lignes de score qui ajoutent ou retirent des points, avec un bouton ± sur le pavé']};
+const APPV='1.9.3';
+const CHANGES={'1.9.3':['Flip 7 : le bouton « Commencer la partie » lance bien la partie'],'1.9.2':['Flip 7 conforme à la règle française : noms officiels (Stop, Trois à la suite, Seconde Chance), action tirée pendant un Trois à la suite appliquée après les 3 cartes (vers un autre joueur en cas de saut), égalité à 200 points départagée par une manche de plus'],'1.9.1':['Flip 7 : le Gel vise forcément un autre joueur (sauf s’il ne reste que toi), et un Pioche 3 tiré pendant un Pioche 3 va à quelqu’un d’autre'],'1.9.0':['Flip 7 : partie d’entraînement contre des robots (réservée à l’administrateur pour le moment)'],'1.8.0':['Filtre « Seulement ceux que je n’ai pas » dans les autres jeux, plus de mention « à moi » dans Mes jeux, accueil qui s’adapte au moment de la journée, phrases neutres et champ genre retiré'],'1.7.2':["Détail de l'erreur affiché quand le partage ne démarre pas"],'1.7.1':["Icône d'application plus colorée (bleu nuit et terracotta)"],'1.7.0':["Nouvelle icône d'application : carte, pièce et dé, façon 7 Wonders et Zenith"],'1.6.4':['Une fiche en cours de saisie ne se ferme plus en touchant à côté ; le bouton retour demande de confirmer'],'1.6.3':['Remplissage automatique : message clair quand le crédit Gemini est épuisé'],'1.6.2':['L’administrateur ne voit plus « Écrire à l’administrateur » dans ses réglages'],'1.6.1':['Statistiques → Jeux : nouveau radar « Là où tu es le plus à l’aise », le taux de victoire selon les caractéristiques des jeux (stratégie, chance, interaction…)'],'1.6.0':['Nouvelle charte « tapis de jeu » : cartes en relief, titres plus marqués', 'Réglages → Apparence : 6 couleurs au choix, chacune en version claire et sombre', 'Statistiques repensées : une seule période (mois, année ou tout) et 4 sections : Résumé, Jeux, Rivalités, Records', 'Nouveau : podium du classement, durée réelle comparée à la boîte, tes records personnels'],'1.5.2':['Les messages d’erreur s’affichent aussi quand une fenêtre est ouverte'],'1.5.1':['Ton propre profil n’apparaît plus dans ton cercle d’amis'],'1.5.0':['Rivalités : duel au total et jeu par jeu, avec tous les adversaires, au même endroit', 'Onglet Amis : ton cercle d’amis inscrits, et les joueurs sans compte à part', 'Réglages → « Écrire à l’administrateur » : suggestions, bugs et réclamations, avec réponses et suivi', 'Qui commence ? Tirage au sort et rappel de la règle du jeu au lancement', 'Minuteur de tour réglable dans la feuille de score du jeu'],'1.4.2':['Extensions plus lisibles : grandes vignettes avec photo pour les choisir, photo plus grande dans la fiche du jeu'],'1.4.1':['Photo pour chaque extension'],'1.4.0':['Extensions : rattachées à leur jeu, elles peuvent changer les joueurs, la durée, les modes et ajouter des lignes de score', 'On coche les extensions utilisées au lancement de la feuille ou en notant une partie', 'L’assistant propose aussi les jeux jouables grâce à une extension'],'1.3.2':['Quand la limite de points est atteinte, la feuille ne propose plus de manche supplémentaire'],'1.3.1':['Une feuille en cours reste disponible pour les autres joueurs jusqu’à la fin de la partie, même sur plusieurs soirées'],'1.3.0':['Feuille en cours : si le téléphone de celui qui la tient s’éteint, un autre joueur peut la reprendre', 'Classement Elo, global et sur chaque fiche de jeu', 'Bilan du mois et de l’année dans les statistiques, avec un rappel sur l’accueil', 'Commentaires sur les parties, avec une notification pour les autres joueurs'],'1.2.1':['Feuilles par catégories : couleur de la feuille et une ligne sur deux en couleur'],'1.2.0':['Départage par un autre élément qui ne compte pas dans le total (ex. les pièces dans Château Combo) ; si l’égalité persiste, la victoire est partagée'],'1.1.8':['Icônes dessinées : tous les dessins sont téléchargés une seule fois puis gardés, au lieu d’un téléchargement par icône qui finissait par être bloqué'],'1.1.7':['Diagnostic affiché si des icônes ne se chargent pas'],'1.1.6':['Icônes dessinées : si l’appli ne peut pas les fournir, elles sont chargées depuis un serveur de secours'],'1.1.5':['Affichage des icônes dessinées plus fiable : sélection préchargée, téléchargement à l’affichage, nouveaux essais automatiques'],'1.1.4':['Descriptions de ligne plus longues (300 caractères)'],'1.1.3':['Les dessins d’icônes sont hébergés par l’appli : chargement plus rapide et fiable','Plus de bouton « Ajouter une ligne » sur les feuilles par catégories'],'1.1.2':['En coopération ou chacun pour soi, la feuille n’affiche plus d’équipes'],'1.1.1':['Nombre de joueurs affiché « de 2 à 8 » quand tous les nombres sont possibles','Avec un nombre pair de joueurs, les équipes doivent être égales','Nouvelle icône aussi dans le bandeau d’installation'],'1.1.0':['Nouvelle icône : une étagère remplie de jeux'],'1.0.0':['Numéro de version et proposition de mise à jour quand une nouvelle version est prête','Modes de jeu par nombre de joueurs : un contre un, chacun pour soi, en coopération, en équipes','Critères du profil de jeu à choisir parmi une liste plus large','Lignes de score qui ajoutent ou retirent des points, avec un bouton ± sur le pavé']};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -2514,87 +2514,6 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;INSTALLED=fa
 addEventListener('appinstalled',()=>{BIP=null;INSTALLED=true;instBanner()});
 (async()=>{try{if(navigator.getInstalledRelatedApps){const a=await navigator.getInstalledRelatedApps();if(a&&a.length){INSTALLED=true}}}catch(e){}instBanner()})();
 
-/* ---------- démarrage ---------- */
-let user=null,unsubs=[],FB=null;
-const AUTHERR={'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/invalid-email':'Adresse e-mail invalide.','auth/missing-password':'Indique un mot de passe.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d’essais, patiente quelques minutes.','auth/operation-not-allowed':'La connexion par e-mail n’est pas activée dans Firebase (voir le guide).'};
-function renderAuth(msg){
- main.innerHTML=`<div class="auth"><div><h2>Connexion</h2><p class="hint" style="margin-top:6px">Tes jeux, joueurs et parties sont enregistrés sur ton compte et synchronisés entre tes appareils.</p></div>
- <form id="authForm"><label class="f">E-mail<input name="email" type="email" autocomplete="email" required></label><label class="f">Mot de passe<input name="pw" type="password" autocomplete="current-password"></label>
- <div class="row"><button class="btn" type="submit">Se connecter</button><button class="btn sec" type="button" data-act="signup">Créer mon compte</button></div>
- <div><button class="link" type="button" data-act="resetpw">Mot de passe oublié</button></div><p id="authMsg" class="hint" role="alert"></p></form></div>`;
- if(msg)$('#authMsg').textContent=msg;
- {let c='';try{c=localStorage.getItem('ludo-invite')||''}catch(e){}if(c)$('#authForm').insertAdjacentHTML('beforebegin','<p class="note" style="margin:0">Tu as reçu une invitation. Crée ton compte (ou connecte-toi) pour rejoindre la ludothèque de ton ami.</p>')}
-}
-async function authAct(kind){
- const f=$('#authForm');if(!f||!FB)return;const email=f.elements.email.value.trim(),pw=f.elements.pw.value,m=$('#authMsg');
- if(!email){m.textContent='Indique ton e-mail.';return}
- m.textContent='Un instant…';
- try{
-  if(kind==='reset'){await FB.reset(email);m.textContent='E-mail de réinitialisation envoyé (regarde aussi dans les spams).';return}
-  if(kind==='signup')await FB.signUp(email,pw);else await FB.signIn(email,pw);
- }catch(e){m.textContent=AUTHERR[e&&e.code]||'Connexion impossible ('+String(e&&e.code||'erreur')+').'}
-}
-function subscribeAll(remote){
- const ready=new Set();let timedOut=false;
- const tm=remote?setTimeout(()=>{timedOut=true;note(navigator.onLine?'Chargement de tes données… si rien n’apparaît, vérifie ta connexion.':'Hors ligne : tu peux continuer, tout sera synchronisé au retour du réseau.')},15000):0;
- const cols=['games','plays','friends','config',...(store.shared?['ext','gref','pend','reqs','cat','notifs','sugg','rates','live','fb']:[])];
- for(const c of cols){
-  const u=store.sub(c,(rows,meta)=>{S[c]=rows.filter(r=>r&&typeof r.id==='string');if(c==='notifs')notifHook(S.notifs);if(c==='live')liveHook();if(c==='fb'){const v=pkd.open&&pkd.querySelector('[data-act=fbReply]');if(v&&!(pkd.querySelector('#fbre')||{}).value)fbView(v.dataset.id)}if(c==='games'||c==='gref'){RAWG[c]=S[c]}if(['games','gref','cat'].includes(c))catSync();if(remote){ready.add(c);if(ready.size===cols.length){clearTimeout(tm);if(timedOut)note('')}}render()},
-   e=>{clearTimeout(tm);note(String(e&&e.code).includes('permission')?'Accès refusé par la base : vérifie les règles Firestore (voir le guide).':'La connexion aux données a été interrompue. Recharge l’application.')});
-  if(typeof u==='function')unsubs.push(u);
- }
-}
-const fbReady=()=>new Promise(r=>{if(window.LUDO_FB!==undefined)return r(window.LUDO_FB);let done=false;const fin=()=>{if(!done){done=true;r(window.LUDO_FB||null)}};addEventListener('ludo-fb',fin,{once:true});setTimeout(fin,15000)});
-async function init(){applyPal(curPal());
- {const q=new URLSearchParams(location.search).get('invite');if(q){try{localStorage.setItem('ludo-invite',q.toUpperCase())}catch(e){}history.replaceState(null,'',location.pathname+location.hash)}}
- const configured=!!((window.LUDO_FIREBASE||{}).apiKey&&!/A_REMPLIR/.test(String(window.LUDO_FIREBASE.apiKey)));
- if(configured){document.body.classList.add('locked');main.innerHTML=LOADER('Chargement…')}
- FB=configured?await fbReady():null;
- if(!FB){
-  document.body.classList.remove('locked');route();store=localStore();
-  note(configured?'Mode local : impossible de joindre Firebase (pas de réseau ?). Les données restent sur cet appareil.':'Mode local : Firebase n’est pas encore configuré (fichier config.js). Les données restent sur cet appareil.');
-  subscribeAll(false);return;
- }
- if(FB.aiEnabled)ask={json:(p,o)=>FB.askJSON(p,o)};
- FB.onAuth(async u=>{
-  user=u;unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];
-  if(store&&store.api)try{store.api.stop()}catch(_){}
-  S.games=[];S.plays=[];S.friends=[];S.config=[];S.ext=[];S.gref=[];S.pend=[];S.reqs=[];S.cat=[];S.notifs=[];S.sugg=[];S.rates=[];NSEEN=null;SUGG=null;SH=null;closeDlg();note('');
-  if(!u){store=null;document.body.classList.add('locked');renderAuth();return}
-  const onErr=e=>toast(errMsg(e));
-  const legacyStore=()=>{const raw=FB.store(u.uid);store={sub:raw.sub,set:(c,id,d)=>raw.set(c,id,d,onErr),del:(c,id)=>raw.del(c,id,onErr)};document.body.classList.remove('locked');route();subscribeAll(true)};
-  if(!FB.shared)return legacyStore();
-  const sh=FB.shared(u.uid,u.email);store=null;document.body.classList.add('locked');main.innerHTML=LOADER('Chargement de ta ludothèque…');
-  let st;
-  try{st=await sh.start()}catch(e){
-   console.warn('partage',e);const c=String(e&&e.code||'');
-   if(c==='blocked'){main.innerHTML=`<div class="auth"><h2>Compte bloqué</h2><p class="hint">Ton compte a été bloqué par l’administrateur de l’application.</p><button class="btn sec" data-act="logout">Se déconnecter</button></div>`;return}
-   if(c.includes('permission')){legacyStore();note(`Le partage entre amis attend la mise à jour des règles Firestore (voir le guide). En attendant, ta ludothèque fonctionne comme avant. Détail : ${String(e.step||'démarrage').replace(/[<>&]/g,'')} · ${c} · ${String(u.email||'?').replace(/[<>&]/g,'')} · ${u.uid.slice(0,6)}`);return}
-   main.innerHTML=`<div class="auth"><h2>Connexion nécessaire</h2><p class="hint">${c.includes('unavailable')?'Le premier chargement de ta ludothèque demande une connexion internet.':'Impossible de charger ta ludothèque.'} Vérifie ta connexion puis réessaie.</p><button class="btn" onclick="location.reload()">Réessayer</button></div>`;return}
-  if(user!==u)return;
-  if(st==='onboard'){OB={inv:null,pick:'',err:''};store={shared:true,api:sh,sub(){},set:async()=>{},del:async()=>{}};return renderOnboard(sh)}
-  startShared(sh);
- });
- addEventListener('offline',()=>note('Hors ligne : tu peux continuer, tout sera synchronisé au retour du réseau.'));
- addEventListener('online',()=>note(''));
-}
-init();
-}
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-/* ---------- versions : détection d'une mise à jour et nouveautés ---------- */
-{
- const APPV=document.documentElement.dataset.appv;
- const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
- let shown='';
- const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.version||vcmp(j.version,APPV)<=0||shown===j.version)return;shown=j.version;
-  let b=document.getElementById('updb');if(!b){b=document.createElement('div');b.id='updb';b.setAttribute('role','region');b.setAttribute('aria-label','Mise à jour');document.body.appendChild(b)}
-  b.innerHTML=`<img src="icon-192.png?v=1.7.1" alt=""><span class="lt"><b>Nouvelle version ${String(j.version).replace(/[<>&"]/g,'')}</b><span>Des nouveautés et corrections sont prêtes.</span></span><button class="btn" id="updgo">Mettre à jour</button><button class="x" id="updx" aria-label="Plus tard">✕</button>`;
-  b.querySelector('#updgo').onclick=async()=>{b.querySelector('#updgo').textContent='…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()};
-  b.querySelector('#updx').onclick=()=>b.remove()}).catch(()=>{});
- addEventListener('load',()=>setTimeout(check,4000));
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
- setInterval(check,30*60*1000);
-}
 /* ---------- Flip 7 : partie d'entraînement contre des robots ---------- */
 const F7=(()=>{
  const COL=['#EA207D','#8E8884','#D2DB2C','#EA4F6B','#3FB8BA','#3DB251','#B754A1','#D97F7C','#8DC85A','#F59527','#EB2228','#3F77C8','#625A60'];
@@ -2748,6 +2667,87 @@ const F7=(()=>{
  }
  return {open,close,start,_state:()=>G,_rs:rs};
 })();
+/* ---------- démarrage ---------- */
+let user=null,unsubs=[],FB=null;
+const AUTHERR={'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/invalid-email':'Adresse e-mail invalide.','auth/missing-password':'Indique un mot de passe.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d’essais, patiente quelques minutes.','auth/operation-not-allowed':'La connexion par e-mail n’est pas activée dans Firebase (voir le guide).'};
+function renderAuth(msg){
+ main.innerHTML=`<div class="auth"><div><h2>Connexion</h2><p class="hint" style="margin-top:6px">Tes jeux, joueurs et parties sont enregistrés sur ton compte et synchronisés entre tes appareils.</p></div>
+ <form id="authForm"><label class="f">E-mail<input name="email" type="email" autocomplete="email" required></label><label class="f">Mot de passe<input name="pw" type="password" autocomplete="current-password"></label>
+ <div class="row"><button class="btn" type="submit">Se connecter</button><button class="btn sec" type="button" data-act="signup">Créer mon compte</button></div>
+ <div><button class="link" type="button" data-act="resetpw">Mot de passe oublié</button></div><p id="authMsg" class="hint" role="alert"></p></form></div>`;
+ if(msg)$('#authMsg').textContent=msg;
+ {let c='';try{c=localStorage.getItem('ludo-invite')||''}catch(e){}if(c)$('#authForm').insertAdjacentHTML('beforebegin','<p class="note" style="margin:0">Tu as reçu une invitation. Crée ton compte (ou connecte-toi) pour rejoindre la ludothèque de ton ami.</p>')}
+}
+async function authAct(kind){
+ const f=$('#authForm');if(!f||!FB)return;const email=f.elements.email.value.trim(),pw=f.elements.pw.value,m=$('#authMsg');
+ if(!email){m.textContent='Indique ton e-mail.';return}
+ m.textContent='Un instant…';
+ try{
+  if(kind==='reset'){await FB.reset(email);m.textContent='E-mail de réinitialisation envoyé (regarde aussi dans les spams).';return}
+  if(kind==='signup')await FB.signUp(email,pw);else await FB.signIn(email,pw);
+ }catch(e){m.textContent=AUTHERR[e&&e.code]||'Connexion impossible ('+String(e&&e.code||'erreur')+').'}
+}
+function subscribeAll(remote){
+ const ready=new Set();let timedOut=false;
+ const tm=remote?setTimeout(()=>{timedOut=true;note(navigator.onLine?'Chargement de tes données… si rien n’apparaît, vérifie ta connexion.':'Hors ligne : tu peux continuer, tout sera synchronisé au retour du réseau.')},15000):0;
+ const cols=['games','plays','friends','config',...(store.shared?['ext','gref','pend','reqs','cat','notifs','sugg','rates','live','fb']:[])];
+ for(const c of cols){
+  const u=store.sub(c,(rows,meta)=>{S[c]=rows.filter(r=>r&&typeof r.id==='string');if(c==='notifs')notifHook(S.notifs);if(c==='live')liveHook();if(c==='fb'){const v=pkd.open&&pkd.querySelector('[data-act=fbReply]');if(v&&!(pkd.querySelector('#fbre')||{}).value)fbView(v.dataset.id)}if(c==='games'||c==='gref'){RAWG[c]=S[c]}if(['games','gref','cat'].includes(c))catSync();if(remote){ready.add(c);if(ready.size===cols.length){clearTimeout(tm);if(timedOut)note('')}}render()},
+   e=>{clearTimeout(tm);note(String(e&&e.code).includes('permission')?'Accès refusé par la base : vérifie les règles Firestore (voir le guide).':'La connexion aux données a été interrompue. Recharge l’application.')});
+  if(typeof u==='function')unsubs.push(u);
+ }
+}
+const fbReady=()=>new Promise(r=>{if(window.LUDO_FB!==undefined)return r(window.LUDO_FB);let done=false;const fin=()=>{if(!done){done=true;r(window.LUDO_FB||null)}};addEventListener('ludo-fb',fin,{once:true});setTimeout(fin,15000)});
+async function init(){applyPal(curPal());
+ {const q=new URLSearchParams(location.search).get('invite');if(q){try{localStorage.setItem('ludo-invite',q.toUpperCase())}catch(e){}history.replaceState(null,'',location.pathname+location.hash)}}
+ const configured=!!((window.LUDO_FIREBASE||{}).apiKey&&!/A_REMPLIR/.test(String(window.LUDO_FIREBASE.apiKey)));
+ if(configured){document.body.classList.add('locked');main.innerHTML=LOADER('Chargement…')}
+ FB=configured?await fbReady():null;
+ if(!FB){
+  document.body.classList.remove('locked');route();store=localStore();
+  note(configured?'Mode local : impossible de joindre Firebase (pas de réseau ?). Les données restent sur cet appareil.':'Mode local : Firebase n’est pas encore configuré (fichier config.js). Les données restent sur cet appareil.');
+  subscribeAll(false);return;
+ }
+ if(FB.aiEnabled)ask={json:(p,o)=>FB.askJSON(p,o)};
+ FB.onAuth(async u=>{
+  user=u;unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];
+  if(store&&store.api)try{store.api.stop()}catch(_){}
+  S.games=[];S.plays=[];S.friends=[];S.config=[];S.ext=[];S.gref=[];S.pend=[];S.reqs=[];S.cat=[];S.notifs=[];S.sugg=[];S.rates=[];NSEEN=null;SUGG=null;SH=null;closeDlg();note('');
+  if(!u){store=null;document.body.classList.add('locked');renderAuth();return}
+  const onErr=e=>toast(errMsg(e));
+  const legacyStore=()=>{const raw=FB.store(u.uid);store={sub:raw.sub,set:(c,id,d)=>raw.set(c,id,d,onErr),del:(c,id)=>raw.del(c,id,onErr)};document.body.classList.remove('locked');route();subscribeAll(true)};
+  if(!FB.shared)return legacyStore();
+  const sh=FB.shared(u.uid,u.email);store=null;document.body.classList.add('locked');main.innerHTML=LOADER('Chargement de ta ludothèque…');
+  let st;
+  try{st=await sh.start()}catch(e){
+   console.warn('partage',e);const c=String(e&&e.code||'');
+   if(c==='blocked'){main.innerHTML=`<div class="auth"><h2>Compte bloqué</h2><p class="hint">Ton compte a été bloqué par l’administrateur de l’application.</p><button class="btn sec" data-act="logout">Se déconnecter</button></div>`;return}
+   if(c.includes('permission')){legacyStore();note(`Le partage entre amis attend la mise à jour des règles Firestore (voir le guide). En attendant, ta ludothèque fonctionne comme avant. Détail : ${String(e.step||'démarrage').replace(/[<>&]/g,'')} · ${c} · ${String(u.email||'?').replace(/[<>&]/g,'')} · ${u.uid.slice(0,6)}`);return}
+   main.innerHTML=`<div class="auth"><h2>Connexion nécessaire</h2><p class="hint">${c.includes('unavailable')?'Le premier chargement de ta ludothèque demande une connexion internet.':'Impossible de charger ta ludothèque.'} Vérifie ta connexion puis réessaie.</p><button class="btn" onclick="location.reload()">Réessayer</button></div>`;return}
+  if(user!==u)return;
+  if(st==='onboard'){OB={inv:null,pick:'',err:''};store={shared:true,api:sh,sub(){},set:async()=>{},del:async()=>{}};return renderOnboard(sh)}
+  startShared(sh);
+ });
+ addEventListener('offline',()=>note('Hors ligne : tu peux continuer, tout sera synchronisé au retour du réseau.'));
+ addEventListener('online',()=>note(''));
+}
+init();
+}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* ---------- versions : détection d'une mise à jour et nouveautés ---------- */
+{
+ const APPV=document.documentElement.dataset.appv;
+ const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
+ let shown='';
+ const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.version||vcmp(j.version,APPV)<=0||shown===j.version)return;shown=j.version;
+  let b=document.getElementById('updb');if(!b){b=document.createElement('div');b.id='updb';b.setAttribute('role','region');b.setAttribute('aria-label','Mise à jour');document.body.appendChild(b)}
+  b.innerHTML=`<img src="icon-192.png?v=1.7.1" alt=""><span class="lt"><b>Nouvelle version ${String(j.version).replace(/[<>&"]/g,'')}</b><span>Des nouveautés et corrections sont prêtes.</span></span><button class="btn" id="updgo">Mettre à jour</button><button class="x" id="updx" aria-label="Plus tard">✕</button>`;
+  b.querySelector('#updgo').onclick=async()=>{b.querySelector('#updgo').textContent='…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()};
+  b.querySelector('#updx').onclick=()=>b.remove()}).catch(()=>{});
+ addEventListener('load',()=>setTimeout(check,4000));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+ setInterval(check,30*60*1000);
+}
 </script>
 </body>
 </html>

@@ -319,6 +319,16 @@ test('saisie-protegee', async ({ ok }) => {
 });
 
 /* ---------- moteur ---------- */
+test('flip7', async ({ ok }) => {
+  const g = S.games[0]; g.name = 'Flip 7'; gameDetail(g.id); await W(300);
+  const b = Q('[data-act=f7Open]'); ok(b, 'bouton présent pour l’administrateur'); b.click(); await W(400);
+  ok(Q('.f7 [data-f7=go]'), 'écran de préparation affiché');
+  Q('.f7 [data-f7=go]').click(); await W(4000);
+  const G = F7._state(); ok(G && G.round >= 1, 'partie lancée');
+  ok(Q('.f7 .f7band'), 'tapis affiché');
+  F7.close();
+}, { user: ADMIN });
+
 (() => {
   const t = TESTS[window.TEST_ONLY] || { fn: async () => { throw new Error('test inconnu'); }, opt: {} };
   if (t.opt.user) window.START_USER = t.opt.user;
