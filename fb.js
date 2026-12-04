@@ -257,9 +257,10 @@ function makeShared(FS, db, uid, email) {
           if (d && d.v === 2 && d.pid) { pid = d.pid; circle = d.circle || {}; }
           else if (!server) throw { code: 'unavailable' };
           else {
-            const L = await legacy();
+            const why = d ? 'profil sans partage' : 'profil introuvable';
+            let L; try { L = await legacy(); } catch (e) { e.step = 'lecture anciennes données, ' + why; throw e; }
             if (!L.games.length && !L.plays.length && !L.friends.length) return 'onboard';
-            await migrate(L); pid = uid;
+            try { await migrate(L); } catch (e) { e.step = 'migration, ' + why; throw e; } pid = uid;
           }
           started = true; run(); return 'ready';
         },

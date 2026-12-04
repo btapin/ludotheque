@@ -53,7 +53,7 @@ async function init(){applyPal(curPal());
   try{st=await sh.start()}catch(e){
    console.warn('partage',e);const c=String(e&&e.code||'');
    if(c==='blocked'){main.innerHTML=`<div class="auth"><h2>Compte bloqué</h2><p class="hint">Ton compte a été bloqué par l’administrateur de l’application.</p><button class="btn sec" data-act="logout">Se déconnecter</button></div>`;return}
-   if(c.includes('permission')){legacyStore();note('Le partage entre amis attend la mise à jour des règles Firestore (voir le guide). En attendant, ta ludothèque fonctionne comme avant.');return}
+   if(c.includes('permission')){legacyStore();note(`Le partage entre amis attend la mise à jour des règles Firestore (voir le guide). En attendant, ta ludothèque fonctionne comme avant. Détail : ${String(e.step||'démarrage').replace(/[<>&]/g,'')} · ${c} · ${String(u.email||'?').replace(/[<>&]/g,'')} · ${u.uid.slice(0,6)}`);return}
    main.innerHTML=`<div class="auth"><h2>Connexion nécessaire</h2><p class="hint">${c.includes('unavailable')?'Le premier chargement de ta ludothèque demande une connexion internet.':'Impossible de charger ta ludothèque.'} Vérifie ta connexion puis réessaie.</p><button class="btn" onclick="location.reload()">Réessayer</button></div>`;return}
   if(user!==u)return;
   if(st==='onboard'){OB={inv:null,pick:'',err:''};store={shared:true,api:sh,sub(){},set:async()=>{},del:async()=>{}};return renderOnboard(sh)}
