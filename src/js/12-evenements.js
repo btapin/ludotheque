@@ -296,8 +296,8 @@ function instBanner(){
  if(!show){if(b)b.remove();return}
  if(!b){b=document.createElement('div');b.id='instb';b.setAttribute('role','region');b.setAttribute('aria-label','Installer l’application');document.body.appendChild(b)}
  b.innerHTML=INSTALLED
-  ?`<img src="icon-192.png?v=1.1.1" alt=""><span class="lt"><b>L’application est installée</b><span>Ouvre-la depuis ton écran d’accueil pour une utilisation plein écran.</span></span><button class="x" data-act="instOff" aria-label="Fermer">${ICON('x')}</button>`
-  :`<img src="icon-192.png?v=1.1.1" alt=""><span class="lt"><b>Installer l’application ?</b><span>Ludothèque sur ton écran d’accueil, comme une vraie appli.</span></span><button class="btn" data-act="instGo">Installer</button><button class="x" data-act="instOff" aria-label="Ne plus proposer">${ICON('x')}</button>`;
+  ?`<img src="icon-192.png?v=1.7.0" alt=""><span class="lt"><b>L’application est installée</b><span>Ouvre-la depuis ton écran d’accueil pour une utilisation plein écran.</span></span><button class="x" data-act="instOff" aria-label="Fermer">${ICON('x')}</button>`
+  :`<img src="icon-192.png?v=1.7.0" alt=""><span class="lt"><b>Installer l’application ?</b><span>Ludothèque sur ton écran d’accueil, comme une vraie appli.</span></span><button class="btn" data-act="instGo">Installer</button><button class="x" data-act="instOff" aria-label="Ne plus proposer">${ICON('x')}</button>`;
 }
 async function instGo(){
  if(BIP){BIP.prompt();try{const r=await BIP.userChoice;if(r&&r.outcome==='accepted'){BIP=null;instBanner()}}catch(e){}return}
