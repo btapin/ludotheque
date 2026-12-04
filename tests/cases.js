@@ -309,6 +309,15 @@ test('radar-caracteristiques', async ({ ok }) => {
   ok(main.textContent.includes('Point fort'), 'liste avec point fort');
 });
 
+test('saisie-protegee', async ({ ok }) => {
+  location.hash = 'jeux'; await W(300); gameForm(null); await W(300);
+  dlg.dispatchEvent(new MouseEvent('click', { bubbles: true })); await W(150);
+  ok(dlg.open, 'un appui à côté ne ferme pas le formulaire');
+  dlg.dispatchEvent(new Event('cancel', { cancelable: true })); await W(100);
+  ok(dlg.open, 'le premier retour ne ferme pas');
+  location.hash = 'stats'; await W(200); closeDlg();
+});
+
 /* ---------- moteur ---------- */
 (() => {
   const t = TESTS[window.TEST_ONLY] || { fn: async () => { throw new Error('test inconnu'); }, opt: {} };

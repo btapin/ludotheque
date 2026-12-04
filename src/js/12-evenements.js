@@ -267,8 +267,13 @@ document.addEventListener('submit',async e=>{
  else if(f.id==='nfForm'&&SHR()&&/^\s*@/.test(UI.nf)){const p=await SHR().findHandle(UI.nf);if(!p)return toast('Aucun joueur avec ce pseudo');if(p.id===SHR().pid)return toast('C’est toi !');if(S.friends.some(f=>f.id===p.id))return toast(p.name+' fait déjà partie de tes joueurs');if(S.pend.some(f=>f.id===p.id))return toast('Demande déjà envoyée');UI.nf='';await addPerson(p.id);render(true)}
  else if(f.id==='nfForm'){const id=await newFriend(UI.nf);if(id){UI.nf='';render();toast(pName(id)+' fait partie de tes joueurs')}}
 });
-dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg()});
-pkd.addEventListener('click',e=>{if(e.target===pkd)closePk()});
+// Un formulaire en cours de saisie ne se ferme pas par erreur : un appui à côté ne fait rien,
+// et le bouton retour demande une confirmation (deuxième appui dans les 3 secondes).
+const hasForm=d=>!!d.querySelector(d===pkd?'#exn,#fbtx':'form');
+let leaveAt=0;
+dlg.addEventListener('click',e=>{if(e.target!==dlg)return;if(hasForm(dlg))return toast('Touche × ou Annuler pour fermer');closeDlg()});
+pkd.addEventListener('click',e=>{if(e.target!==pkd)return;if(hasForm(pkd))return;closePk()});
+[dlg,pkd].forEach(d=>d.addEventListener('cancel',e=>{if(!hasForm(d))return;if(Date.now()-leaveAt<3000){leaveAt=0;return}e.preventDefault();leaveAt=Date.now();toast('Encore une fois pour quitter sans enregistrer')}));
 pkd.addEventListener('close',()=>{if(ctx.kind==='friend')refreshAvBtn()});
 dlg.addEventListener('close',()=>{if(aiCtl){aiCtl.abort();aiCtl=null}if(ctx.kind==='filters')ctx={}});
 let leaveOK=false;
