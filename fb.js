@@ -355,7 +355,7 @@ function makeShared(FS, db, uid, email) {
           raw.plays.set(playId, { ...p, comments: [...(Array.isArray(p.comments) ? p.comments : []), c] }); emit();
           await FS.updateDoc(D('plays', playId), { comments: FS.arrayUnion(c) });
           const me = raw.people.get(pid) || {};
-          for (const o of new Set(p.players || [])) { const u = o !== pid && (raw.people.get(o) || {}).uid; if (u) api.notify(u, 'comment', `${me.name || 'Un ami'} : ${c.text.slice(0, 140)}`, playId); }
+          for (const o of new Set(p.players || [])) { const u = o !== pid && (raw.people.get(o) || {}).uid; if (u) api.notify(u, 'comment', `${me.name || 'Quelqu’un'} : ${c.text.slice(0, 140)}`, playId); }
         },
         async uncomment(playId, at) {
           const p = raw.plays.get(playId); if (!p) return;

@@ -106,7 +106,7 @@ function statsOver(P,who,per){
   ${fav?stLine(thumb(gById(fav[0])||{name:'?'},'xs'),'Jeu le plus joué',esc(gName(fav[0])),plural(fav[1],'partie'),det(gName(fav[0]),dPlays(P.filter(p=>p.gameId===fav[0])))):''}
   ${champ?stLine(av(champ[0],'md'),'Le plus de victoires',esc(whoCap(champ[0])),plural(champ[1].wc,'victoire'),det('Victoires '+deWho(champ[0]),dPlays(wonBy(P,champ[0])))):''}
   ${mate?stLine(av(mate[0],'md'),'Partenaire de jeu n° 1',esc(whoCap(mate[0])),plural(mate[1],'partie')):''}
-  ${nem?stLine(av(nem[0],'md'),'Némésis : '+(who==='me'?'te':agr(who,'le','la','le ou la'))+' bat le plus',esc(whoCap(nem[0])),plural(nem[1].them,'défaite')):''}
+  ${nem?stLine(av(nem[0],'md'),(who==='me'?'Némésis : te bat le plus':'Némésis : gagne le plus souvent contre '+esc(pName(who))),esc(whoCap(nem[0])),plural(nem[1].them,'défaite')):''}
   ${vic?stLine(av(vic[0],'md'),'Victime préférée',esc(whoCap(vic[0])),plural(vic[1].me,'victoire')):''}
   ${long?stLine(thumb(gById(long.gameId)||{name:'?'},'xs'),'Plus longue partie',esc(gName(long.gameId)),durTxt(num(long.duration)),det('Plus longue partie',dPlays([long]))):''}
  </div>`);
