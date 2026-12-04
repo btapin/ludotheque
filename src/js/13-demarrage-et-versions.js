@@ -72,7 +72,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
  let shown='';
  const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.version||vcmp(j.version,APPV)<=0||shown===j.version)return;shown=j.version;
   let b=document.getElementById('updb');if(!b){b=document.createElement('div');b.id='updb';b.setAttribute('role','region');b.setAttribute('aria-label','Mise à jour');document.body.appendChild(b)}
-  b.innerHTML=`<img src="icon-192.png?v=1.7.0" alt=""><span class="lt"><b>Nouvelle version ${String(j.version).replace(/[<>&"]/g,'')}</b><span>Des nouveautés et corrections sont prêtes.</span></span><button class="btn" id="updgo">Mettre à jour</button><button class="x" id="updx" aria-label="Plus tard">✕</button>`;
+  b.innerHTML=`<img src="icon-192.png?v=1.7.1" alt=""><span class="lt"><b>Nouvelle version ${String(j.version).replace(/[<>&"]/g,'')}</b><span>Des nouveautés et corrections sont prêtes.</span></span><button class="btn" id="updgo">Mettre à jour</button><button class="x" id="updx" aria-label="Plus tard">✕</button>`;
   b.querySelector('#updgo').onclick=async()=>{b.querySelector('#updgo').textContent='…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()};
   b.querySelector('#updx').onclick=()=>b.remove()}).catch(()=>{});
  addEventListener('load',()=>setTimeout(check,4000));
