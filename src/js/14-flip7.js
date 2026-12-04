@@ -46,9 +46,12 @@ const F7=(()=>{
   if(inF3){p.pend.push(c);render();return 'ok'}
   return resolveAction(p,c);
  }
- async function resolveAction(p,c){
-  const act=G.P.filter(q=>q.st==='in');
-  if(!act.length){G.disc.push(c);return 'ok'}
+ async function resolveAction(p,c,fromF3){
+  let act=G.P.filter(q=>q.st==='in');
+  // Gel : forcément sur un autre joueur, sauf si on est seul en jeu. Pioche 3 tirée pendant un Pioche 3 : pour quelqu’un d’autre.
+  if(c.v==='freeze'&&act.some(q=>q!==p))act=act.filter(q=>q!==p);
+  if(fromF3&&c.v==='flip3'){act=act.filter(q=>q!==p);if(!act.length)say('Pioche 3 défaussée : personne d’autre en jeu')}
+  if(!act.length){G.disc.push(c);render();return 'ok'}
   p.pend.push(c);render();
   const t=act.length===1?act[0]:await chooseTarget(p,c.v,act);if(!alive())return 'stop';
   p.pend=p.pend.filter(x=>x!==c);G.disc.push(c);
@@ -56,7 +59,7 @@ const F7=(()=>{
   say(`${t.bot?t.name:'Tu'} ${t.bot?'pioche':'pioches'} 3 cartes`);await fx('flip3','Pioche 3 !');
   for(let i=0;i<3&&t.st==='in'&&!G.flip7&&alive();i++){const r=await receive(t,draw(),true);if(r==='flip7'||r==='stop')break}
   const pend=t.pend.splice(0);
-  for(const a of pend){if(!alive())return 'stop';if(G.flip7||t.st!=='in'||!G.P.some(q=>q.st==='in')){G.disc.push(a);continue}await resolveAction(t,a)}
+  for(const a of pend){if(!alive())return 'stop';if(G.flip7||t.st!=='in'||!G.P.some(q=>q.st==='in')){G.disc.push(a);continue}await resolveAction(t,a,true)}
   render();return 'ok';
  }
  async function round(){
