@@ -1,6 +1,6 @@
 // Service worker : l'appli s'ouvre même sans réseau.
 // Version de l'appli (même numéro que version.json et index.html, voir LISEZMOI).
-const VERSION = 'ludo-1.9.3';
+const VERSION = 'ludo-1.9.4';
 const SHELL = ['./', './index.html', './config.js', './fb.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './icon.svg', './icon-maskable-512.png', './emo-fr.js', './ico.js', './ico-pre.js', './f7-dos.svg'];
 const CDN = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'upload.wikimedia.org', 'cdn.jsdelivr.net'];
 
@@ -16,8 +16,9 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin === self.location.origin && url.pathname.endsWith('/version.json')) return; // toujours le réseau
   if (url.origin === self.location.origin) {
-    // Fichiers de l'appli : réseau d'abord (pour recevoir les mises à jour), sinon cache.
-    e.respondWith(fetch(req).then(res => {
+    // Fichiers de l'appli : réseau d'abord, en revalidant toujours le cache du navigateur
+    // (sinon la page d'accueil « / » pouvait rester une heure dans l'ancienne version), sinon cache.
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html'))));
