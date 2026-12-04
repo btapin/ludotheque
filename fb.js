@@ -631,6 +631,7 @@ async function boot() {
     const st = Number(e && e.customErrorData && e.customErrorData.status) || Number((msg.match(/\[(\d{3})\b/) || [])[1]) || 0;
     if (/app.?check|attestation/i.test(msg)) return 'app_check';
     if (st === 404 || /not found|is not supported|unknown model|no longer available/i.test(msg)) return 'model';
+    if (/prepayment credits|prepay/i.test(msg)) return 'no_credits';
     if (st === 429 || /RESOURCE_EXHAUSTED|quota|too many requests/i.test(msg)) return /limit:\s*0\b|limit of 0/i.test(msg) ? 'model' : 'rate_limited';
     if (st === 403 || /has not been used|is disabled|SERVICE_DISABLED|api-not-enabled|PERMISSION_DENIED/i.test(msg)) return 'not_enabled';
     if (/network|failed to fetch|timeout|timed out|aborted/i.test(msg)) return navigator.onLine ? 'model' : 'offline';
