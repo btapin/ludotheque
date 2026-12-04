@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-appv="1.8.0">
+<html lang="fr" data-appv="1.9.0">
 <head>
 <meta charset="utf-8">
 <script>try{var t=localStorage.getItem("ludo-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;var p=localStorage.getItem("ludo-pal");if(p&&p!=="sauge")document.documentElement.dataset.pal=p}catch(e){}</script>
@@ -551,6 +551,60 @@ nav.stabs button[aria-pressed=true]{background:var(--gold);color:var(--goldink);
 .dsc .th{width:110px;height:110px;border-radius:16px;font-size:30px}
 .dsc b{font-size:14px;line-height:1.25}
 .tiles.tt .tile.tap{padding-right:28px}
+/* ---------- Flip 7 ---------- */
+body.f7on{overflow:hidden}
+.f7{--f7bg:light-dark(#EFE9DC,#141C28);--f7sf:light-dark(#FBF6EA,#1F2C40);--f7ink:light-dark(#22302A,#F3EEE3);--f7sub:light-dark(#5D665F,#AEB6C2);--f7line:light-dark(rgba(34,48,42,.13),rgba(255,255,255,.11));--f7pri:light-dark(#2C4A7A,#E0875F);--f7onpri:light-dark(#FBF6EA,#141C28);--f7a:light-dark(#22302A,#2A3A54);--f7gold:#D6A43A;--f7stroke:light-dark(#2B2630,#0E1520);position:fixed;inset:0;z-index:80;background:var(--f7bg);color:var(--f7ink);overflow-y:auto;font-family:Inter,system-ui,sans-serif}
+.f7in{max-width:520px;margin:0 auto;min-height:100%;box-sizing:border-box;padding:calc(12px + env(safe-area-inset-top)) 16px calc(18px + var(--safe-b));display:flex;flex-direction:column;gap:12px}
+.f7top{display:flex;align-items:center;gap:10px}
+.f7x{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;background:var(--f7sf);display:grid;place-items:center;flex:none}.f7x svg{width:20px;height:20px}
+.f7t{flex:1;min-width:0;display:flex;flex-direction:column}.f7t b{font:800 20px var(--hf)}.f7t span{font-size:12px;color:var(--f7sub)}
+.f7speed{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:8px 12px;border-radius:999px;background:var(--f7sf);border:1px solid var(--f7line)}.f7speed[aria-pressed=true]{background:var(--f7ink);color:var(--f7bg)}
+.f7band{background:var(--f7sf);border-radius:16px;padding:11px 14px;display:flex;flex-direction:column;gap:3px;min-height:44px;justify-content:center;transition:background .25s}.f7band b{font-size:16px}.f7band span{font-size:13px;color:var(--f7sub)}
+.f7band.me{background:var(--f7pri);color:var(--f7onpri)}.f7band.me span{color:inherit;opacity:.85}
+.f7opps{display:flex;flex-direction:column;gap:6px}
+.f7opp{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--f7sf);border-radius:14px;border:2px solid transparent;transition:border-color .25s}.f7opp.turn{border-color:var(--f7pri)}
+.f7av{width:34px;height:34px;border-radius:50%;color:#FBF6EA;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.f7oi{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.f7oi>div:first-child{display:flex;gap:8px;align-items:baseline}.f7oi b{font-size:15px}
+[class^=st-]{font-size:12px;font-weight:700;color:var(--f7sub)}.st-bust{color:light-dark(#B4442F,#FF8A73)}.st-stay,.st-frozen{color:light-dark(#3E7B45,#7FD47A)}.st-f7{color:#C08A1E}
+.f7mini{display:flex;gap:3px;flex-wrap:wrap;min-height:30px}
+.f7os{text-align:right;display:flex;flex-direction:column}.f7os b{font:800 18px var(--hf)}.f7os span{font-size:12px;font-weight:600;color:var(--f7sub);min-height:15px}
+.f7mid{display:flex;justify-content:center;gap:24px;padding:2px 0}.f7pile{display:flex;flex-direction:column;align-items:center;gap:6px}.f7pile>span{font-size:12px;color:var(--f7sub);min-height:15px}
+.f7me{background:var(--f7sf);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.f7mh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.f7mh>div:first-child{display:flex;flex-direction:column;gap:2px}.f7mh b{font-size:15px}
+.f7rs{margin-top:4px;font-size:14px}.f7rs b{font:800 22px var(--hf)}
+.f7tot{text-align:right;display:flex;flex-direction:column}.f7tot b{font:800 22px var(--hf)}.f7tot span{font-size:13px;font-weight:600;color:var(--f7sub)}
+.f7line{display:flex;gap:6px;flex-wrap:wrap}
+.f7btns{display:flex;gap:10px;margin-top:auto}
+.f7b1,.f7b2{all:unset;cursor:pointer;box-sizing:border-box;flex:1;height:54px;border-radius:16px;text-align:center;font-weight:800;font-size:16px;display:grid;place-items:center}
+.f7b1{flex:1.3;background:var(--f7pri);color:var(--f7onpri)}.f7b2{background:var(--f7sf);border:1px solid var(--f7line)}
+.f7b1:disabled,.f7b2:disabled{opacity:.4;cursor:default}
+.f7c{box-sizing:border-box;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 2px 0 rgba(0,0,0,.16)}
+.f7c.xs{width:22px;height:30px;border-radius:5px}.f7c.md{width:44px;height:62px}.f7c.lg{width:84px;height:118px;border-radius:13px}
+.f7n{background:var(--f7sf);box-shadow:inset 0 -5px 0 var(--c),inset 0 0 0 2px light-dark(transparent,var(--c)),0 2px 0 rgba(0,0,0,.16)}.f7opp .f7n,.f7me .f7n{background:light-dark(#FFFDF7,#26364F)}
+.f7n.xs{box-shadow:inset 0 -3px 0 var(--c),inset 0 0 0 1px light-dark(transparent,var(--c))}
+.f7n b{font-family:var(--hf);font-weight:800;color:var(--c);-webkit-text-stroke:1px var(--f7stroke);paint-order:stroke fill;line-height:1;font-size:26px}.f7n.xs b{font-size:13px;-webkit-text-stroke:.6px var(--f7stroke)}.f7n.lg b{font-size:56px;-webkit-text-stroke:1.8px var(--f7stroke)}
+.f7m{background:var(--f7gold);color:#22302A}.f7m b{font-family:var(--hf);font-weight:800;font-size:17px}.f7m.xs b{font-size:9px}.f7m.lg b{font-size:34px}
+.f7a{background:var(--f7a);flex-direction:column;gap:3px}.f7a svg{width:22px;height:22px}.f7a.xs svg{width:13px;height:13px}.f7a.lg svg{width:42px;height:42px}.f7a span{font-size:8px;font-weight:700;color:light-dark(#FBF6EA,#F3EEE3);text-align:center;line-height:1.1}.f7a.lg span{font-size:13px;padding:0 6px}
+.f7back{background:linear-gradient(#2C4A7A 0 56%,#E0875F 56% 100%);border:4px solid light-dark(#FBF6EA,#2A3A54);overflow:hidden}.f7back img{width:92%}
+.f7slot{border:2px dashed var(--f7line);box-shadow:none}.f7empty{border:2px dashed var(--f7line);box-shadow:none}
+.f7c.nw{animation:f7in .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes f7in{from{transform:translateY(-36px) rotateY(90deg) scale(.85);opacity:0}to{transform:none;opacity:1}}
+.shake{animation:f7shake .5s}@keyframes f7shake{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.f7fx{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:3;font:800 38px var(--hf);padding:14px 28px;border-radius:22px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:f7pop 1s both;pointer-events:none;white-space:nowrap}
+.f7fx.k-bust{background:#D8302C}.f7fx.k-flip7{background:#D6A43A;color:#22302A;font-size:48px}.f7fx.k-freeze{background:#5E9FD6}.f7fx.k-second{background:#D9607E}.f7fx.k-flip3{background:#E8822E}
+@keyframes f7pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}30%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
+.f7sheet{position:fixed;inset:0;z-index:2;background:rgba(10,14,20,.45);display:flex;align-items:flex-end;justify-content:center}
+.f7sh{width:100%;max-width:520px;box-sizing:border-box;background:var(--f7bg);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + var(--safe-b));display:flex;flex-direction:column;gap:12px;animation:f7up .25s ease-out}
+@keyframes f7up{from{transform:translateY(40px);opacity:0}}
+.f7sh h2{margin:0;font:800 22px var(--hf)}.f7sub{margin:-6px 0 0;color:var(--f7sub);font-size:14px}
+.f7pick{display:flex;flex-direction:column;gap:8px}.f7pick button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--f7sf);min-height:44px}.f7pick .lt{display:flex;flex-direction:column}.f7pick .lt span{font-size:13px;color:var(--f7sub)}
+.f7res{display:flex;flex-direction:column;gap:6px}.f7res>div{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--f7sf)}.f7res>div.win{outline:2px solid var(--f7gold)}
+.f7rk{width:18px;font-weight:800;color:var(--f7sub)}.f7res b:not(.f7rt){flex:1}.f7rl{font-size:13px;color:var(--f7sub)}.f7rt{font:800 20px var(--hf);min-width:40px;text-align:right}
+.f7deck{display:flex;justify-content:center;gap:14px;padding:10px 0}
+.f7seg{display:flex;gap:8px}.f7seg button{all:unset;cursor:pointer;flex:1;height:46px;border-radius:12px;text-align:center;font-weight:800;font-size:17px;background:var(--f7bg);border:1px solid var(--f7line)}.f7seg button[aria-pressed=true]{background:var(--f7ink);color:var(--f7bg)}
+.f7bots{display:flex;flex-direction:column;gap:8px}.f7bots>div{display:flex;align-items:center;gap:10px}.f7bots span:last-child{font-size:13px;color:var(--f7sub)}
+.f7rules p{margin:0;font-size:14px;line-height:1.5;color:var(--f7sub)}
+@media (prefers-reduced-motion:reduce){.f7 *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -602,11 +656,11 @@ nav.stabs button[aria-pressed=true]{background:var(--gold);color:var(--goldink);
 <dialog id="pk"></dialog>
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
-<script type="module" src="fb.js?v=1.8.0"></script>
+<script type="module" src="fb.js?v=1.9.0"></script>
 <script>
 {
-const APPV='1.8.0';
-const CHANGES={'1.8.0':['Filtre « Seulement ceux que je n’ai pas » dans les autres jeux, plus de mention « à moi » dans Mes jeux, accueil qui s’adapte au moment de la journée, phrases neutres et champ genre retiré'],'1.7.2':["Détail de l'erreur affiché quand le partage ne démarre pas"],'1.7.1':["Icône d'application plus colorée (bleu nuit et terracotta)"],'1.7.0':["Nouvelle icône d'application : carte, pièce et dé, façon 7 Wonders et Zenith"],'1.6.4':['Une fiche en cours de saisie ne se ferme plus en touchant à côté ; le bouton retour demande de confirmer'],'1.6.3':['Remplissage automatique : message clair quand le crédit Gemini est épuisé'],'1.6.2':['L’administrateur ne voit plus « Écrire à l’administrateur » dans ses réglages'],'1.6.1':['Statistiques → Jeux : nouveau radar « Là où tu es le plus à l’aise », le taux de victoire selon les caractéristiques des jeux (stratégie, chance, interaction…)'],'1.6.0':['Nouvelle charte « tapis de jeu » : cartes en relief, titres plus marqués', 'Réglages → Apparence : 6 couleurs au choix, chacune en version claire et sombre', 'Statistiques repensées : une seule période (mois, année ou tout) et 4 sections : Résumé, Jeux, Rivalités, Records', 'Nouveau : podium du classement, durée réelle comparée à la boîte, tes records personnels'],'1.5.2':['Les messages d’erreur s’affichent aussi quand une fenêtre est ouverte'],'1.5.1':['Ton propre profil n’apparaît plus dans ton cercle d’amis'],'1.5.0':['Rivalités : duel au total et jeu par jeu, avec tous les adversaires, au même endroit', 'Onglet Amis : ton cercle d’amis inscrits, et les joueurs sans compte à part', 'Réglages → « Écrire à l’administrateur » : suggestions, bugs et réclamations, avec réponses et suivi', 'Qui commence ? Tirage au sort et rappel de la règle du jeu au lancement', 'Minuteur de tour réglable dans la feuille de score du jeu'],'1.4.2':['Extensions plus lisibles : grandes vignettes avec photo pour les choisir, photo plus grande dans la fiche du jeu'],'1.4.1':['Photo pour chaque extension'],'1.4.0':['Extensions : rattachées à leur jeu, elles peuvent changer les joueurs, la durée, les modes et ajouter des lignes de score', 'On coche les extensions utilisées au lancement de la feuille ou en notant une partie', 'L’assistant propose aussi les jeux jouables grâce à une extension'],'1.3.2':['Quand la limite de points est atteinte, la feuille ne propose plus de manche supplémentaire'],'1.3.1':['Une feuille en cours reste disponible pour les autres joueurs jusqu’à la fin de la partie, même sur plusieurs soirées'],'1.3.0':['Feuille en cours : si le téléphone de celui qui la tient s’éteint, un autre joueur peut la reprendre', 'Classement Elo, global et sur chaque fiche de jeu', 'Bilan du mois et de l’année dans les statistiques, avec un rappel sur l’accueil', 'Commentaires sur les parties, avec une notification pour les autres joueurs'],'1.2.1':['Feuilles par catégories : couleur de la feuille et une ligne sur deux en couleur'],'1.2.0':['Départage par un autre élément qui ne compte pas dans le total (ex. les pièces dans Château Combo) ; si l’égalité persiste, la victoire est partagée'],'1.1.8':['Icônes dessinées : tous les dessins sont téléchargés une seule fois puis gardés, au lieu d’un téléchargement par icône qui finissait par être bloqué'],'1.1.7':['Diagnostic affiché si des icônes ne se chargent pas'],'1.1.6':['Icônes dessinées : si l’appli ne peut pas les fournir, elles sont chargées depuis un serveur de secours'],'1.1.5':['Affichage des icônes dessinées plus fiable : sélection préchargée, téléchargement à l’affichage, nouveaux essais automatiques'],'1.1.4':['Descriptions de ligne plus longues (300 caractères)'],'1.1.3':['Les dessins d’icônes sont hébergés par l’appli : chargement plus rapide et fiable','Plus de bouton « Ajouter une ligne » sur les feuilles par catégories'],'1.1.2':['En coopération ou chacun pour soi, la feuille n’affiche plus d’équipes'],'1.1.1':['Nombre de joueurs affiché « de 2 à 8 » quand tous les nombres sont possibles','Avec un nombre pair de joueurs, les équipes doivent être égales','Nouvelle icône aussi dans le bandeau d’installation'],'1.1.0':['Nouvelle icône : une étagère remplie de jeux'],'1.0.0':['Numéro de version et proposition de mise à jour quand une nouvelle version est prête','Modes de jeu par nombre de joueurs : un contre un, chacun pour soi, en coopération, en équipes','Critères du profil de jeu à choisir parmi une liste plus large','Lignes de score qui ajoutent ou retirent des points, avec un bouton ± sur le pavé']};
+const APPV='1.9.0';
+const CHANGES={'1.9.0':['Flip 7 : partie d’entraînement contre des robots (réservée à l’administrateur pour le moment)'],'1.8.0':['Filtre « Seulement ceux que je n’ai pas » dans les autres jeux, plus de mention « à moi » dans Mes jeux, accueil qui s’adapte au moment de la journée, phrases neutres et champ genre retiré'],'1.7.2':["Détail de l'erreur affiché quand le partage ne démarre pas"],'1.7.1':["Icône d'application plus colorée (bleu nuit et terracotta)"],'1.7.0':["Nouvelle icône d'application : carte, pièce et dé, façon 7 Wonders et Zenith"],'1.6.4':['Une fiche en cours de saisie ne se ferme plus en touchant à côté ; le bouton retour demande de confirmer'],'1.6.3':['Remplissage automatique : message clair quand le crédit Gemini est épuisé'],'1.6.2':['L’administrateur ne voit plus « Écrire à l’administrateur » dans ses réglages'],'1.6.1':['Statistiques → Jeux : nouveau radar « Là où tu es le plus à l’aise », le taux de victoire selon les caractéristiques des jeux (stratégie, chance, interaction…)'],'1.6.0':['Nouvelle charte « tapis de jeu » : cartes en relief, titres plus marqués', 'Réglages → Apparence : 6 couleurs au choix, chacune en version claire et sombre', 'Statistiques repensées : une seule période (mois, année ou tout) et 4 sections : Résumé, Jeux, Rivalités, Records', 'Nouveau : podium du classement, durée réelle comparée à la boîte, tes records personnels'],'1.5.2':['Les messages d’erreur s’affichent aussi quand une fenêtre est ouverte'],'1.5.1':['Ton propre profil n’apparaît plus dans ton cercle d’amis'],'1.5.0':['Rivalités : duel au total et jeu par jeu, avec tous les adversaires, au même endroit', 'Onglet Amis : ton cercle d’amis inscrits, et les joueurs sans compte à part', 'Réglages → « Écrire à l’administrateur » : suggestions, bugs et réclamations, avec réponses et suivi', 'Qui commence ? Tirage au sort et rappel de la règle du jeu au lancement', 'Minuteur de tour réglable dans la feuille de score du jeu'],'1.4.2':['Extensions plus lisibles : grandes vignettes avec photo pour les choisir, photo plus grande dans la fiche du jeu'],'1.4.1':['Photo pour chaque extension'],'1.4.0':['Extensions : rattachées à leur jeu, elles peuvent changer les joueurs, la durée, les modes et ajouter des lignes de score', 'On coche les extensions utilisées au lancement de la feuille ou en notant une partie', 'L’assistant propose aussi les jeux jouables grâce à une extension'],'1.3.2':['Quand la limite de points est atteinte, la feuille ne propose plus de manche supplémentaire'],'1.3.1':['Une feuille en cours reste disponible pour les autres joueurs jusqu’à la fin de la partie, même sur plusieurs soirées'],'1.3.0':['Feuille en cours : si le téléphone de celui qui la tient s’éteint, un autre joueur peut la reprendre', 'Classement Elo, global et sur chaque fiche de jeu', 'Bilan du mois et de l’année dans les statistiques, avec un rappel sur l’accueil', 'Commentaires sur les parties, avec une notification pour les autres joueurs'],'1.2.1':['Feuilles par catégories : couleur de la feuille et une ligne sur deux en couleur'],'1.2.0':['Départage par un autre élément qui ne compte pas dans le total (ex. les pièces dans Château Combo) ; si l’égalité persiste, la victoire est partagée'],'1.1.8':['Icônes dessinées : tous les dessins sont téléchargés une seule fois puis gardés, au lieu d’un téléchargement par icône qui finissait par être bloqué'],'1.1.7':['Diagnostic affiché si des icônes ne se chargent pas'],'1.1.6':['Icônes dessinées : si l’appli ne peut pas les fournir, elles sont chargées depuis un serveur de secours'],'1.1.5':['Affichage des icônes dessinées plus fiable : sélection préchargée, téléchargement à l’affichage, nouveaux essais automatiques'],'1.1.4':['Descriptions de ligne plus longues (300 caractères)'],'1.1.3':['Les dessins d’icônes sont hébergés par l’appli : chargement plus rapide et fiable','Plus de bouton « Ajouter une ligne » sur les feuilles par catégories'],'1.1.2':['En coopération ou chacun pour soi, la feuille n’affiche plus d’équipes'],'1.1.1':['Nombre de joueurs affiché « de 2 à 8 » quand tous les nombres sont possibles','Avec un nombre pair de joueurs, les équipes doivent être égales','Nouvelle icône aussi dans le bandeau d’installation'],'1.1.0':['Nouvelle icône : une étagère remplie de jeux'],'1.0.0':['Numéro de version et proposition de mise à jour quand une nouvelle version est prête','Modes de jeu par nombre de joueurs : un contre un, chacun pour soi, en coopération, en équipes','Critères du profil de jeu à choisir parmi une liste plus large','Lignes de score qui ajoutent ou retirent des points, avec un bouton ± sur le pavé']};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1922,6 +1976,7 @@ function gameDetail(id){
   ${(()=>{const e=elo(ps);return e.length>1&&ps.filter(p=>p.mode!=='coop').length>=3?card('Classement Elo','Sur les parties de ce jeu. Battre un joueur bien classé rapporte plus. Départ à 1000 points.',eloList(e,x=>plural(x.n,'partie'))):''})()}
   ${ps.length?`<div><h3 style="font-size:18px;font-weight:800;margin:6px 0 10px">Dernières parties</h3><div class="list">${ps.slice(0,8).map(playRow).join('')}</div></div>`:''}
   ${g.notes?card('Notes','',`<p class="notes">${esc(g.notes)}</p>`):''}
+  ${isAdmin()&&/flip\s*7/i.test(g.name)?card('Jouer sur l’appli','Partie d’entraînement contre des robots. Réservé à l’administrateur pour le moment.',`<button type="button" class="btn wide" data-act="f7Open">${ICON('play')}Lancer une partie d’entraînement</button>`):''}
   <p class="hint">Feuille de score : ${esc(SHM[sh.mode])}${sh.lowerWins?', le score le plus bas gagne':''}.${canEditGame(g)?'':` Ce jeu est géré par ${esc(joinFr(o.filter(isLinked).map(pName)))}.`}</p>
  </div>`,`<button class="btn sec" data-act="sheetFor" data-game="${esc(id)}">${ICON('grid')}Lancer une partie</button><button class="btn" data-act="newPlay" data-game="${esc(id)}">Noter une partie</button>`,canEditGame(g)?`<button class="iconbtn" data-act="editGame" aria-label="Modifier le jeu">${ICON('edit')}</button>`:'');
 }
@@ -2356,6 +2411,7 @@ document.addEventListener('click',async e=>{
   case 'abandonSheet':{if(!arm(t,'Touche encore pour abandonner'))return;if(PAD)closePad();dropDraft();del('config','sheet');toast('Feuille abandonnée');return render(true)}
   case 'reset':Object.assign(UI,{q:'',np:'',dur:'',age:'',cx:'',own:'',types:[],never:false});return render();
   case 'nmine':UI.nmine=!UI.nmine;keepUI();return render();
+  case 'f7Open':closeDlg();return F7.open();
   case 'resetPlays':UI.pg='';UI.pp='';return render();
   case 'addType':{const i=$('#newType'),v=i.value.trim().slice(0,30);if(!v)return;let b=[...dlg.querySelectorAll('#gtypes [data-tg]')].find(x=>x.dataset.tg.toLowerCase()===v.toLowerCase());if(!b){b=document.createElement('button');b.type='button';b.className='chip';b.dataset.tg=v;b.textContent=v;$('#gtypes').append(b)}b.setAttribute('aria-pressed','true');i.value='';return}
   case 'addFriendInline':{const i=$('#nfp');const id=await newFriend(i.value);if(id){if(!ctx.players.includes(id))ctx.players.push(id);refreshPzone();toast(pName(id)+' joue à cette partie')}return}
@@ -2539,6 +2595,156 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
  setInterval(check,30*60*1000);
 }
+/* ---------- Flip 7 : partie d'entraînement contre des robots ---------- */
+const F7=(()=>{
+ const COL=['#EA207D','#8E8884','#D2DB2C','#EA4F6B','#3FB8BA','#3DB251','#B754A1','#D97F7C','#8DC85A','#F59527','#EB2228','#3F77C8','#625A60'];
+ const BOTS=[{name:'Bip',risk:.22,style:'joue prudemment',col:'#3F77C8'},{name:'Zap',risk:.45,style:'prend des risques',col:'#B754A1'},{name:'Pixel',risk:.32,style:'joue équilibré',col:'#3DB251'},{name:'Volt',risk:.38,style:'aime tenter sa chance',col:'#F59527'}];
+ const ACT={freeze:'Gel',flip3:'Pioche 3',second:'Seconde chance'};
+ const ASK={freeze:'Qui veux-tu geler ?',flip3:'Qui doit piocher 3 cartes ?',second:'À qui donner ta seconde chance ?'};
+ const AICO={freeze:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5" stroke-linecap="round"/>',flip3:'<rect x="3" y="7" width="9" height="13" rx="2"/><rect x="8" y="5" width="9" height="13" rx="2" fill="var(--f7a)"/><rect x="13" y="3" width="8" height="13" rx="2" fill="var(--f7a)"/>',second:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12 9v6M9 12h6" stroke-linecap="round"/>'};
+ const ACOL={freeze:'#9CC3E6',flip3:'#F2B97E',second:'#F1A1B4'};
+ let G=null,el=null,waitRes=null,cid=0,setupN=3,quitAt=0;
+ const alive=()=>!!(G&&G.on);
+ const sleep=ms=>new Promise(r=>setTimeout(r,G&&G.fast?ms*.35:ms));
+ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ function newDeck(){const d=[{t:'n',v:0}];for(let v=1;v<=12;v++)for(let i=0;i<v;i++)d.push({t:'n',v});['freeze','flip3','second'].forEach(a=>{for(let i=0;i<3;i++)d.push({t:'a',v:a})});[2,4,6,8,10].forEach(v=>d.push({t:'m',v}));d.push({t:'m',v:'x2'});d.forEach(c=>c.id=++cid);return shuffle(d)}
+ function draw(){if(!G.deck.length){G.deck=shuffle(G.disc);G.disc=[];say('Pioche vide : la défausse est mélangée')}return G.deck.pop()}
+ const nm=p=>p.bot?p.name:'Tu';
+ const say=m=>{G.msg=m};
+ const rs=p=>{if(p.st==='bust')return 0;let s=p.line.reduce((a,c)=>a+c.v,0);if(p.mods.some(c=>c.v==='x2'))s*=2;return s+p.mods.filter(c=>c.v!=='x2').reduce((a,c)=>a+c.v,0)+(p.f7?15:0)};
+ const hasSecond=p=>p.acts.some(c=>c.v==='second');
+ function bustP(p){const n=G.deck.length||1,have=new Set(p.line.map(c=>c.v));return G.deck.filter(c=>c.t==='n'&&have.has(c.v)).length/n}
+ function botHit(p){if(!p.line.length)return true;const lead=Math.max(...G.P.filter(q=>q!==p).map(q=>q.total));if(p.total+rs(p)>=200&&p.total+rs(p)>lead)return false;let pr=bustP(p);if(hasSecond(p))pr*=.25;const r=p.risk+(p.line.length===6?.12:0)+(lead-p.total>60?.06:0);return pr<r}
+ function botTarget(p,kind,c){
+  const oth=c.filter(q=>q!==p),pot=q=>q.total+rs(q);
+  if(kind==='second')return c[Math.floor(Math.random()*c.length)];
+  if(kind==='freeze'){if(c.includes(p)&&rs(p)>0&&bustP(p)>p.risk)return p;return oth.length?oth.sort((a,b)=>pot(b)-pot(a))[0]:p}
+  return oth.length?oth.sort((a,b)=>b.line.length-a.line.length||pot(b)-pot(a))[0]:p;
+ }
+ function ask(kind,extra){return new Promise(r=>{G.ask={kind,...(extra||{})};waitRes=v=>{G.ask=null;waitRes=null;r(v)};render()})}
+ async function chooseTarget(p,kind,cands){if(p.bot||G.auto){await sleep(500);return botTarget(p,kind,cands)}const id=await ask('target',{akind:kind,cands:cands.map(q=>q.id)});return G.P.find(q=>q.id===id)||cands[0]}
+ async function fx(kind,text){G.fx={kind,text,k:++cid};render();await sleep(kind==='flip7'?1500:1050);G.fx=null}
+ async function receive(p,c,inF3){
+  if(!alive())return 'stop';
+  G.last={c,to:p.id};G.nw=c.id;render();await sleep(650);if(!alive())return 'stop';
+  if(c.t==='n'){
+   if(p.line.some(x=>x.v===c.v)){
+    if(hasSecond(p)){const i=p.acts.findIndex(x=>x.v==='second');G.disc.push(p.acts.splice(i,1)[0],c);say(`${nm(p)} ${p.bot?'utilise sa':'utilises ta'} seconde chance`);await fx('second','Seconde chance !');render();return 'saved'}
+    p.line.push(c);p.st='bust';say(p.bot?`Doublon pour ${p.name} : 0 point cette manche`:'Doublon : 0 point cette manche');G.shake=p.id;await fx('bust','Doublon !');G.shake=null;render();return 'bust'}
+   p.line.push(c);
+   if(p.line.length>=7){p.f7=true;p.st='stay';G.flip7=p.id;say(`${nm(p)} ${p.bot?'réussit':'réussis'} un Flip 7 : +15 points`);await fx('flip7','Flip 7 !');render();return 'flip7'}
+   render();return 'ok'}
+  if(c.t==='m'){p.mods.push(c);render();return 'ok'}
+  if(c.v==='second'){
+   if(!hasSecond(p)){p.acts.push(c);say(`${nm(p)} ${p.bot?'garde':'gardes'} une seconde chance`);render();return 'ok'}
+   const o=G.P.filter(q=>q!==p&&q.st==='in'&&!hasSecond(q));
+   if(!o.length){G.disc.push(c);say('Seconde chance défaussée : personne ne peut la recevoir');render();return 'ok'}
+   const t=await chooseTarget(p,'second',o);if(!alive())return 'stop';t.acts.push(c);say(`${nm(p)} ${p.bot?'donne':'donnes'} une seconde chance à ${t.bot?t.name:'toi'}`);render();await sleep(600);return 'ok'}
+  if(inF3){p.pend.push(c);render();return 'ok'}
+  return resolveAction(p,c);
+ }
+ async function resolveAction(p,c){
+  const act=G.P.filter(q=>q.st==='in');
+  if(!act.length){G.disc.push(c);return 'ok'}
+  p.pend.push(c);render();
+  const t=act.length===1?act[0]:await chooseTarget(p,c.v,act);if(!alive())return 'stop';
+  p.pend=p.pend.filter(x=>x!==c);G.disc.push(c);
+  if(c.v==='freeze'){t.st='frozen';say(t===p?(p.bot?`${p.name} se gèle et garde ${rs(t)} pts`:`Tu te gèles et gardes ${rs(t)} pts`):(p.bot?(t.bot?`${p.name} gèle ${t.name}`:`${p.name} te gèle`):`Tu gèles ${t.name}`)+` : ${rs(t)} pts gardés`);await fx('freeze','Gel !');render();return 'ok'}
+  say(`${t.bot?t.name:'Tu'} ${t.bot?'pioche':'pioches'} 3 cartes`);await fx('flip3','Pioche 3 !');
+  for(let i=0;i<3&&t.st==='in'&&!G.flip7&&alive();i++){const r=await receive(t,draw(),true);if(r==='flip7'||r==='stop')break}
+  const pend=t.pend.splice(0);
+  for(const a of pend){if(!alive())return 'stop';if(G.flip7||t.st!=='in'||!G.P.some(q=>q.st==='in')){G.disc.push(a);continue}await resolveAction(t,a)}
+  render();return 'ok';
+ }
+ async function round(){
+  G.round++;G.flip7=null;G.last=null;G.phase='play';
+  G.P.forEach(p=>Object.assign(p,{line:[],mods:[],acts:[],pend:[],st:'in',f7:false,last:0}));
+  const n=G.P.length,at=i=>G.P[(G.dealer+1+i)%n];
+  say(`Manche ${G.round} : ${G.dealer===0?'tu distribues':G.P[G.dealer].name+' distribue'}`);render();await sleep(700);
+  for(let i=0;i<n&&!G.flip7&&alive();i++){const p=at(i);if(p.st==='in')await receive(p,draw(),false)}
+  let k=0;
+  while(alive()&&!G.flip7&&G.P.some(p=>p.st==='in')){
+   const p=at(k%n);k++;if(p.st!=='in')continue;
+   G.turn=p.id;render();
+   let ch;
+   if(p.bot){await sleep(850);ch=botHit(p)?'hit':'stay'}else ch=G.auto?(await sleep(300),botHit(p)?'hit':'stay'):await ask('turn');
+   if(!alive())return;
+   if(ch==='stay'){p.st='stay';say(`${nm(p)} ${p.bot?'s’arrête':'t’arrêtes'} avec ${rs(p)} pts`);render();await sleep(550);continue}
+   await receive(p,draw(),false);
+  }
+  if(!alive())return;
+  G.turn=null;
+  G.P.forEach(p=>{p.last=rs(p);p.total+=p.last;G.disc.push(...p.line,...p.mods,...p.acts,...p.pend)});
+  G.dealer=(G.dealer+1)%n;
+  G.phase=Math.max(...G.P.map(p=>p.total))>=200?'end':'roundEnd';render();
+  if(G.phase==='roundEnd'){if(G.auto)await sleep(200);else await ask('next')}
+ }
+ async function run(){try{while(alive()&&G.phase!=='end')await round()}catch(e){console.error('flip7',e);if(alive()){G.err=String(e&&e.message||e);render()}}}
+ function start(nBots,opt){
+  const o=opt||{};
+  G={on:true,fast:!!o.fast,auto:!!o.auto,round:0,dealer:Math.floor(Math.random()*(nBots+1)),deck:newDeck(),disc:[],phase:'play',msg:'',ask:null,fx:null,
+   P:[{id:'me',bot:false,name:myName(),total:0},...BOTS.slice(0,nBots).map((b,i)=>({id:'b'+i,bot:true,...b,total:0}))]};
+  G.P.forEach(p=>Object.assign(p,{line:[],mods:[],acts:[],pend:[],st:'in',f7:false,last:0}));
+  render();return run();
+ }
+ /* ---------- affichage ---------- */
+ const numC=(v,s,nw)=>`<div class="f7c f7n ${s}${nw?' nw':''}" style="--c:${COL[v]}"><b>${v}</b></div>`;
+ const modC=(v,s,nw)=>`<div class="f7c f7m ${s}${nw?' nw':''}"><b>${v==='x2'?'×2':'+'+v}</b></div>`;
+ const actC=(v,s,nw)=>`<div class="f7c f7a ${s}${nw?' nw':''}" style="--ac:${ACOL[v]}" role="img" aria-label="${ACT[v]}"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">${AICO[v]}</svg>${s==='xs'?'':`<span>${v==='second'?(s==='lg'?'Seconde chance':'2e chance'):ACT[v]}</span>`}</div>`;
+ const anyC=(c,s,nw)=>c.t==='n'?numC(c.v,s,nw):c.t==='m'?modC(c.v,s,nw):actC(c.v,s,nw);
+ const backC=s=>`<div class="f7c f7back ${s}"><img src="f7-dos.svg" alt=""></div>`;
+ const stTxt=p=>p.f7?'Flip 7 !':p.st==='bust'?'Doublon':p.st==='stay'?'S’arrête':p.st==='frozen'?'Gel':G.turn===p.id?'Joue…':'En jeu';
+ const ev=p=>p.st==='bust'?'':`(${p.total+rs(p)})`;
+ function oppRow(p){const nw=c=>G.nw===c.id;return `<div class="f7opp${G.turn===p.id?' turn':''}${G.shake===p.id?' shake':''}"><span class="f7av" style="background:${p.col}">${esc(p.name[0])}</span><div class="f7oi"><div><b>${esc(p.name)}</b><span class="st-${p.f7?'f7':p.st}">${stTxt(p)}</span></div><div class="f7mini">${p.line.map(c=>numC(c.v,'xs',nw(c))).join('')}${[...p.mods,...p.acts,...p.pend].map(c=>anyC(c,'xs',nw(c))).join('')}</div></div><div class="f7os"><b>${p.total}</b><span>${ev(p)}</span></div></div>`}
+ function render(){
+  if(!el||!G)return;
+  const me=G.P[0],nw=c=>G.nw===c.id,turnP=G.P.find(p=>p.id===G.turn);
+  const head=`<header class="f7top"><button type="button" class="f7x" data-f7="quit" aria-label="Quitter la partie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><div class="f7t"><b>Flip 7 · Manche ${G.round||1}</b><span>Entraînement · premier à 200 points</span></div><button type="button" class="f7speed" data-f7="fast" aria-pressed="${G.fast}">Rapide</button></header>`;
+  const band=`<div class="f7band${G.ask&&G.ask.kind==='turn'?' me':''}"><b>${G.ask&&G.ask.kind==='turn'?'À toi de jouer':G.ask&&G.ask.kind==='target'?'À toi de choisir':turnP?`Au tour de ${esc(turnP.name)}…`:G.phase==='play'?'Distribution…':'Manche terminée'}</b>${G.msg?`<span>${esc(G.msg)}</span>`:''}</div>`;
+  const lastTo=G.last&&G.P.find(p=>p.id===G.last.to);
+  const center=`<div class="f7mid"><div class="f7pile">${backC('lg')}<span>Pioche</span></div><div class="f7pile">${G.last?anyC(G.last.c,'lg',nw(G.last.c)):'<div class="f7c f7empty lg"></div>'}<span>${lastTo?lastTo.bot?'Pour '+esc(lastTo.name):'Tu viens de tirer':'&nbsp;'}</span></div></div>`;
+  const slots=Array.from({length:7},(_,i)=>me.line[i]?numC(me.line[i].v,'md',nw(me.line[i])):'<div class="f7c f7slot md"></div>').join('');
+  const extras=[...me.mods,...me.acts,...me.pend];
+  const mine=`<section class="f7me${G.shake==='me'?' shake':''}"><div class="f7mh"><div><b>Ta ligne</b><span class="st-${me.f7?'f7':me.st}">${me.line.length} chiffre${me.line.length>1?'s':''} sur 7 · ${stTxt(me)}</span><div class="f7rs">Manche en cours <b>${rs(me)} pts</b></div></div><div class="f7tot"><b>${me.total} pts</b><span>${me.st==='bust'?'(rien cette manche)':me.st==='in'?`(${me.total+rs(me)} si tu t’arrêtes)`:`(${me.total+rs(me)})`}</span></div></div><div class="f7line">${slots}</div>${extras.length?`<div class="f7line">${extras.map(c=>anyC(c,'md',nw(c))).join('')}</div>`:''}</section>`;
+  const my=G.ask&&G.ask.kind==='turn';
+  const btns=`<div class="f7btns"><button type="button" class="f7b2" data-f7="stay" ${my&&me.line.length?'':'disabled'}>Je m’arrête</button><button type="button" class="f7b1" data-f7="hit" ${my?'':'disabled'}>Encore une</button></div>`;
+  let sheet='';
+  if(G.ask&&G.ask.kind==='target'){const c=G.ask.cands.map(id=>G.P.find(p=>p.id===id));sheet=`<div class="f7sheet"><div class="f7sh"><h2>${ASK[G.ask.akind]}</h2><div class="f7pick">${c.map(p=>`<button type="button" data-f7="tgt" data-id="${p.id}">${p.bot?`<span class="f7av" style="background:${p.col}">${esc(p.name[0])}</span>`:av('me','sm')}<span class="lt"><b>${p.bot?esc(p.name):'Moi'}</b><span>${p.line.length} chiffre${p.line.length>1?'s':''} · manche ${rs(p)} pts · total ${p.total}</span></span></button>`).join('')}</div></div></div>`}
+  if(G.phase==='roundEnd'||G.phase==='end'){
+   const rk=G.P.slice().sort((a,b)=>b.total-a.total),top=rk[0].total,win=rk.filter(p=>p.total===top);
+   const t=G.phase==='end'?(win.some(p=>!p.bot)?(win.length>1?'Égalité, tu partages la victoire !':'Tu gagnes la partie !'):`${joinFr(win.map(p=>p.name))} ${win.length>1?'gagnent':'gagne'} la partie`):`Fin de la manche ${G.round}`;
+   sheet=`<div class="f7sheet"><div class="f7sh"><h2>${esc(t)}</h2>${G.phase==='end'?`<p class="f7sub">${plural(G.round,'manche')} jouées · premier à 200 points</p>`:''}<div class="f7res">${rk.map((p,i)=>`<div class="${p.total===top&&G.phase==='end'?'win':''}"><span class="f7rk">${i+1}</span>${p.bot?`<span class="f7av" style="background:${p.col}">${esc(p.name[0])}</span>`:av('me','sm')}<b>${p.bot?esc(p.name):'Toi'}</b><span class="f7rl">${p.st==='bust'?'Doublon':p.f7?`+${p.last} · Flip 7`:'+'+p.last}</span><b class="f7rt">${p.total}</b></div>`).join('')}</div>${G.phase==='end'?`<div class="f7btns"><button type="button" class="f7b2" data-f7="quit">Quitter</button><button type="button" class="f7b1" data-f7="again">Rejouer</button></div>`:`<div class="f7btns"><button type="button" class="f7b1" data-f7="next">Manche suivante</button></div>`}</div></div>`}
+  const fxh=G.fx?`<div class="f7fx k-${G.fx.kind}" key="${G.fx.k}">${esc(G.fx.text)}</div>`:'';
+  el.innerHTML=`<div class="f7in">${head}${band}<div class="f7opps">${G.P.slice(1).map(oppRow).join('')}</div>${center}${mine}${btns}</div>${sheet}${fxh}${G.err?`<div class="f7sheet"><div class="f7sh"><h2>Oups</h2><p class="f7sub">La partie a rencontré un problème : ${esc(G.err)}</p><div class="f7btns"><button type="button" class="f7b1" data-f7="quit">Quitter</button></div></div></div>`:''}`;
+  G.nw=null;
+ }
+ function renderSetup(){
+  el.innerHTML=`<div class="f7in f7setup"><header class="f7top"><button type="button" class="f7x" data-f7="close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><div class="f7t"><b>Flip 7 · Entraînement</b><span>Contre des robots, sur ce téléphone</span></div></header>
+  <div class="f7deck">${numC(7,'lg')}${modC(4,'lg')}${actC('second','lg')}</div>
+  <section class="f7me"><b>Combien de robots ?</b><div class="f7seg">${[1,2,3,4].map(n=>`<button type="button" data-f7="n" data-id="${n}" aria-pressed="${n===setupN}">${n}</button>`).join('')}</div><div class="f7bots">${BOTS.slice(0,setupN).map(b=>`<div><span class="f7av" style="background:${b.col}">${b.name[0]}</span><b>${b.name}</b><span>${b.style}</span></div>`).join('')}</div></section>
+  <section class="f7me f7rules"><b>Rappel des règles</b><p>À ton tour, pioche une carte ou arrête-toi pour garder tes points. Deux fois le même chiffre : 0 point pour la manche. Sept chiffres différents : Flip 7, +15 points, et la manche s’arrête. Le bonus ×2 double tes chiffres. Premier à 200 points.</p></section>
+  <div class="f7btns"><button type="button" class="f7b1" data-f7="go">Commencer la partie</button></div></div>`;
+ }
+ function open(){
+  if(!el){el=document.createElement('div');el.className='f7';el.addEventListener('click',onClick)}
+  document.body.appendChild(el);document.body.classList.add('f7on');renderSetup();
+ }
+ function close(){if(G){G.on=false;if(waitRes)waitRes(null)}G=null;if(el)el.remove();document.body.classList.remove('f7on')}
+ function onClick(e){
+  const b=e.target.closest('[data-f7]');if(!b||b.disabled)return;const a=b.dataset.f7;
+  if(a==='close')return close();
+  if(a==='n'){setupN=+b.dataset.id;return renderSetup()}
+  if(a==='go'||a==='again'){if(G){G.on=false;if(waitRes)waitRes(null)}const f=G&&G.fast;start(setupN,{fast:f});return}
+  if(!G)return;
+  if(a==='quit'){if(G.phase==='end'||G.err||Date.now()-quitAt<2500)return close();quitAt=Date.now();say('Touche encore la flèche pour quitter la partie');return render()}
+  if(a==='fast'){G.fast=!G.fast;return render()}
+  if(!waitRes)return;
+  if(a==='hit'||a==='stay'){if(G.ask&&G.ask.kind==='turn')waitRes(a);return}
+  if(a==='tgt'){if(G.ask&&G.ask.kind==='target')waitRes(b.dataset.id);return}
+  if(a==='next'){if(G.ask&&G.ask.kind==='next')waitRes('next')}
+ }
+ return {open,close,start,_state:()=>G,_rs:rs};
+})();
 </script>
 </body>
 </html>

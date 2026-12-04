@@ -208,6 +208,7 @@ document.addEventListener('click',async e=>{
   case 'abandonSheet':{if(!arm(t,'Touche encore pour abandonner'))return;if(PAD)closePad();dropDraft();del('config','sheet');toast('Feuille abandonnée');return render(true)}
   case 'reset':Object.assign(UI,{q:'',np:'',dur:'',age:'',cx:'',own:'',types:[],never:false});return render();
   case 'nmine':UI.nmine=!UI.nmine;keepUI();return render();
+  case 'f7Open':closeDlg();return F7.open();
   case 'resetPlays':UI.pg='';UI.pp='';return render();
   case 'addType':{const i=$('#newType'),v=i.value.trim().slice(0,30);if(!v)return;let b=[...dlg.querySelectorAll('#gtypes [data-tg]')].find(x=>x.dataset.tg.toLowerCase()===v.toLowerCase());if(!b){b=document.createElement('button');b.type='button';b.className='chip';b.dataset.tg=v;b.textContent=v;$('#gtypes').append(b)}b.setAttribute('aria-pressed','true');i.value='';return}
   case 'addFriendInline':{const i=$('#nfp');const id=await newFriend(i.value);if(id){if(!ctx.players.includes(id))ctx.players.push(id);refreshPzone();toast(pName(id)+' joue à cette partie')}return}
