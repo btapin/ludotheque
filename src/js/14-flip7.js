@@ -2,8 +2,8 @@
 const F7=(()=>{
  const COL=['#EA207D','#8E8884','#D2DB2C','#EA4F6B','#3FB8BA','#3DB251','#B754A1','#D97F7C','#8DC85A','#F59527','#EB2228','#3F77C8','#625A60'];
  const BOTS=[{name:'Bip',risk:.22,style:'joue prudemment',col:'#3F77C8'},{name:'Zap',risk:.45,style:'prend des risques',col:'#B754A1'},{name:'Pixel',risk:.32,style:'joue équilibré',col:'#3DB251'},{name:'Volt',risk:.38,style:'aime tenter sa chance',col:'#F59527'}];
- const ACT={freeze:'Gel',flip3:'Pioche 3',second:'Seconde chance'};
- const ASK={freeze:'Qui veux-tu geler ?',flip3:'Qui doit piocher 3 cartes ?',second:'À qui donner ta seconde chance ?'};
+ const ACT={freeze:'Stop',flip3:'Trois à la suite',second:'Seconde Chance'};
+ const ASK={freeze:'Qui doit s’arrêter (Stop) ?',flip3:'Qui reçoit trois cartes à la suite ?',second:'À qui donner ta Seconde Chance ?'};
  const AICO={freeze:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5" stroke-linecap="round"/>',flip3:'<rect x="3" y="7" width="9" height="13" rx="2"/><rect x="8" y="5" width="9" height="13" rx="2" fill="var(--f7a)"/><rect x="13" y="3" width="8" height="13" rx="2" fill="var(--f7a)"/>',second:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12 9v6M9 12h6" stroke-linecap="round"/>'};
  const ACOL={freeze:'#9CC3E6',flip3:'#F2B97E',second:'#F1A1B4'};
  let G=null,el=null,waitRes=null,cid=0,setupN=3,quitAt=0;
@@ -48,18 +48,17 @@ const F7=(()=>{
  }
  async function resolveAction(p,c,fromF3){
   let act=G.P.filter(q=>q.st==='in');
-  // Gel : forcément sur un autre joueur, sauf si on est seul en jeu. Pioche 3 tirée pendant un Pioche 3 : pour quelqu’un d’autre.
+  // Stop : forcément sur un autre joueur, sauf si on est seul dans la manche. Un joueur qui a sauté n’est plus dans la manche : il vise donc forcément quelqu’un d’autre.
   if(c.v==='freeze'&&act.some(q=>q!==p))act=act.filter(q=>q!==p);
-  if(fromF3&&c.v==='flip3'){act=act.filter(q=>q!==p);if(!act.length)say('Pioche 3 défaussée : personne d’autre en jeu')}
   if(!act.length){G.disc.push(c);render();return 'ok'}
   p.pend.push(c);render();
   const t=act.length===1?act[0]:await chooseTarget(p,c.v,act);if(!alive())return 'stop';
   p.pend=p.pend.filter(x=>x!==c);G.disc.push(c);
-  if(c.v==='freeze'){t.st='frozen';say(t===p?(p.bot?`${p.name} se gèle et garde ${rs(t)} pts`:`Tu te gèles et gardes ${rs(t)} pts`):(p.bot?(t.bot?`${p.name} gèle ${t.name}`:`${p.name} te gèle`):`Tu gèles ${t.name}`)+` : ${rs(t)} pts gardés`);await fx('freeze','Gel !');render();return 'ok'}
-  say(`${t.bot?t.name:'Tu'} ${t.bot?'pioche':'pioches'} 3 cartes`);await fx('flip3','Pioche 3 !');
+  if(c.v==='freeze'){t.st='frozen';say(t===p?(p.bot?`${p.name} se met sur Stop et garde ${rs(t)} pts`:`Tu te mets sur Stop et gardes ${rs(t)} pts`):(p.bot?(t.bot?`${p.name} arrête ${t.name}`:`${p.name} t’arrête`):`Tu arrêtes ${t.name}`)+` : ${rs(t)} pts gardés`);await fx('freeze','Stop !');render();return 'ok'}
+  say(`${t.bot?t.name+' reçoit':'Tu reçois'} trois cartes à la suite`);await fx('flip3','Trois à la suite !');
   for(let i=0;i<3&&t.st==='in'&&!G.flip7&&alive();i++){const r=await receive(t,draw(),true);if(r==='flip7'||r==='stop')break}
   const pend=t.pend.splice(0);
-  for(const a of pend){if(!alive())return 'stop';if(G.flip7||t.st!=='in'||!G.P.some(q=>q.st==='in')){G.disc.push(a);continue}await resolveAction(t,a,true)}
+  for(const a of pend){if(!alive())return 'stop';if(G.flip7||!G.P.some(q=>q.st==='in')){G.disc.push(a);continue}await resolveAction(t,a,true)}
   render();return 'ok';
  }
  async function round(){
@@ -82,7 +81,8 @@ const F7=(()=>{
   G.turn=null;
   G.P.forEach(p=>{p.last=rs(p);p.total+=p.last;G.disc.push(...p.line,...p.mods,...p.acts,...p.pend)});
   G.dealer=(G.dealer+1)%n;
-  G.phase=Math.max(...G.P.map(p=>p.total))>=200?'end':'roundEnd';render();
+  const mx=Math.max(...G.P.map(p=>p.total)),tie=G.P.filter(p=>p.total===mx).length>1;
+  G.phase=mx>=200&&!tie?'end':'roundEnd';if(mx>=200&&tie)say('Égalité en tête : une manche de plus pour vous départager');render();
   if(G.phase==='roundEnd'){if(G.auto)await sleep(200);else await ask('next')}
  }
  async function run(){try{while(alive()&&G.phase!=='end')await round()}catch(e){console.error('flip7',e);if(alive()){G.err=String(e&&e.message||e);render()}}}
@@ -96,10 +96,10 @@ const F7=(()=>{
  /* ---------- affichage ---------- */
  const numC=(v,s,nw)=>`<div class="f7c f7n ${s}${nw?' nw':''}" style="--c:${COL[v]}"><b>${v}</b></div>`;
  const modC=(v,s,nw)=>`<div class="f7c f7m ${s}${nw?' nw':''}"><b>${v==='x2'?'×2':'+'+v}</b></div>`;
- const actC=(v,s,nw)=>`<div class="f7c f7a ${s}${nw?' nw':''}" style="--ac:${ACOL[v]}" role="img" aria-label="${ACT[v]}"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">${AICO[v]}</svg>${s==='xs'?'':`<span>${v==='second'?(s==='lg'?'Seconde chance':'2e chance'):ACT[v]}</span>`}</div>`;
+ const actC=(v,s,nw)=>`<div class="f7c f7a ${s}${nw?' nw':''}" style="--ac:${ACOL[v]}" role="img" aria-label="${ACT[v]}"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">${AICO[v]}</svg>${s==='xs'?'':`<span>${v==='second'?(s==='lg'?'Seconde Chance':'2e chance'):v==='flip3'&&s!=='lg'?'Trois':ACT[v]}</span>`}</div>`;
  const anyC=(c,s,nw)=>c.t==='n'?numC(c.v,s,nw):c.t==='m'?modC(c.v,s,nw):actC(c.v,s,nw);
  const backC=s=>`<div class="f7c f7back ${s}"><img src="f7-dos.svg" alt=""></div>`;
- const stTxt=p=>p.f7?'Flip 7 !':p.st==='bust'?'Doublon':p.st==='stay'?'S’arrête':p.st==='frozen'?'Gel':G.turn===p.id?'Joue…':'En jeu';
+ const stTxt=p=>p.f7?'Flip 7 !':p.st==='bust'?'Doublon':p.st==='stay'?'S’arrête':p.st==='frozen'?'Stop':G.turn===p.id?'Joue…':'En jeu';
  const ev=p=>p.st==='bust'?'':`(${p.total+rs(p)})`;
  function oppRow(p){const nw=c=>G.nw===c.id;return `<div class="f7opp${G.turn===p.id?' turn':''}${G.shake===p.id?' shake':''}"><span class="f7av" style="background:${p.col}">${esc(p.name[0])}</span><div class="f7oi"><div><b>${esc(p.name)}</b><span class="st-${p.f7?'f7':p.st}">${stTxt(p)}</span></div><div class="f7mini">${p.line.map(c=>numC(c.v,'xs',nw(c))).join('')}${[...p.mods,...p.acts,...p.pend].map(c=>anyC(c,'xs',nw(c))).join('')}</div></div><div class="f7os"><b>${p.total}</b><span>${ev(p)}</span></div></div>`}
  function render(){
