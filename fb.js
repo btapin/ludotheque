@@ -13,6 +13,7 @@ const CFG = window.LUDO_FIREBASE || {};
     // plays/{id}            : une partie, visible par son auteur et ses participants
     // invites/{code}        : une invitation
     // live/{id}             : feuille de score en cours, que les autres joueurs peuvent reprendre
+    // tables/{id}           : partie de jeu en ligne (Flip 7) : joueurs, invitations, état complet de la partie
 function makeShared(FS, db, uid, email) {
       const ADMIN = String(email || '').toLowerCase() === 'tapin.baptiste@gmail.com';
       const D = (...p) => FS.doc(db, ...p), C = (...p) => FS.collection(db, ...p);
@@ -21,9 +22,9 @@ function makeShared(FS, db, uid, email) {
       const bg = (p, onErr) => { p.catch(onErr); return Promise.resolve(); };
       const chunks = (a, n = 30) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
       let pid = '', circle = {}, started = false;
-      const raw = { games: new Map(), plays: new Map(), people: new Map(), config: new Map(), gref: new Map(), reqIn: new Map(), reqOut: new Map(), cat: new Map(), notifs: new Map(), sugg: new Map(), rates: new Map(), live: new Map(), fb: new Map() };
+      const raw = { games: new Map(), plays: new Map(), people: new Map(), config: new Map(), gref: new Map(), reqIn: new Map(), reqOut: new Map(), cat: new Map(), notifs: new Map(), sugg: new Map(), rates: new Map(), live: new Map(), tables: new Map(), fb: new Map() };
       const subsGames = new Map(), subsPlays = new Map(), subsPeople = new Map();
-      const fns = { games: [], plays: [], friends: [], config: [], ext: [], gref: [], pend: [], reqs: [], cat: [], notifs: [], sugg: [], rates: [], live: [], fb: [] }, errs = [];
+      const fns = { games: [], plays: [], friends: [], config: [], ext: [], gref: [], pend: [], reqs: [], cat: [], notifs: [], sugg: [], rates: [], live: [], fb: [], tables: [] }, errs = [];
       const live = [];
       const toUI = v => v === pid ? 'me' : v, toDB = v => v === 'me' ? pid : v;
       const mArr = (a, f) => Array.isArray(a) ? a.map(f) : a;
@@ -67,7 +68,8 @@ function makeShared(FS, db, uid, email) {
           const live = [...raw.live.values()].filter(d => d.sheet)
             .map(d => ({ id: d.id, at: d.at, mine: d.holder === uid, holder: toUI(d.holderPid), sheet: mapDoc('sheet', { ...d.sheet, lid: d.id }, toUI) }));
           const fb = [...raw.fb.values()].map(d => ({ ...d, mine: d.by === uid })).sort((a, b) => (b.lastAt || b.at) - (a.lastAt || a.at));
-          const out = { games, plays, friends, config, ext, gref, pend, reqs, cat, notifs, sugg, rates, live, fb };
+          const tables = [...raw.tables.values()].map(d => ({ ...d, mePid: pid })).sort((a, b) => (b.at || 0) - (a.at || 0));
+          const out = { games, plays, friends, config, ext, gref, pend, reqs, cat, notifs, sugg, rates, live, fb, tables };
           for (const k in fns) fns[k].forEach(f => f(out[k], { fromCache: false }));
           fetchMissing();
         }, 30);
@@ -198,6 +200,10 @@ function makeShared(FS, db, uid, email) {
         live.push(FS.onSnapshot(FS.query(C('live'), FS.where('players', 'array-contains', pid)), s => {
           raw.live.clear(); s.docs.forEach(d => raw.live.set(d.id, { ...d.data(), id: d.id })); emit();
         }, e => console.warn('feuilles en cours', e)));
+        // Parties en ligne où je suis invité ou joueur.
+        live.push(FS.onSnapshot(FS.query(C('tables'), FS.where('uids', 'array-contains', uid)), s => {
+          raw.tables.clear(); s.docs.forEach(d => raw.tables.set(d.id, { ...d.data(), id: d.id })); emit();
+        }, e => console.warn('parties en ligne', e)));
         live.push(FS.onSnapshot(C('users', uid, 'config'), s => {
           raw.config.clear(); s.docs.forEach(d => raw.config.set(d.id, { ...d.data(), id: d.id })); emit();
         }, fail));
@@ -232,6 +238,19 @@ function makeShared(FS, db, uid, email) {
         await FS.setDoc(userRef, { pid: me, circle: circ, v: 2, migratedAt: Date.now() }, { merge: true });
       }
       // Copie partagée de ma feuille en cours, si un autre joueur de la partie a un compte.
+      // Prévient le joueur dont c'est le tour (mode ping-pong) et tout le monde en fin de partie.
+      function tableNotes(id, a, b) {
+        const seatUid = p => (b.seats.find(s => s.pid === p) || {}).uid;
+        const left = b.left || [];
+        if (b.status === 'play' && b.mode === 'pp' && b.st && b.st.need && b.st.need.s) {
+          const now = b.st.need.s, was = a && a.st && a.st.need && a.st.need.s, u = seatUid(now);
+          if (now !== was && u && u !== uid && !left.includes(now)) api.notify(u, 'f7_turn', 'C’est ton tour dans la partie de Flip 7', id);
+        }
+        if (b.status === 'end' && a && a.status !== 'end') {
+          const w = b.st.seats.slice().sort((x, y) => y.total - x.total)[0];
+          for (const s of b.seats) if (s.uid && s.uid !== uid && !left.includes(s.pid)) api.notify(s.uid, 'f7_end', `Partie de Flip 7 terminée : ${s.pid === w.id ? 'tu as gagné' : w.name + ' a gagné'}`, id);
+        }
+      }
       function liveSync(d, force) {
         const id = String(d && d.lid || ''); if (!id || !d.gameId) return;
         const cur = raw.live.get(id);
@@ -363,6 +382,33 @@ function makeShared(FS, db, uid, email) {
           raw.plays.set(playId, { ...p, comments: p.comments.filter(x => x !== c) }); emit();
           await FS.updateDoc(D('plays', playId), { comments: FS.arrayRemove(c) });
         },
+        // ---------- parties en ligne ----------
+        async tableCreate(t) {
+          const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+          const seats = t.seats.map(s => ({ ...s, pid: s.pid === 'me' ? pid : s.pid }));
+          const humans = seats.filter(s => !s.bot);
+          const d = clean({ game: t.game, mode: t.mode || 'pp', hostUid: uid, hostPid: pid, hostName: (raw.people.get(pid) || {}).name || '',
+            uids: [uid, ...humans.filter(s => s.uid && s.uid !== uid).map(s => s.uid)], players: humans.map(s => s.pid), seats,
+            inv: Object.fromEntries(humans.filter(s => s.pid !== pid).map(s => [s.pid, 'wait'])), status: 'lobby', ver: 0,
+            at: Date.now(), createdAt: Date.now(), lastBy: uid });
+          await FS.setDoc(D('tables', id), d);
+          raw.tables.set(id, { ...d, id }); emit();
+          return id;
+        },
+        // Applique un changement à une table dans une transaction : fn(données) renvoie les champs modifiés, ou null pour ne rien faire.
+        async tableMove(id, fn) {
+          const ref = D('tables', id); let before = null;
+          const res = await FS.runTransaction(db, async tx => {
+            const s = await tx.get(ref); if (!s.exists()) return null;
+            const d = s.data(), p = fn(d); if (!p) return null;
+            const nd = clean({ ...d, ...p, ver: (d.ver || 0) + 1, at: Date.now(), lastBy: uid });
+            if (nd.st && nd.st.phase === 'end' && nd.status === 'play') { nd.status = 'end'; nd.endAt = Date.now(); }
+            tx.set(ref, nd); before = d; return nd;
+          });
+          if (res) { raw.tables.set(id, { ...res, id }); emit(); tableNotes(id, before, res); }
+          return res;
+        },
+        tableDelete(id) { raw.tables.delete(id); emit(); return FS.deleteDoc(D('tables', id)); },
         stop() { live.forEach(u => u()); [subsGames, subsPlays, subsPeople].forEach(m => { m.forEach(u => u()); m.clear(); }); },
         // ----- cercle et invitations -----
         // Ajoute un joueur. S'il a un compte, il reçoit une demande d'ami à accepter.

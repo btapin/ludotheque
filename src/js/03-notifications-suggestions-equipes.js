@@ -1,5 +1,5 @@
 /* ---------- notifications ---------- */
-const NTY={game_new:['Nouveau jeu à valider','plus'],sugg_new:['Modification suggérée','edit'],game_ok:['Jeu validé','check'],game_refused:['Jeu refusé','x'],game_merged:['Jeu fusionné','check'],sugg_ok:['Modification acceptée','check'],sugg_ko:['Modification refusée','x'],comment:['Nouveau commentaire','cmessage-circle'],fb_new:['Nouveau message d’un utilisateur','cmessage-circle'],fb_reply:['Réponse de l’administrateur','cmessage-circle'],fb_done:['Message traité','check']};
+const NTY={game_new:['Nouveau jeu à valider','plus'],sugg_new:['Modification suggérée','edit'],game_ok:['Jeu validé','check'],game_refused:['Jeu refusé','x'],game_merged:['Jeu fusionné','check'],sugg_ok:['Modification acceptée','check'],sugg_ko:['Modification refusée','x'],comment:['Nouveau commentaire','cmessage-circle'],fb_new:['Nouveau message d’un utilisateur','cmessage-circle'],fb_reply:['Réponse de l’administrateur','cmessage-circle'],fb_done:['Message traité','check'],f7_inv:['Invitation à jouer en ligne','dice'],f7_go:['La partie en ligne commence','dice'],f7_turn:['C’est ton tour','dice'],f7_end:['Partie en ligne terminée','dice']};
 const meName=()=>{const p=S.config.find(c=>c.id==='profile');return p&&p.name||'Quelqu’un'};
 const unread=()=>S.notifs.filter(n=>!n.read).length;
 const nTime=at=>new Date(num(at)).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -19,6 +19,7 @@ function notifPanel(){
  ${L.length?`<div class="list">${L.map(n=>`<button class="li${n.read?'':' unr'}" data-act="notifGo" data-id="${esc(n.id)}"><span class="rmic">${ICON((NTY[n.type]||['','bell'])[1])}</span><span class="lt"><b class="t1">${esc((NTY[n.type]||['Notification'])[0])}</b><span class="t3">${esc(n.text)}</span><span class="t3">${esc(nTime(n.at))}</span></span>${n.read?'':'<span class="ndot" aria-label="Non lue"></span>'}</button>`).join('')}</div>`:'<p class="hint" style="text-align:center;padding:30px 0">Aucune notification pour l’instant.</p>'}</div>`);
  const ids=L.filter(n=>!n.read).map(n=>n.id);if(ids.length)setTimeout(()=>{try{SHR().readNotifs(ids)}catch(e){}},1500)}
 function notifGo(id){const n=S.notifs.find(x=>x.id===id);closeDlg();if(!n)return;
+ if(String(n.type).startsWith('f7_'))return F7.openTable(n.ref);
  if(n.type==='fb_new'||n.type==='fb_reply'||n.type==='fb_done'){if(n.type==='fb_new'){AD.tab='fb';if(UI.tab!=='admin')location.hash='admin'}setTimeout(()=>fbView(n.ref),n.type==='fb_new'?400:0);return}
  if(n.type==='comment'){const p=S.plays.find(x=>x.id===n.ref);if(p)return playView(p);location.hash='parties';return}
  if(n.to==='admin'){AD.tab='games';if(UI.tab==='admin')render(true);else location.hash='admin';return}

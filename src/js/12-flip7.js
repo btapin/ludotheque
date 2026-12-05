@@ -1,157 +1,337 @@
-/* ---------- Flip 7 : partie d'entraînement contre des robots ---------- */
+/* ---------- Flip 7 : moteur de règles (sans affichage) ----------
+   L'état est un objet JSON : il se joue tel quel sur le téléphone (entraînement)
+   ou s'enregistre dans Firestore (partie en ligne, tables/{id}.st).
+   Chaque décision attendue est dans st.need : tour (piocher / s'arrêter), choix d'une cible, manche suivante. */
+const F7E=(()=>{
+ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const STYLES={prudent:{risk:.22,label:'Prudent'},equilibre:{risk:.32,label:'Équilibré'},temeraire:{risk:.45,label:'Téméraire'}};
+ function deck(){let id=0;const d=[{t:'n',v:0}];for(let v=1;v<=12;v++)for(let i=0;i<v;i++)d.push({t:'n',v});['freeze','flip3','second'].forEach(a=>{for(let i=0;i<3;i++)d.push({t:'a',v:a})});[2,4,6,8,10].forEach(v=>d.push({t:'m',v}));d.push({t:'m',v:'x2'});d.forEach(c=>c.id=++id);return shuffle(d)}
+ const rs=p=>{if(p.st==='bust')return 0;let s=p.line.reduce((a,c)=>a+c.v,0);if(p.mods.some(c=>c.v==='x2'))s*=2;return s+p.mods.filter(c=>c.v!=='x2').reduce((a,c)=>a+c.v,0)+(p.f7?15:0)};
+ const hasSecond=p=>p.acts.some(c=>c.v==='second');
+ const fresh=p=>Object.assign(p,{line:[],mods:[],acts:[],pend:[],st:'in',f7:false});
+ function init(seats){
+  const S={v:1,round:0,dealer:Math.floor(Math.random()*seats.length),deck:deck(),disc:[],phase:'play',need:null,flip7:null,ev:[],evn:0,q:[{k:'round'}],
+   seats:seats.map(s=>fresh({id:s.id,name:s.name,bot:!!s.bot,risk:s.bot?(STYLES[s.style]||STYLES.equilibre).risk:0,total:0,last:0}))};
+  run(S);return S;
+ }
+ // ---- outils internes (S = état modifié sur place) ----
+ const seat=(S,id)=>S.seats.find(p=>p.id===id);
+ const at=(S,i)=>S.seats[(S.dealer+1+i)%S.seats.length];
+ const inSeats=S=>S.seats.filter(p=>p.st==='in');
+ const ev=(S,o)=>{S.ev.push({n:++S.evn,...o});if(S.ev.length>40)S.ev.splice(0,S.ev.length-40)};
+ function draw(S){if(!S.deck.length){S.deck=shuffle(S.disc);S.disc=[];ev(S,{k:'shuffle'})}return S.deck.pop()}
+ const take=(p,id)=>{const i=p.pend.findIndex(c=>c.id===id);return i<0?null:p.pend.splice(i,1)[0]};
+ function receive(S,p,c,f3){
+  ev(S,{k:'draw',s:p.id,c});
+  if(c.t==='n'){
+   if(p.line.some(x=>x.v===c.v)){
+    if(hasSecond(p)){const i=p.acts.findIndex(x=>x.v==='second');S.disc.push(p.acts.splice(i,1)[0],c);ev(S,{k:'saved',s:p.id});return}
+    p.line.push(c);p.st='bust';ev(S,{k:'bust',s:p.id});return}
+   p.line.push(c);
+   if(p.line.length>=7){p.f7=true;p.st='stay';S.flip7=p.id;ev(S,{k:'f7',s:p.id})}
+   return}
+  if(c.t==='m'){p.mods.push(c);return}
+  if(c.v==='second'){
+   if(!hasSecond(p)){p.acts.push(c);ev(S,{k:'keep2',s:p.id});return}
+   const o=inSeats(S).filter(q=>q!==p&&!hasSecond(q));
+   if(!o.length){S.disc.push(c);ev(S,{k:'lost2',s:p.id});return}
+   p.pend.push(c);
+   if(o.length===1)return give(S,p,c.id,o[0]);
+   S.need={t:'target',s:p.id,ak:'second',c:c.id,cands:o.map(q=>q.id)};return}
+  p.pend.push(c);
+  if(!f3)S.q.unshift({k:'act',s:p.id,c:c.id});
+ }
+ function give(S,p,cid,t){const c=take(p,cid);if(!c)return;t.acts.push(c);ev(S,{k:'give2',s:p.id,t:t.id})}
+ function doAct(S,p,cid,t){
+  const c=take(p,cid);if(!c)return;S.disc.push(c);
+  if(c.v==='freeze'){t.st='frozen';ev(S,{k:'freeze',s:p.id,t:t.id,pts:rs(t)});return}
+  ev(S,{k:'flip3',s:p.id,t:t.id});S.q.unshift({k:'f3',t:t.id,left:3},{k:'f3end',t:t.id});
+ }
+ function step(S,x){
+  const n=S.seats.length;
+  if(x.k==='round'){S.round++;S.flip7=null;S.seats.forEach(fresh);ev(S,{k:'deal',s:at(S,-1).id,r:S.round});S.q.unshift({k:'deal',i:0});return}
+  if(x.k==='deal'){if(S.flip7||x.i>=n){S.q.unshift({k:'turn',j:0});return}const p=at(S,x.i);S.q.unshift(...(p.st==='in'?[{k:'draw',s:p.id}]:[]),{k:'deal',i:x.i+1});return}
+  if(x.k==='turn'){if(S.flip7||!inSeats(S).length){S.q.unshift({k:'endround'});return}const p=at(S,x.j);if(p.st!=='in'){S.q.unshift({k:'turn',j:x.j+1});return}S.need={t:'turn',s:p.id,j:x.j};return}
+  if(x.k==='draw'){const p=seat(S,x.s);if(p.st!=='in'||S.flip7)return;receive(S,p,draw(S),!!x.f3);return}
+  if(x.k==='act'){const p=seat(S,x.s),c=p.pend.find(y=>y.id===x.c);if(!c)return;
+   if(S.flip7||!inSeats(S).length){take(p,x.c);S.disc.push(c);return}
+   let cands=inSeats(S);
+   // Stop : forcément sur un autre joueur encore dans la manche, sauf si on est le seul. Un joueur sauté vise quelqu'un d'autre.
+   if(c.v==='freeze'&&cands.some(q=>q!==p))cands=cands.filter(q=>q!==p);
+   if(cands.length===1)return doAct(S,p,x.c,cands[0]);
+   S.need={t:'target',s:p.id,ak:c.v,c:x.c,cands:cands.map(q=>q.id)};return}
+  if(x.k==='f3'){const t=seat(S,x.t);if(x.left<=0||t.st!=='in'||S.flip7)return;S.q.unshift({k:'draw',s:x.t,f3:true},{k:'f3',t:x.t,left:x.left-1});return}
+  if(x.k==='f3end'){const t=seat(S,x.t);S.q.unshift(...t.pend.filter(c=>c.t==='a'&&c.v!=='second').map(c=>({k:'act',s:x.t,c:c.id})));return}
+  if(x.k==='endround'){
+   S.seats.forEach(p=>{p.last=rs(p);p.total+=p.last;S.disc.push(...p.line,...p.mods,...p.acts,...p.pend)});
+   const mx=Math.max(...S.seats.map(p=>p.total)),tie=S.seats.filter(p=>p.total===mx).length>1;
+   ev(S,{k:'round',r:S.round,res:S.seats.map(p=>({s:p.id,pts:p.last,tot:p.total,bust:p.st==='bust',f7:p.f7})),tie:mx>=200&&tie});
+   S.dealer=(S.dealer+1)%n;
+   if(mx>=200&&!tie){S.phase='end';S.q=[];S.need=null;ev(S,{k:'end',w:S.seats.find(p=>p.total===mx).id});return}
+   S.need={t:'next'};return}
+ }
+ function run(S){let guard=0;while(!S.need&&S.q.length&&S.phase==='play'&&guard++<2000)step(S,S.q.shift())}
+ // Applique une décision. Renvoie un nouvel état, ou null si la décision n'est pas valable.
+ function apply(st,a){
+  const S=JSON.parse(JSON.stringify(st)),nd=S.need;if(!nd||!a||a.t!==nd.t)return null;
+  if(nd.t!=='next'&&a.s!==nd.s)return null;
+  if(nd.t==='turn'){const p=seat(S,nd.s);
+   if(a.a==='hit'){S.need=null;S.q.unshift({k:'draw',s:p.id},{k:'turn',j:nd.j+1})}
+   else if(a.a==='stay'&&p.line.length){S.need=null;p.st='stay';ev(S,{k:'stay',s:p.id,pts:rs(p)});S.q.unshift({k:'turn',j:nd.j+1})}
+   else return null}
+  else if(nd.t==='target'){if(!nd.cands.includes(a.to))return null;const p=seat(S,nd.s),t=seat(S,a.to);S.need=null;
+   if(nd.ak==='second')give(S,p,nd.c,t);else doAct(S,p,nd.c,t)}
+  else if(nd.t==='next'){S.need=null;S.q.unshift({k:'round'})}
+  run(S);return S;
+ }
+ // ---- robots ----
+ function bustP(S,p){const n=S.deck.length||1,have=new Set(p.line.map(c=>c.v));return S.deck.filter(c=>c.t==='n'&&have.has(c.v)).length/n}
+ function botMove(S){
+  const nd=S.need;if(!nd||nd.t==='next')return null;const p=seat(S,nd.s);if(!p||!p.bot)return null;
+  if(nd.t==='turn'){
+   if(!p.line.length)return{t:'turn',s:p.id,a:'hit'};
+   const lead=Math.max(...S.seats.filter(q=>q!==p).map(q=>q.total)),pot=p.total+rs(p);
+   if(pot>=200&&pot>lead)return{t:'turn',s:p.id,a:'stay'};
+   let pr=bustP(S,p);if(hasSecond(p))pr*=.25;
+   const r=p.risk+(p.line.length===6?.12:0)+(lead-p.total>60?.06:0);
+   return{t:'turn',s:p.id,a:pr<r?'hit':'stay'}}
+  const c=nd.cands.map(id=>seat(S,id)),oth=c.filter(q=>q!==p),pot=q=>q.total+rs(q);let to;
+  if(nd.ak==='second')to=c[Math.floor(Math.random()*c.length)];
+  else if(nd.ak==='freeze')to=(oth.length?oth:c).sort((a,b)=>pot(b)-pot(a))[0];
+  else to=c.includes(p)&&!oth.length?p:(oth.length?oth:c).sort((a,b)=>b.line.length-a.line.length||pot(b)-pot(a))[0];
+  return{t:'target',s:p.id,to:to.id};
+ }
+ return {init,apply,botMove,rs,hasSecond,STYLES};
+})();
+
+/* ---------- Flip 7 : affichage (entraînement et parties en ligne) ---------- */
 const F7=(()=>{
  const COL=['#EA207D','#8E8884','#D2DB2C','#EA4F6B','#3FB8BA','#3DB251','#B754A1','#D97F7C','#8DC85A','#F59527','#EB2228','#3F77C8','#625A60'];
- const BOTS=[{name:'Bip',risk:.22,style:'joue prudemment',col:'#3F77C8'},{name:'Zap',risk:.45,style:'prend des risques',col:'#B754A1'},{name:'Pixel',risk:.32,style:'joue équilibré',col:'#3DB251'},{name:'Volt',risk:.38,style:'aime tenter sa chance',col:'#F59527'}];
+ const BCOL=['#3F77C8','#B754A1','#3DB251','#F59527','#EB2228'];
+ const BNAMES=['Bip','Zap','Pixel','Volt','Nano'];
  const ACT={freeze:'Stop',flip3:'Trois à la suite',second:'Seconde Chance'};
  const ASK={freeze:'Qui doit s’arrêter (Stop) ?',flip3:'Qui reçoit trois cartes à la suite ?',second:'À qui donner ta Seconde Chance ?'};
  const AICO={freeze:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5" stroke-linecap="round"/>',flip3:'<rect x="3" y="7" width="9" height="13" rx="2"/><rect x="8" y="5" width="9" height="13" rx="2" fill="var(--f7a)"/><rect x="13" y="3" width="8" height="13" rx="2" fill="var(--f7a)"/>',second:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12 9v6M9 12h6" stroke-linecap="round"/>'};
  const ACOL={freeze:'#9CC3E6',flip3:'#F2B97E',second:'#F1A1B4'};
- let G=null,el=null,waitRes=null,cid=0,setupN=3,quitAt=0;
- const alive=()=>!!(G&&G.on);
- const sleep=ms=>new Promise(r=>setTimeout(r,G&&G.fast?ms*.35:ms));
- const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
- function newDeck(){const d=[{t:'n',v:0}];for(let v=1;v<=12;v++)for(let i=0;i<v;i++)d.push({t:'n',v});['freeze','flip3','second'].forEach(a=>{for(let i=0;i<3;i++)d.push({t:'a',v:a})});[2,4,6,8,10].forEach(v=>d.push({t:'m',v}));d.push({t:'m',v:'x2'});d.forEach(c=>c.id=++cid);return shuffle(d)}
- function draw(){if(!G.deck.length){G.deck=shuffle(G.disc);G.disc=[];say('Pioche vide : la défausse est mélangée')}return G.deck.pop()}
- const nm=p=>p.bot?p.name:'Tu';
- const say=m=>{G.msg=m};
- const rs=p=>{if(p.st==='bust')return 0;let s=p.line.reduce((a,c)=>a+c.v,0);if(p.mods.some(c=>c.v==='x2'))s*=2;return s+p.mods.filter(c=>c.v!=='x2').reduce((a,c)=>a+c.v,0)+(p.f7?15:0)};
- const hasSecond=p=>p.acts.some(c=>c.v==='second');
- function bustP(p){const n=G.deck.length||1,have=new Set(p.line.map(c=>c.v));return G.deck.filter(c=>c.t==='n'&&have.has(c.v)).length/n}
- function botHit(p){if(!p.line.length)return true;const lead=Math.max(...G.P.filter(q=>q!==p).map(q=>q.total));if(p.total+rs(p)>=200&&p.total+rs(p)>lead)return false;let pr=bustP(p);if(hasSecond(p))pr*=.25;const r=p.risk+(p.line.length===6?.12:0)+(lead-p.total>60?.06:0);return pr<r}
- function botTarget(p,kind,c){
-  const oth=c.filter(q=>q!==p),pot=q=>q.total+rs(q);
-  if(kind==='second')return c[Math.floor(Math.random()*c.length)];
-  if(kind==='freeze'){if(c.includes(p)&&rs(p)>0&&bustP(p)>p.risk)return p;return oth.length?oth.sort((a,b)=>pot(b)-pot(a))[0]:p}
-  return oth.length?oth.sort((a,b)=>b.line.length-a.line.length||pot(b)-pot(a))[0]:p;
- }
- function ask(kind,extra){return new Promise(r=>{G.ask={kind,...(extra||{})};waitRes=v=>{G.ask=null;waitRes=null;r(v)};render()})}
- async function chooseTarget(p,kind,cands){if(p.bot||G.auto){await sleep(500);return botTarget(p,kind,cands)}const id=await ask('target',{akind:kind,cands:cands.map(q=>q.id)});return G.P.find(q=>q.id===id)||cands[0]}
- async function fx(kind,text){G.fx={kind,text,k:++cid};render();await sleep(kind==='flip7'?1500:1050);G.fx=null}
- async function receive(p,c,inF3){
-  if(!alive())return 'stop';
-  G.last={c,to:p.id};G.nw=c.id;render();await sleep(650);if(!alive())return 'stop';
-  if(c.t==='n'){
-   if(p.line.some(x=>x.v===c.v)){
-    if(hasSecond(p)){const i=p.acts.findIndex(x=>x.v==='second');G.disc.push(p.acts.splice(i,1)[0],c);say(`${nm(p)} ${p.bot?'utilise sa':'utilises ta'} seconde chance`);await fx('second','Seconde chance !');render();return 'saved'}
-    p.line.push(c);p.st='bust';say(p.bot?`Doublon pour ${p.name} : 0 point cette manche`:'Doublon : 0 point cette manche');G.shake=p.id;await fx('bust','Doublon !');G.shake=null;render();return 'bust'}
-   p.line.push(c);
-   if(p.line.length>=7){p.f7=true;p.st='stay';G.flip7=p.id;say(`${nm(p)} ${p.bot?'réussit':'réussis'} un Flip 7 : +15 points`);await fx('flip7','Flip 7 !');render();return 'flip7'}
-   render();return 'ok'}
-  if(c.t==='m'){p.mods.push(c);render();return 'ok'}
-  if(c.v==='second'){
-   if(!hasSecond(p)){p.acts.push(c);say(`${nm(p)} ${p.bot?'garde':'gardes'} une seconde chance`);render();return 'ok'}
-   const o=G.P.filter(q=>q!==p&&q.st==='in'&&!hasSecond(q));
-   if(!o.length){G.disc.push(c);say('Seconde chance défaussée : personne ne peut la recevoir');render();return 'ok'}
-   const t=await chooseTarget(p,'second',o);if(!alive())return 'stop';t.acts.push(c);say(`${nm(p)} ${p.bot?'donne':'donnes'} une seconde chance à ${t.bot?t.name:'toi'}`);render();await sleep(600);return 'ok'}
-  if(inF3){p.pend.push(c);render();return 'ok'}
-  return resolveAction(p,c);
- }
- async function resolveAction(p,c,fromF3){
-  let act=G.P.filter(q=>q.st==='in');
-  // Stop : forcément sur un autre joueur, sauf si on est seul dans la manche. Un joueur qui a sauté n’est plus dans la manche : il vise donc forcément quelqu’un d’autre.
-  if(c.v==='freeze'&&act.some(q=>q!==p))act=act.filter(q=>q!==p);
-  if(!act.length){G.disc.push(c);render();return 'ok'}
-  p.pend.push(c);render();
-  const t=act.length===1?act[0]:await chooseTarget(p,c.v,act);if(!alive())return 'stop';
-  p.pend=p.pend.filter(x=>x!==c);G.disc.push(c);
-  if(c.v==='freeze'){t.st='frozen';say(t===p?(p.bot?`${p.name} se met sur Stop et garde ${rs(t)} pts`:`Tu te mets sur Stop et gardes ${rs(t)} pts`):(p.bot?(t.bot?`${p.name} arrête ${t.name}`:`${p.name} t’arrête`):`Tu arrêtes ${t.name}`)+` : ${rs(t)} pts gardés`);await fx('freeze','Stop !');render();return 'ok'}
-  say(`${t.bot?t.name+' reçoit':'Tu reçois'} trois cartes à la suite`);await fx('flip3','Trois à la suite !');
-  for(let i=0;i<3&&t.st==='in'&&!G.flip7&&alive();i++){const r=await receive(t,draw(),true);if(r==='flip7'||r==='stop')break}
-  const pend=t.pend.splice(0);
-  for(const a of pend){if(!alive())return 'stop';if(G.flip7||!G.P.some(q=>q.st==='in')){G.disc.push(a);continue}await resolveAction(t,a,true)}
-  render();return 'ok';
- }
- async function round(){
-  G.round++;G.flip7=null;G.last=null;G.phase='play';
-  G.P.forEach(p=>Object.assign(p,{line:[],mods:[],acts:[],pend:[],st:'in',f7:false,last:0}));
-  const n=G.P.length,at=i=>G.P[(G.dealer+1+i)%n];
-  say(`Manche ${G.round} : ${G.dealer===0?'tu distribues':G.P[G.dealer].name+' distribue'}`);render();await sleep(700);
-  for(let i=0;i<n&&!G.flip7&&alive();i++){const p=at(i);if(p.st==='in')await receive(p,draw(),false)}
-  let k=0;
-  while(alive()&&!G.flip7&&G.P.some(p=>p.st==='in')){
-   const p=at(k%n);k++;if(p.st!=='in')continue;
-   G.turn=p.id;render();
-   let ch;
-   if(p.bot){await sleep(850);ch=botHit(p)?'hit':'stay'}else ch=G.auto?(await sleep(300),botHit(p)?'hit':'stay'):await ask('turn');
-   if(!alive())return;
-   if(ch==='stay'){p.st='stay';say(`${nm(p)} ${p.bot?'s’arrête':'t’arrêtes'} avec ${rs(p)} pts`);render();await sleep(550);continue}
-   await receive(p,draw(),false);
-  }
-  if(!alive())return;
-  G.turn=null;
-  G.P.forEach(p=>{p.last=rs(p);p.total+=p.last;G.disc.push(...p.line,...p.mods,...p.acts,...p.pend)});
-  G.dealer=(G.dealer+1)%n;
-  const mx=Math.max(...G.P.map(p=>p.total)),tie=G.P.filter(p=>p.total===mx).length>1;
-  G.phase=mx>=200&&!tie?'end':'roundEnd';if(mx>=200&&tie)say('Égalité en tête : une manche de plus pour vous départager');render();
-  if(G.phase==='roundEnd'){if(G.auto)await sleep(200);else await ask('next')}
- }
- async function run(){try{while(alive()&&G.phase!=='end')await round()}catch(e){console.error('flip7',e);if(alive()){G.err=String(e&&e.message||e);render()}}}
- function start(nBots,opt){
-  const o=opt||{};
-  G={on:true,fast:!!o.fast,auto:!!o.auto,round:0,dealer:Math.floor(Math.random()*(nBots+1)),deck:newDeck(),disc:[],phase:'play',msg:'',ask:null,fx:null,
-   P:[{id:'me',bot:false,name:myName(),total:0},...BOTS.slice(0,nBots).map((b,i)=>({id:'b'+i,bot:true,...b,total:0}))]};
-  G.P.forEach(p=>Object.assign(p,{line:[],mods:[],acts:[],pend:[],st:'in',f7:false,last:0}));
-  render();return run();
- }
- /* ---------- affichage ---------- */
+ const FX={bust:'Doublon !',f7:'Flip 7 !',freeze:'Stop !',flip3:'Trois à la suite !',saved:'Seconde Chance !'};
+ const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+ // V : ce qui est à l'écran. mode 'local' (entraînement) ou 'online' (table Firestore).
+ let el=null,V=null,quitAt=0,setup=null,busy=false;
+ const sleep=ms=>new Promise(r=>setTimeout(r,V&&V.fast?ms*.35:ms));
+ const S_=()=>V&&V.st;
+ const seatOf=id=>S_()&&S_().seats.find(p=>p.id===id);
+ const isMe=id=>V&&id===V.me;
+ const sName=id=>{const p=seatOf(id);return isMe(id)?'Toi':p?p.name:'?'};
+ const subj=id=>isMe(id)?'Tu':sName(id);
+ const colOf=p=>p.col||(V.cols&&V.cols[p.id])||'#7D8590';
+ const avatar=p=>isMe(p.id)?av('me','sm'):`<span class="f7av" style="background:${colOf(p)}">${esc(String(p.name||'?')[0].toUpperCase())}</span>`;
+ function evText(e){const S=S_(),me=isMe(e.s),T=e.t&&(isMe(e.t)?'toi':sName(e.t));
+  switch(e.k){
+   case 'deal':return `Manche ${e.r} : ${me?'tu distribues':sName(e.s)+' distribue'}`;
+   case 'stay':return `${subj(e.s)} ${me?'t’arrêtes':'s’arrête'} avec ${e.pts} pts`;
+   case 'bust':return me?'Doublon : 0 point cette manche':`Doublon pour ${sName(e.s)} : 0 point cette manche`;
+   case 'f7':return `${subj(e.s)} ${me?'réussis':'réussit'} un Flip 7 : +15 points`;
+   case 'saved':return `${subj(e.s)} ${me?'utilises ta':'utilise sa'} Seconde Chance`;
+   case 'keep2':return `${subj(e.s)} ${me?'gardes':'garde'} une Seconde Chance`;
+   case 'lost2':return 'Seconde Chance défaussée : personne ne peut la recevoir';
+   case 'give2':return `${subj(e.s)} ${me?'donnes':'donne'} une Seconde Chance à ${T}`;
+   case 'freeze':return e.s===e.t?`${subj(e.s)} ${me?'te mets':'se met'} sur Stop avec ${e.pts} pts`:(isMe(e.t)?`${sName(e.s)} t’arrête : tu gardes ${e.pts} pts`:`${subj(e.s)} ${me?'arrêtes':'arrête'} ${T} : ${e.pts} pts gardés`);
+   case 'flip3':return isMe(e.t)?`${me?'Tu te donnes':sName(e.s)+' te donne'} trois cartes à la suite`:`${sName(e.t)} reçoit trois cartes à la suite`;
+   case 'shuffle':return 'Pioche vide : la défausse est mélangée';
+   case 'end':return `${isMe(e.w)?'Tu gagnes':sName(e.w)+' gagne'} la partie`;
+   case 'round':return e.tie?'Égalité en tête : une manche de plus pour vous départager':`Fin de la manche ${e.r}`;
+  }return ''}
+ // ---- cartes ----
  const numC=(v,s,nw)=>`<div class="f7c f7n ${s}${nw?' nw':''}" style="--c:${COL[v]}"><b>${v}</b></div>`;
  const modC=(v,s,nw)=>`<div class="f7c f7m ${s}${nw?' nw':''}"><b>${v==='x2'?'×2':'+'+v}</b></div>`;
  const actC=(v,s,nw)=>`<div class="f7c f7a ${s}${nw?' nw':''}" style="--ac:${ACOL[v]}" role="img" aria-label="${ACT[v]}"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">${AICO[v]}</svg>${s==='xs'?'':`<span>${v==='second'?(s==='lg'?'Seconde Chance':'2e chance'):v==='flip3'&&s!=='lg'?'Trois':ACT[v]}</span>`}</div>`;
  const anyC=(c,s,nw)=>c.t==='n'?numC(c.v,s,nw):c.t==='m'?modC(c.v,s,nw):actC(c.v,s,nw);
- const backC=(s,n)=>{
-  // Épaisseur du paquet : on la voit à l’œil comme sur une vraie table, sans compter les cartes.
-  const k=n==null?0:Math.min(7,Math.ceil(n/14)),sh=[];
-  for(let i=1;i<=k;i++)sh.push(`${i*1.5}px ${i*2}px 0 var(--f7edge)`,`${i*1.5+.5}px ${i*2+.8}px 0 var(--f7edge2)`);
-  return `<div class="f7c f7back ${s}"${k?` style="box-shadow:${sh.join(',')}"`:''}><img src="f7-dos.svg" alt=""></div>`};
- const stTxt=p=>p.f7?'Flip 7 !':p.st==='bust'?'Doublon':p.st==='stay'?'S’arrête':p.st==='frozen'?'Stop':G.turn===p.id?'Joue…':'En jeu';
- const ev=p=>p.st==='bust'||G.phase!=='play'?'':`(${p.total+rs(p)})`; // en fin de manche, les points sont déjà comptés dans le total
- function oppRow(p){const nw=c=>G.nw===c.id;return `<div class="f7opp${G.turn===p.id?' turn':''}${G.shake===p.id?' shake':''}"><span class="f7av" style="background:${p.col}">${esc(p.name[0])}</span><div class="f7oi"><div><b>${esc(p.name)}</b><span class="st-${p.f7?'f7':p.st}">${stTxt(p)}</span></div><div class="f7mini">${p.line.map(c=>numC(c.v,'xs',nw(c))).join('')}${[...p.mods,...p.acts,...p.pend].map(c=>anyC(c,'xs',nw(c))).join('')}</div></div><div class="f7os"><b>${p.total}</b><span>${ev(p)}</span></div></div>`}
+ const backC=(s,n)=>{const k=n==null?0:Math.min(7,Math.ceil(n/14)),sh=[];for(let i=1;i<=k;i++)sh.push(`${i*1.5}px ${i*2}px 0 var(--f7edge)`,`${i*1.5+.5}px ${i*2+.8}px 0 var(--f7edge2)`);return `<div class="f7c f7back ${s}"${k?` style="box-shadow:${sh.join(',')}"`:''}><img src="f7-dos.svg" alt=""></div>`};
+ const stTxt=p=>p.f7?'Flip 7 !':p.st==='bust'?'Doublon':p.st==='stay'?'S’arrête':p.st==='frozen'?'Stop':S_().need&&S_().need.s===p.id?'Joue…':'En jeu';
+ const playing=()=>S_().phase==='play'&&!(S_().need&&S_().need.t==='next');
+ const ev=p=>p.st==='bust'||!playing()?'':`(${p.total+F7E.rs(p)})`;
+ function oppRow(p){const nw=c=>V.nw.has(c.id),nd=S_().need;return `<div class="f7opp${nd&&nd.s===p.id?' turn':''}${V.shake===p.id?' shake':''}">${avatar(p)}<div class="f7oi"><div><b>${esc(p.name)}</b>${p.bot&&V.mode==='online'?'<span class="f7bot">robot</span>':''}<span class="st-${p.f7?'f7':p.st}">${stTxt(p)}</span></div><div class="f7mini">${p.line.map(c=>numC(c.v,'xs',nw(c))).join('')}${[...p.mods,...p.acts,...p.pend].map(c=>anyC(c,'xs',nw(c))).join('')}</div></div><div class="f7os"><b>${p.total}</b><span>${ev(p)}</span></div></div>`}
+ const head=(t,sub,extra)=>`<header class="f7top"><button type="button" class="f7x" data-f7="quit" aria-label="Fermer">${ARROW}</button><div class="f7t"><b>${t}</b><span>${sub}</span></div>${extra||''}</header>`;
+ // ---- écran de jeu ----
  function render(){
-  if(!el||!G)return;
-  const me=G.P[0],nw=c=>G.nw===c.id,turnP=G.P.find(p=>p.id===G.turn);
-  const head=`<header class="f7top"><button type="button" class="f7x" data-f7="quit" aria-label="Quitter la partie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><div class="f7t"><b>Flip 7 · Manche ${G.round||1}</b><span>Entraînement · premier à 200 points</span></div><button type="button" class="f7speed" data-f7="fast" aria-pressed="${G.fast}">Rapide</button></header>`;
-  const band=`<div class="f7band${G.ask&&G.ask.kind==='turn'?' me':''}"><b>${G.ask&&G.ask.kind==='turn'?'À toi de jouer':G.ask&&G.ask.kind==='target'?'À toi de choisir':turnP?`Au tour de ${esc(turnP.name)}…`:G.phase==='play'?'Distribution…':'Manche terminée'}</b>${G.msg?`<span>${esc(G.msg)}</span>`:''}</div>`;
-  const lastTo=G.last&&G.P.find(p=>p.id===G.last.to);
-  const center=`<div class="f7mid"><div class="f7pile"><div class="f7deckw">${G.deck.length?backC('lg',G.deck.length):'<div class="f7c f7empty lg"></div>'}</div><span>Pioche</span></div><div class="f7pile"><div class="f7deckw">${G.last?anyC(G.last.c,'lg',nw(G.last.c)):'<div class="f7c f7empty lg"></div>'}</div><span>${lastTo?lastTo.bot?'Pour '+esc(lastTo.name):'Tu viens de tirer':'&nbsp;'}</span></div></div>`;
-  const slots=Array.from({length:7},(_,i)=>me.line[i]?numC(me.line[i].v,'md',nw(me.line[i])):'<div class="f7c f7slot md"></div>').join('');
-  const extras=[...me.mods,...me.acts,...me.pend];
-  const mine=`<section class="f7me${G.shake==='me'?' shake':''}"><div class="f7mh"><div><b>Ta ligne</b><span class="st-${me.f7?'f7':me.st}">${me.line.length} chiffre${me.line.length>1?'s':''} sur 7 · ${stTxt(me)}</span><div class="f7rs">Manche en cours <b>${rs(me)} pts</b></div></div><div class="f7tot"><b>${me.total} pts</b><span>${G.phase!=='play'?'':me.st==='bust'?'(rien cette manche)':me.st==='in'?`(${me.total+rs(me)} si tu t’arrêtes)`:`(${me.total+rs(me)})`}</span></div></div><div class="f7line">${slots}</div>${extras.length?`<div class="f7line">${extras.map(c=>anyC(c,'md',nw(c))).join('')}</div>`:''}</section>`;
-  const my=G.ask&&G.ask.kind==='turn';
-  const btns=`<div class="f7btns"><button type="button" class="f7b2" data-f7="stay" ${my&&me.line.length?'':'disabled'}>Je m’arrête</button><button type="button" class="f7b1" data-f7="hit" ${my?'':'disabled'}>Encore une</button></div>`;
+  if(!el||!V)return;
+  if(V.mode==='online'&&V.tb&&V.tb.status==='lobby')return renderLobby();
+  const S=S_();if(!S){el.innerHTML=`<div class="f7in">${head('Flip 7','Chargement…')}</div>`;return}
+  const meS=seatOf(V.me),nd=S.need,myTurn=nd&&nd.s===V.me&&nd.t==='turn'&&!V.sending,myPick=nd&&nd.s===V.me&&nd.t==='target'&&!V.sending,turnP=nd&&nd.s&&seatOf(nd.s);
+  const sub=V.mode==='local'?'Entraînement · premier à 200 points':`En ligne · ${V.tb.mode==='live'?'direct':'ping-pong'} · premier à 200 points`;
+  const stopped=V.tb&&V.tb.status==='stop';
+  const bandT=stopped?'Partie arrêtée':S.phase==='end'?'Partie terminée':myTurn?'À toi de jouer':myPick?'À toi de choisir':nd&&nd.t==='next'?'Manche terminée':turnP?`Au tour de ${esc(sName(turnP.id))}${turnP.bot?'…':''}`:'…';
+  const band=`<div class="f7band${myTurn||myPick?' me':''}"><b>${bandT}</b>${V.msg?`<span>${esc(V.msg)}</span>`:''}</div>`;
+  const lastTo=V.last&&seatOf(V.last.s);
+  const center=`<div class="f7mid"><div class="f7pile"><div class="f7deckw">${S.deck.length?backC('lg',S.deck.length):'<div class="f7c f7empty lg"></div>'}</div><span>Pioche</span></div><div class="f7pile"><div class="f7deckw">${V.last?anyC(V.last.c,'lg',V.nw.has(V.last.c.id)):'<div class="f7c f7empty lg"></div>'}</div><span>${lastTo?isMe(lastTo.id)?'Tu viens de tirer':'Pour '+esc(lastTo.name):'&nbsp;'}</span></div></div>`;
+  let mine='';
+  if(meS){const nw=c=>V.nw.has(c.id),rsm=F7E.rs(meS);
+   const slots=Array.from({length:7},(_,i)=>meS.line[i]?numC(meS.line[i].v,'md',nw(meS.line[i])):'<div class="f7c f7slot md"></div>').join('');
+   const extras=[...meS.mods,...meS.acts,...meS.pend];
+   mine=`<section class="f7me${V.shake===V.me?' shake':''}"><div class="f7mh"><div><b>Ta ligne</b><span class="st-${meS.f7?'f7':meS.st}">${meS.line.length} chiffre${meS.line.length>1?'s':''} sur 7 · ${stTxt(meS)}</span><div class="f7rs">Manche en cours <b>${rsm} pts</b></div></div><div class="f7tot"><b>${meS.total} pts</b><span>${!playing()?'':meS.st==='bust'?'(rien cette manche)':meS.st==='in'?`(${meS.total+rsm} si tu t’arrêtes)`:`(${meS.total+rsm})`}</span></div></div><div class="f7line">${slots}</div>${extras.length?`<div class="f7line">${extras.map(c=>anyC(c,'md',nw(c))).join('')}</div>`:''}</section>`}
+  const btns=meS&&!stopped&&S.phase!=='end'?`<div class="f7btns"><button type="button" class="f7b2" data-f7="stay" ${myTurn&&meS.line.length?'':'disabled'}>Je m’arrête</button><button type="button" class="f7b1" data-f7="hit" ${myTurn?'':'disabled'}>Encore une</button></div>`:'';
   let sheet='';
-  if(G.ask&&G.ask.kind==='target'){const c=G.ask.cands.map(id=>G.P.find(p=>p.id===id));sheet=`<div class="f7sheet"><div class="f7sh"><h2>${ASK[G.ask.akind]}</h2><div class="f7pick">${c.map(p=>`<button type="button" data-f7="tgt" data-id="${p.id}">${p.bot?`<span class="f7av" style="background:${p.col}">${esc(p.name[0])}</span>`:av('me','sm')}<span class="lt"><b>${p.bot?esc(p.name):'Moi'}</b><span>${p.line.length} chiffre${p.line.length>1?'s':''} · manche ${rs(p)} pts · total ${p.total}</span></span></button>`).join('')}</div></div></div>`}
-  if(G.phase==='roundEnd'||G.phase==='end'){
-   const rk=G.P.slice().sort((a,b)=>b.total-a.total),top=rk[0].total,win=rk.filter(p=>p.total===top);
-   const t=G.phase==='end'?(win.some(p=>!p.bot)?(win.length>1?'Égalité, tu partages la victoire !':'Tu gagnes la partie !'):`${joinFr(win.map(p=>p.name))} ${win.length>1?'gagnent':'gagne'} la partie`):`Fin de la manche ${G.round}`;
-   sheet=`<div class="f7sheet"><div class="f7sh"><h2>${esc(t)}</h2>${G.phase==='end'?`<p class="f7sub">${plural(G.round,'manche')} jouées · premier à 200 points</p>`:''}<div class="f7res">${rk.map((p,i)=>`<div class="${p.total===top&&G.phase==='end'?'win':''}"><span class="f7rk">${i+1}</span>${p.bot?`<span class="f7av" style="background:${p.col}">${esc(p.name[0])}</span>`:av('me','sm')}<b>${p.bot?esc(p.name):'Toi'}</b><span class="f7rl">${p.st==='bust'?'Doublon':p.f7?`+${p.last} · Flip 7`:'+'+p.last}</span><b class="f7rt">${p.total}</b></div>`).join('')}</div>${G.phase==='end'?`<div class="f7btns"><button type="button" class="f7b2" data-f7="quit">Quitter</button><button type="button" class="f7b1" data-f7="again">Rejouer</button></div>`:`<div class="f7btns"><button type="button" class="f7b1" data-f7="next">Manche suivante</button></div>`}</div></div>`}
-  const fxh=G.fx?`<div class="f7fx k-${G.fx.kind}" key="${G.fx.k}">${esc(G.fx.text)}</div>`:'';
-  el.innerHTML=`<div class="f7in">${head}${band}<div class="f7opps">${G.P.slice(1).map(oppRow).join('')}</div>${center}${mine}${btns}</div>${sheet}${fxh}${G.err?`<div class="f7sheet"><div class="f7sh"><h2>Oups</h2><p class="f7sub">La partie a rencontré un problème : ${esc(G.err)}</p><div class="f7btns"><button type="button" class="f7b1" data-f7="quit">Quitter</button></div></div></div>`:''}`;
-  G.nw=null;
+  if(myPick){const c=nd.cands.map(seatOf);sheet=`<div class="f7sheet"><div class="f7sh"><h2>${ASK[nd.ak]}</h2><div class="f7pick">${c.map(p=>`<button type="button" data-f7="tgt" data-id="${esc(p.id)}">${avatar(p)}<span class="lt"><b>${isMe(p.id)?'Moi':esc(p.name)}</b><span>${p.line.length} chiffre${p.line.length>1?'s':''} · manche ${F7E.rs(p)} pts · total ${p.total}</span></span></button>`).join('')}</div></div></div>`}
+  const rEv=V.roundEv;
+  if(!myPick&&(S.phase==='end'||stopped||rEv)){
+   const rk=S.seats.slice().sort((a,b)=>b.total-a.total),top=rk[0].total,fin=S.phase==='end';
+   const w=fin&&rk[0];
+   const t=stopped?'Partie arrêtée, sans gagnant':fin?(isMe(w.id)?'Tu gagnes la partie !':`${esc(w.name)} gagne la partie`):`Fin de la manche ${rEv?rEv.r:S.round}`;
+   const res=id=>rEv&&!fin?rEv.res.find(x=>x.s===id):null;
+   sheet=`<div class="f7sheet"><div class="f7sh"><h2>${t}</h2>${fin?`<p class="f7sub">${plural(S.round,'manche')} · premier à 200 points</p>`:rEv&&rEv.tie?'<p class="f7sub">Égalité en tête au-delà de 200 : une manche de plus pour vous départager.</p>':''}<div class="f7res">${rk.map((p,i)=>{const r=res(p.id)||{pts:p.last,bust:p.st==='bust',f7:p.f7};return `<div class="${fin&&p.total===top?'win':''}"><span class="f7rk">${i+1}</span>${avatar(p)}<b>${isMe(p.id)?'Toi':esc(p.name)}</b><span class="f7rl">${stopped?'':r.bust?'Doublon':r.f7?`+${r.pts} · Flip 7`:'+'+r.pts}</span><b class="f7rt">${p.total}</b></div>`}).join('')}</div>${
+    fin||stopped?`<div class="f7btns"><button type="button" class="f7b2" data-f7="close">Fermer</button>${V.mode==='local'?'<button type="button" class="f7b1" data-f7="again">Rejouer</button>':''}</div>`
+    :`<div class="f7btns"><button type="button" class="f7b1" data-f7="next">${V.mode==='local'?'Manche suivante':'Continuer'}</button></div>`}</div></div>`}
+  const fxh=V.fx?`<div class="f7fx k-${V.fx}">${FX[V.fx]}</div>`:'';
+  const menu=V.mode==='online'&&!stopped&&S.phase!=='end'?`<button type="button" class="f7speed" data-f7="menu" aria-label="Options de la partie">•••</button>`:`<button type="button" class="f7speed" data-f7="fast" aria-pressed="${!!V.fast}">Rapide</button>`;
+  el.innerHTML=`<div class="f7in">${head(`Flip 7 · Manche ${S.round||1}`,sub,menu)}${band}<div class="f7opps">${S.seats.filter(p=>p.id!==V.me).map(oppRow).join('')}</div>${center}${mine}${btns}</div>${sheet}${fxh}${V.menu?menuSheet():''}`;
  }
+ function menuSheet(){const host=V.tb.hostUid===myUid();return `<div class="f7sheet" data-f7="menuclose"><div class="f7sh"><h2>Options de la partie</h2><div class="f7pick">
+  <button type="button" data-f7="leave"><span class="lt"><b>Quitter la partie</b><span>Un robot joue à ta place jusqu’à la fin</span></span></button>
+  ${host?'<button type="button" data-f7="stopall"><span class="lt"><b>Arrêter la partie pour tout le monde</b><span>Sans gagnant ni perdant</span></span></button>':''}
+  <button type="button" data-f7="menuclose"><span class="lt"><b>Revenir au jeu</b></span></button></div></div></div>`}
+ // ---- animation des événements reçus ----
+ async function play(evs){
+  const S=S_();
+  for(const e of evs){
+   if(!V)return;
+   if(e.k==='draw'){V.last={c:e.c,s:e.s};V.nw.add(e.c.id)}
+   const tx=evText(e);if(tx&&e.k!=='round')V.msg=tx;
+   if(e.k==='round'){V.roundEv=e}
+   if(FX[e.k]){V.fx=e.k;if(e.k==='bust')V.shake=e.s;render();await sleep(e.k==='f7'?1500:1050);if(!V)return;V.fx=null;V.shake=null}
+   else if(e.k==='draw'){render();await sleep(evs.length>1?520:300)}
+  }
+  if(V){render();V.nw.clear()}
+ }
+ // Nouvel état : on joue les événements jamais vus puis on affiche.
+ async function show(st){
+  const prev=V.seen||0;V.st=st;
+  const evs=(st.ev||[]).filter(e=>e.n>prev);V.seen=st.evn||0;
+  if(prev===0&&V.mode==='online'){const r=[...(st.ev||[])].reverse().find(e=>e.k==='draw');if(r)V.last={c:r.c,s:r.s};const m=[...(st.ev||[])].reverse().find(e=>evText(e));if(m)V.msg=evText(m);render();return}
+  V.anim=(V.anim||Promise.resolve()).then(()=>play(evs));await V.anim;
+ }
+ // ---- entraînement (sur ce téléphone) ----
+ async function localLoop(){
+  while(V&&V.mode==='local'){
+   const S=V.st,nd=S.need;
+   if(S.phase!=='play'||!nd)return;
+   const mv=F7E.botMove(S);
+   if(mv){await sleep(nd.t==='turn'?850:500);if(!V||V.st!==S)return;const n=F7E.apply(S,mv);if(!n)return;await show(n);continue}
+   if(V.auto){const a=nd.t==='next'?{t:'next'}:F7E.botMove({...S,seats:S.seats.map(p=>p.id===nd.s?{...p,bot:true,risk:.3}:p)});if(a){await sleep(20);const n=F7E.apply(S,a);if(n){V.roundEv=null;await show(n);continue}}}
+   return;
+  }
+ }
+ async function act(a){
+  if(!V||!V.st)return;
+  if(V.mode==='local'){const n=F7E.apply(V.st,a);if(!n)return;if(a.t==='next')V.roundEv=null;await show(n);return localLoop()}
+  // en ligne : on enregistre le coup dans la table (avec contrôle de version)
+  V.sending=true;render();
+  try{const r=await SHR().tableMove(V.id,d=>{if(!d.st)return null;const n=F7E.apply(d.st,a);return n?{st:n}:null});if(!r)toast('Ce coup n’est plus possible : la partie a avancé')}
+  catch(e){toast(errMsg(e))}
+  V.sending=false;render();
+ }
+ function startLocal(seats,opt){
+  const o=opt||{};
+  V={mode:'local',me:'me',fast:!!o.fast,auto:!!o.auto,nw:new Set(),seen:0,msg:'',cols:{}};
+  const all=[{id:'me',name:myName()},...seats.map((b,i)=>({id:'b'+i,name:b.name,bot:true,style:b.style}))];
+  seats.forEach((b,i)=>V.cols['b'+i]=BCOL[i%BCOL.length]);
+  const st=F7E.init(all);render();
+  return show(st).then(localLoop);
+ }
+ // ---- préparation : robots et amis ----
+ const defBots=n=>Array.from({length:n},(_,i)=>({name:BNAMES[i],style:['prudent','temeraire','equilibre','equilibre','temeraire'][i]}));
+ function botEditor(){return `<div class="f7bots">${setup.bots.map((b,i)=>`<div class="f7bot-r"><span class="f7av" style="background:${BCOL[i%BCOL.length]}">${esc((b.name||'?')[0].toUpperCase())}</span><input class="f7in-t" data-f7i="bn" data-i="${i}" value="${esc(b.name)}" maxlength="14" aria-label="Nom du robot ${i+1}"><button type="button" class="f7del" data-f7="bdel" data-i="${i}" aria-label="Retirer ${esc(b.name)}">×</button></div><div class="f7seg sm">${Object.entries(F7E.STYLES).map(([k,s])=>`<button type="button" data-f7="bst" data-i="${i}" data-id="${k}" aria-pressed="${b.style===k}">${s.label}</button>`).join('')}</div>`).join('')}</div>${setup.bots.length+setup.friends.length+1<6?`<button type="button" class="f7add" data-f7="badd">+ Ajouter un robot</button>`:''}`}
  function renderSetup(){
-  el.innerHTML=`<div class="f7in f7setup"><header class="f7top"><button type="button" class="f7x" data-f7="close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><div class="f7t"><b>Flip 7 · Entraînement</b><span>Contre des robots, sur ce téléphone</span></div></header>
-  <div class="f7deck">${numC(7,'lg')}${modC(4,'lg')}${actC('second','lg')}</div>
-  <section class="f7me"><b>Combien de robots ?</b><div class="f7seg">${[1,2,3,4].map(n=>`<button type="button" data-f7="n" data-id="${n}" aria-pressed="${n===setupN}">${n}</button>`).join('')}</div><div class="f7bots">${BOTS.slice(0,setupN).map(b=>`<div><span class="f7av" style="background:${b.col}">${b.name[0]}</span><b>${b.name}</b><span>${b.style}</span></div>`).join('')}</div></section>
-  <section class="f7me f7rules"><b>Rappel des règles</b><p>À ton tour, pioche une carte ou arrête-toi pour garder tes points. Deux fois le même chiffre : 0 point pour la manche. Sept chiffres différents : Flip 7, +15 points, et la manche s’arrête. Le bonus ×2 double tes chiffres. Premier à 200 points.</p></section>
-  <div class="f7btns"><button type="button" class="f7b1" data-f7="go">Commencer la partie</button></div></div>`;
+  const on=setup.online,fl=S.friends.filter(f=>f.linked&&f.uid);
+  el.innerHTML=`<div class="f7in f7setup">${head(on?'Flip 7 · Proposer une partie':'Flip 7 · Entraînement',on?'En ligne, avec tes amis':'Contre des robots, sur ce téléphone')}
+  ${on?`<section class="f7me"><b>Amis à inviter</b>${fl.length?`<div class="f7pick">${fl.map(f=>`<button type="button" data-f7="fr" data-id="${esc(f.id)}" aria-pressed="${setup.friends.includes(f.id)}">${av(f.id,'sm')}<span class="lt"><b>${esc(f.name)}</b><span>${setup.friends.includes(f.id)?'Invité':'Toucher pour inviter'}</span></span></button>`).join('')}</div>`:'<p class="f7sub" style="margin:0">Aucun ami inscrit dans l’appli pour l’instant : invite-les depuis l’onglet Amis.</p>'}</section>
+  <section class="f7me"><b>Mode de jeu</b><div class="f7seg"><button type="button" aria-pressed="true">Ping-pong</button><button type="button" disabled title="Bientôt">Direct · bientôt</button></div><p class="f7sub" style="margin:0">Chacun joue quand il veut : la personne suivante est prévenue quand c’est son tour.</p></section>`:`<div class="f7deck">${numC(7,'lg')}${modC(4,'lg')}${actC('second','lg')}</div>`}
+  <section class="f7me"><b>Robots${on?' (facultatif)':''}</b>${botEditor()}</section>
+  ${on?'':'<section class="f7me f7rules"><b>Rappel des règles</b><p>À ton tour, pioche une carte ou arrête-toi pour garder tes points. Deux fois le même chiffre : 0 point pour la manche. Sept chiffres différents : Flip 7, +15 points, et la manche s’arrête. Le bonus ×2 double tes chiffres. Premier à 200 points.</p></section>'}
+  <div class="f7btns"><button type="button" class="f7b1" data-f7="go" ${on?(setup.friends.length?'':'disabled'):(setup.bots.length?'':'disabled')}>${on?'Envoyer l’invitation':'Commencer la partie'}</button></div></div>`;
  }
- function open(){
-  if(!el){el=document.createElement('div');el.className='f7';el.addEventListener('click',onClick)}
-  document.body.appendChild(el);document.body.classList.add('f7on');renderSetup();
+ // ---- salle d'attente (partie en ligne pas encore lancée) ----
+ function renderLobby(){
+  const tb=V.tb,host=tb.hostUid===myUid(),myInv=(tb.inv||{})[tb.mePid];
+  const row=s=>{const st=s.bot?'Robot · '+((F7E.STYLES[s.style]||{}).label||''):s.pid===tb.hostPid?'Organise la partie':({wait:'Invitation envoyée',ok:'A accepté',no:'A refusé'}[(tb.inv||{})[s.pid]]||'');return `<div class="f7opp">${s.pid===tb.mePid?av('me','sm'):`<span class="f7av" style="background:${s.col||'#7D8590'}">${esc((s.name||'?')[0].toUpperCase())}</span>`}<div class="f7oi"><div><b>${s.pid===tb.mePid?'Toi':esc(s.name)}</b></div><span class="f7sub" style="margin:0">${st}</span></div></div>`};
+  const okN=tb.seats.filter(s=>s.bot||s.pid===tb.hostPid||(tb.inv||{})[s.pid]==='ok').length;
+  el.innerHTML=`<div class="f7in">${head('Flip 7 · Partie en ligne','Ping-pong · premier à 200 points')}<div class="f7band"><b>${host?'En attente des réponses':myInv==='ok'?'Tu as accepté : en attente du lancement':`${esc(tb.hostName||'Quelqu’un')} te propose une partie`}</b></div><div class="f7opps">${tb.seats.map(row).join('')}</div>
+  <div class="f7btns">${host?`<button type="button" class="f7b2" data-f7="cancel">Annuler</button><button type="button" class="f7b1" data-f7="launch" ${okN>=2?'':'disabled'}>Lancer la partie</button>`:myInv==='wait'?`<button type="button" class="f7b2" data-f7="no">Refuser</button><button type="button" class="f7b1" data-f7="yes">Accepter</button>`:''}</div>
+  ${host?`<p class="f7sub" style="text-align:center">Tu peux lancer dès que quelqu’un a accepté. Les invitations sans réponse sont alors retirées.</p>`:''}</div>`;
  }
- function close(){if(G){G.on=false;if(waitRes)waitRes(null)}G=null;if(el)el.remove();document.body.classList.remove('f7on')}
- function onClick(e){
+ // ---- parties en ligne ----
+ function openTable(id){
+  const tb=(S.tables||[]).find(t=>t.id===id);if(!tb){toast('Cette partie n’existe plus');return}
+  mount();V={mode:'online',id,me:tb.mePid,tb,nw:new Set(),seen:0,msg:'',cols:Object.fromEntries(tb.seats.map(s=>[s.pid||s.id,s.col]))};
+  if(tb.st)show(tb.st);else render();
+ }
+ function onTables(){
+  // Robots et manches suivantes : le téléphone qui vient de jouer s'en charge ; sinon n'importe quel joueur après un délai.
+  for(const tb of S.tables||[])drive(tb);
+  if(!V||V.mode!=='online')return;
+  const tb=(S.tables||[]).find(t=>t.id===V.id);
+  if(!tb){if(el&&el.isConnected){toast('La partie a été supprimée');close()}return}
+  const was=V.tb;V.tb=tb;V.cols=Object.fromEntries(tb.seats.map(s=>[s.pid||s.id,s.col]));
+  if(tb.st&&(!was.st||tb.ver!==was.ver))show(tb.st);else render();
+ }
+ const timers={};
+ function drive(tb){
+  const st=tb.st;if(tb.status!=='play'||!st||st.phase!=='play'||!st.need)return;
+  const nd=st.need,isBot=nd.s&&(st.seats.find(p=>p.id===nd.s)||{}).bot;
+  if(!isBot&&nd.t!=='next')return;
+  const k=tb.id+':'+tb.ver;if(timers[k])return;
+  const mine=tb.lastBy===myUid();
+  timers[k]=setTimeout(async()=>{
+   try{await SHR().tableMove(tb.id,d=>{if(d.ver!==tb.ver||!d.st)return null;const mv=d.st.need&&d.st.need.t==='next'?{t:'next'}:F7E.botMove(d.st);const n=mv&&F7E.apply(d.st,mv);return n?{st:n}:null})}catch(e){console.warn('flip7 robots',e)}
+  },nd.t==='next'?(mine?2600:9000):(mine?(nd.t==='turn'?1100:700):9000));
+ }
+ async function sendInvite(){
+  const sh=SHR();if(!sh)return;
+  const fl=setup.friends.map(id=>fr(id)).filter(Boolean);
+  const seats=[{pid:'me',name:myName(),col:'#E0875F'},...fl.map((f,i)=>({pid:f.id,uid:f.uid,name:f.name,col:f.color||BCOL[(i+2)%BCOL.length]})),...setup.bots.map((b,i)=>({id:'b'+i,bot:true,name:String(b.name||BNAMES[i]).slice(0,14),style:b.style,col:BCOL[i%BCOL.length]}))];
+  try{const id=await sh.tableCreate({game:'flip7',mode:'pp',seats});
+   fl.forEach(f=>notify(f.uid,'f7_inv',`${myName()} te propose une partie de Flip 7`,id));
+   toast('Invitation envoyée');setTimeout(()=>openTable(id),300)}catch(e){toast(errMsg(e))}
+ }
+ async function launch(){
+  const tb=V.tb;const keep=tb.seats.filter(s=>s.bot||s.pid===tb.hostPid||(tb.inv||{})[s.pid]==='ok');
+  const ids=keep.map(s=>s.pid||s.id);
+  try{await SHR().tableMove(tb.id,d=>{if(d.status!=='lobby')return null;const seats=d.seats.filter(s=>keep.some(k=>(k.pid||k.id)===(s.pid||s.id)));return{status:'play',seats,st:F7E.init(seats.map(s=>({id:s.pid||s.id,name:s.name,bot:!!s.bot,style:s.style}))),startedAt:Date.now()}});
+   keep.filter(s=>s.uid&&s.uid!==myUid()).forEach(s=>notify(s.uid,'f7_go',`La partie de Flip 7 commence`,tb.id))}catch(e){toast(errMsg(e))}
+ }
+ // ---- montage ----
+ function mount(){if(!el){el=document.createElement('div');el.className='f7';el.addEventListener('click',onClick);el.addEventListener('input',onInput)}document.body.appendChild(el);document.body.classList.add('f7on')}
+ function open(online){mount();V=null;setup={online:!!online,bots:online?[]:defBots(3),friends:[]};renderSetup()}
+ function close(){V=null;setup=null;if(el)el.remove();document.body.classList.remove('f7on')}
+ function onInput(e){const t=e.target;if(t.dataset.f7i==='bn'&&setup){setup.bots[+t.dataset.i].name=t.value}}
+ async function onClick(e){
   const b=e.target.closest('[data-f7]');if(!b||b.disabled)return;const a=b.dataset.f7;
+  if(a==='menuclose'&&e.target!==b&&!e.target.closest('button'))return;
+  if(setup&&!V){
+   if(a==='quit'||a==='close')return close();
+   if(a==='fr'){const i=setup.friends.indexOf(b.dataset.id);if(i<0){if(setup.friends.length+setup.bots.length+1>=6)return toast('6 joueurs au maximum');setup.friends.push(b.dataset.id)}else setup.friends.splice(i,1);return renderSetup()}
+   if(a==='badd'){setup.bots.push(defBots(5)[setup.bots.length]||{name:'Robot',style:'equilibre'});return renderSetup()}
+   if(a==='bdel'){setup.bots.splice(+b.dataset.i,1);return renderSetup()}
+   if(a==='bst'){setup.bots[+b.dataset.i].style=b.dataset.id;return renderSetup()}
+   if(a==='go'){if(busy)return;busy=true;try{if(setup.online)await sendInvite();else{const bots=setup.bots.map((x,i)=>({...x,name:String(x.name||BNAMES[i]).trim().slice(0,14)||BNAMES[i]}));setup=null;startLocal(bots)}}finally{busy=false}return}
+   return}
+  if(!V)return;
   if(a==='close')return close();
-  if(a==='n'){setupN=+b.dataset.id;return renderSetup()}
-  if(a==='go'||a==='again'){if(G){G.on=false;if(waitRes)waitRes(null)}const f=G&&G.fast;start(setupN,{fast:f});return}
-  if(!G)return;
-  if(a==='quit'){if(G.phase==='end'||G.err||Date.now()-quitAt<2500)return close();quitAt=Date.now();say('Touche encore la flèche pour quitter la partie');return render()}
-  if(a==='fast'){G.fast=!G.fast;return render()}
-  if(!waitRes)return;
-  if(a==='hit'||a==='stay'){if(G.ask&&G.ask.kind==='turn')waitRes(a);return}
-  if(a==='tgt'){if(G.ask&&G.ask.kind==='target')waitRes(b.dataset.id);return}
-  if(a==='next'){if(G.ask&&G.ask.kind==='next')waitRes('next')}
+  if(a==='quit'){if(V.mode==='online'||!V.st||V.st.phase==='end'||Date.now()-quitAt<2500)return close();quitAt=Date.now();V.msg='Touche encore la flèche pour quitter la partie';return render()}
+  if(a==='again'){const bots=V.st.seats.filter(p=>p.bot).map(p=>({name:p.name,style:Object.keys(F7E.STYLES).find(k=>F7E.STYLES[k].risk===p.risk)||'equilibre'}));const f=V.fast;return startLocal(bots,{fast:f})}
+  if(a==='fast'){V.fast=!V.fast;return render()}
+  if(a==='menu'){V.menu=true;return render()}
+  if(a==='menuclose'){V.menu=false;return render()}
+  if(V.mode==='online'&&V.tb){const sh=SHR(),tb=V.tb;
+   if(a==='yes'||a==='no'){try{await sh.tableMove(tb.id,d=>({inv:{...(d.inv||{}),[tb.mePid]:a==='yes'?'ok':'no'}}));if(a==='no'){toast('Invitation refusée');close()}}catch(x){toast(errMsg(x))}return}
+   if(a==='launch')return launch();
+   if(a==='cancel'){try{await sh.tableDelete(tb.id);close()}catch(x){toast(errMsg(x))}return}
+   if(a==='leave'){V.menu=false;try{await sh.tableMove(tb.id,d=>{const st=d.st&&JSON.parse(JSON.stringify(d.st));if(st){const p=st.seats.find(s=>s.id===tb.mePid);if(p){p.bot=true;p.risk=.32;p.name=p.name+' (robot)'}}return{st,left:[...(d.left||[]),tb.mePid]}});close();toast('Tu as quitté la partie : un robot prend ta place')}catch(x){toast(errMsg(x))}return}
+   if(a==='stopall'){V.menu=false;try{await sh.tableMove(tb.id,()=>({status:'stop'}));tb.seats.filter(s=>s.uid&&s.uid!==myUid()).forEach(s=>notify(s.uid,'f7_end','La partie de Flip 7 a été arrêtée',tb.id))}catch(x){toast(errMsg(x))}return}
+  }
+  if(a==='next'){V.roundEv=null;if(V.mode==='local')return act({t:'next'});return render()}
+  const nd=V.st&&V.st.need;if(!nd||nd.s!==V.me)return;
+  if(a==='hit'||a==='stay')return act({t:'turn',s:V.me,a});
+  if(a==='tgt')return act({t:'target',s:V.me,to:b.dataset.id});
  }
- return {open,close,start,_state:()=>G,_rs:rs};
+ return {open,close,openTable,onTables,startLocal,_state:()=>V&&V.st,_v:()=>V};
 })();

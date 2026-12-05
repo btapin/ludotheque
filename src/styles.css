@@ -587,3 +587,10 @@ body.f7on{overflow:hidden}
 .f7rules p{margin:0;font-size:14px;line-height:1.5;color:var(--f7sub)}
 @media (prefers-reduced-motion:reduce){.f7 *{animation:none!important}}
 .f7deckw{width:96px;height:132px}
+.f7pick button[aria-pressed=true]{outline:2px solid var(--f7pri);outline-offset:-2px}
+.f7bot-r{display:flex;align-items:center;gap:10px}
+.f7in-t{flex:1;min-width:0;height:44px;box-sizing:border-box;border-radius:12px;border:1px solid var(--f7line);background:var(--f7bg);color:inherit;padding:0 12px;font:600 16px Inter,system-ui,sans-serif}
+.f7del{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;font-size:24px;color:var(--f7sub)}
+.f7seg.sm button{height:38px;font-size:14px}.f7seg button:disabled{opacity:.45;cursor:default}.f7bots .f7seg{margin-bottom:8px}
+.f7add{all:unset;cursor:pointer;text-align:center;padding:12px;border-radius:12px;border:1px dashed var(--f7line);font-weight:700;color:var(--f7pri)}
+.f7bot{font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--f7bg);color:var(--f7sub)}

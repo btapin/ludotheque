@@ -329,6 +329,29 @@ test('flip7', async ({ ok }) => {
   F7.close();
 }, { user: ADMIN });
 
+test('flip7 en ligne', async ({ ok }) => {
+  const sh = SHR();
+  const id = await sh.tableCreate({ game: 'flip7', mode: 'pp', seats: [{ pid: 'me', name: 'Moi' }, { id: 'b0', bot: true, name: 'Bip', style: 'prudent' }, { id: 'b1', bot: true, name: 'Zap', style: 'temeraire' }] });
+  await W(300);
+  ok(S.tables.some(t => t.id === id && t.status === 'lobby'), 'table créée en attente');
+  F7.openTable(id); await W(300);
+  ok(Q('.f7 [data-f7=launch]') && !Q('.f7 [data-f7=launch]').disabled, 'l’organisateur peut lancer');
+  Q('.f7 [data-f7=launch]').click(); await W(600);
+  const t0 = S.tables.find(t => t.id === id); ok(t0.status === 'play' && t0.st && t0.st.round === 1, 'partie lancée');
+  for (let i = 0; i < 25; i++) {
+    const t = S.tables.find(x => x.id === id); const nd = t.st && t.st.need;
+    if (t.status !== 'play') break;
+    if (nd && nd.s === t.mePid) {
+      if (nd.t === 'turn') Q(`.f7 [data-f7=${t.st.seats.find(p => p.id === t.mePid).line.length >= 3 ? 'stay' : 'hit'}]`).click();
+      else Q('.f7 [data-f7=tgt]').click();
+    }
+    await W(1500);
+  }
+  const t1 = S.tables.find(x => x.id === id); ok(t1.ver > 3, 'des coups ont été joués (version ' + t1.ver + ')');
+  ok(Q('.f7 .f7band'), 'tapis affiché');
+  F7.close();
+}, { user: ADMIN, wait: 1500, budget: 120000 });
+
 (() => {
   const t = TESTS[window.TEST_ONLY] || { fn: async () => { throw new Error('test inconnu'); }, opt: {} };
   if (t.opt.user) window.START_USER = t.opt.user;

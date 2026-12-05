@@ -89,6 +89,22 @@ test('feuilles en cours : les joueurs la voient et peuvent la reprendre', async 
   await assertSucceeds(deleteDoc(doc(db('alice'), 'live/s1')));
 });
 
+test('parties en ligne : réservées aux participants, versions successives', async () => {
+  const T = { game: 'flip7', mode: 'pp', hostUid: 'alice', hostPid: 'P_A', uids: ['alice', 'bob'], players: ['P_A', 'P_B'], seats: [], inv: { P_B: 'wait' }, status: 'lobby', ver: 0 };
+  await assertFails(setDoc(doc(db('eve'), 'tables/t0'), { ...T, hostUid: 'eve', uids: ['alice', 'bob'] }));
+  await assertFails(setDoc(doc(db('alice'), 'tables/t0'), { ...T, ver: 3 }));
+  await assertSucceeds(setDoc(doc(db('alice'), 'tables/t1'), T));
+  await assertSucceeds(getDocs(query(collection(db('bob'), 'tables'), where('uids', 'array-contains', 'bob'))));
+  await assertFails(getDoc(doc(db('eve'), 'tables/t1')));
+  await assertSucceeds(updateDoc(doc(db('bob'), 'tables/t1'), { inv: { P_B: 'ok' }, ver: 1 }));
+  await assertFails(updateDoc(doc(db('bob'), 'tables/t1'), { status: 'play', ver: 1 }));
+  await assertFails(updateDoc(doc(db('bob'), 'tables/t1'), { uids: ['alice', 'bob', 'eve'], ver: 2 }));
+  await assertFails(updateDoc(doc(db('eve'), 'tables/t1'), { status: 'stop', ver: 2 }));
+  await assertSucceeds(updateDoc(doc(db('alice'), 'tables/t1'), { status: 'play', ver: 2 }));
+  await assertFails(deleteDoc(doc(db('bob'), 'tables/t1')));
+  await assertSucceeds(deleteDoc(doc(db('alice'), 'tables/t1')));
+});
+
 test('catalogue : proposé en attente, validé par l’administrateur seulement', async () => {
   await assertSucceeds(setDoc(doc(db('bob'), 'catalog/c2'), { name: 'Brass', createdBy: 'bob', status: 'pending' }));
   await assertFails(setDoc(doc(db('bob'), 'catalog/c3'), { name: 'Brass', createdBy: 'bob', status: 'ok' }));

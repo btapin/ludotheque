@@ -103,6 +103,17 @@ service cloud.firestore {
     }
 
     // Notifications : chacun lit les siennes ; « admin » désigne l'administrateur.
+    // Parties en ligne : lisibles et modifiables par leurs participants ; chaque modification incrémente ver (pas d'écrasement).
+    match /tables/{id} {
+      allow read: if signed() && me() in resource.data.uids;
+      allow create: if signed() && request.resource.data.hostUid == me() && me() in request.resource.data.uids && request.resource.data.ver == 0;
+      allow update: if signed() && me() in resource.data.uids
+        && request.resource.data.uids == resource.data.uids
+        && request.resource.data.hostUid == resource.data.hostUid
+        && request.resource.data.ver == resource.data.ver + 1;
+      allow delete: if signed() && resource.data.hostUid == me();
+    }
+
     match /notifs/{id} {
       allow create: if signed() && request.resource.data.from == me() && request.resource.data.read == false;
       allow read, delete: if signed() && (resource.data.to == me() || (resource.data.to == 'admin' && isAdmin()));

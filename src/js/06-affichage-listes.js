@@ -118,6 +118,16 @@ function renderFriends(){
 /* ---------- accueil ---------- */
 // Feuilles tenues par un autre joueur : on peut les reprendre (téléphone éteint, batterie vide…).
 const othersLive=()=>S.live.filter(x=>!x.mine&&!(SH&&SH.lid===x.id)&&gById(x.sheet.gameId));
+function f7Info(t){const st=t.st,nd=st&&st.need,me=t.mePid,inv=(t.inv||{})[me],nm=id=>{const s=t.seats.find(x=>(x.pid||x.id)===id);return s?(id===me?'toi':s.name):'?'};
+ const others=t.seats.filter(s=>(s.pid||s.id)!==me).map(s=>s.name);
+ const title=`Flip 7 avec ${joinFr(others.slice(0,3))}${others.length>3?'…':''}`;
+ if(t.status==='lobby')return{title,txt:t.hostUid===myUid()?'En attente des réponses':inv==='ok'?'Tu as accepté · en attente du lancement':`${t.hostName||'Quelqu’un'} te propose une partie`,hot:inv==='wait',act:inv==='wait'?'Répondre':'Ouvrir'};
+ if(t.status==='play'&&nd){const mine=nd.s===me;return{title,txt:mine?'À toi de jouer':nd.t==='next'?'Manche suivante…':`Au tour de ${nm(nd.s)}`,hot:mine,act:mine?'Jouer':'Voir'}}
+ if(t.status==='end'||(st&&st.phase==='end')){const w=st&&st.seats.slice().sort((a,b)=>b.total-a.total)[0];return{title,txt:w?`Terminée · ${w.id===me?'tu as gagné':w.name+' a gagné'}`:'Terminée',act:'Voir'}}
+ if(t.status==='stop')return{title,txt:'Arrêtée, sans gagnant',act:'Voir'};return{title,txt:'',act:'Ouvrir'}}
+const f7Visible=()=>(S.tables||[]).filter(t=>{const me=t.mePid;if(!t.seats.some(s=>s.pid===me))return false;if((t.inv||{})[me]==='no'||(t.left||[]).includes(me))return false;return t.status==='lobby'||t.status==='play'||Date.now()-(t.at||0)<2*864e5});
+function f7Banners(){return f7Visible().filter(t=>t.status==='lobby'||t.status==='play').map(t=>{const i=f7Info(t),g=S.games.find(x=>/flip\s*7/i.test(x.name));return `<button class="banner" data-act="f7Table" data-id="${esc(t.id)}">${thumb(g||{name:'Flip 7'},'sm')}<span class="lt"><b class="t1">${esc(i.title)}</b><span class="t3" style="color:${i.hot?'var(--acc)':'var(--sub)'}">${esc(i.txt)}</span></span><b style="color:var(--acc);font-size:14px">${i.act}</b></button>`}).join('')}
+function f7List(){const l=f7Visible();return l.length?`<div class="list" style="margin-bottom:10px">${l.map(t=>{const i=f7Info(t);return `<button class="li" data-act="f7Table" data-id="${esc(t.id)}"><span class="lt"><b class="t1">${esc(i.title)}</b><span class="t3"${i.hot?' style="color:var(--acc)"':''}>${esc(i.txt)}</span></span>${ICON('chev')}</button>`}).join('')}</div>`:''}
 function liveBanners(){return othersLive().map(x=>`<button class="banner" data-act="takeSheet" data-id="${esc(x.id)}">${thumb(gById(x.sheet.gameId)||{name:'?'},'sm')}<span class="lt"><b class="t1">Feuille en cours chez ${esc(pName(x.holder))}</b><span class="t3" style="color:var(--sub)">${esc(gName(x.sheet.gameId))} · ${esc(nTime(x.at))} · si son téléphone s’est éteint, reprends-la ici</span></span><b style="color:var(--acc);font-size:14px">Reprendre</b></button>`).join('')}
 function liveHook(){const mine=SH||draft();if(!mine||!mine.lid)return;const x=S.live.find(l=>l.id===mine.lid&&!l.mine);if(!x)return;
  if(PAD)closePad();dropDraft();del('config','sheet');toast(`${pName(x.holder)} a repris la feuille de ${gName(x.sheet.gameId)}`);render(true)}
@@ -138,7 +148,7 @@ function renderHome(){
  const rank=Object.entries(ps).filter(([,s])=>s.nc).sort((a,b)=>b[1].wc/b[1].nc-a[1].wc/a[1].nc||b[1].wc-a[1].wc).slice(0,3);
  main.innerHTML=head+`<div class="stack">
  <section class="hplay"><h2>${h<5||h>=22?'Encore une partie avant de dormir ?':h<12?(now.getDay()%6===0?'Une partie ce week-end ?':'À quoi on joue aujourd’hui ?'):h<17?'Une partie cet après-midi ?':'Envie de jouer ce soir ?'}</h2><p>Dis qui est là et combien de temps vous avez : l’appli te propose les jeux qui collent.</p><div class="hpa"><button class="btn play" data-act="play"><svg class="ico" style="width:22px;height:22px" aria-hidden="true"><use href="#i-play"/></svg>Trouver un jeu</button><button class="btn hp2" data-act="openSheet">${ICON('grid')}Lancer une partie</button></div></section>
- ${draftBanner()}${liveBanners()}${bilanCard()}
+ ${draftBanner()}${f7Banners()}${liveBanners()}${bilanCard()}
  <div><div class="shd"><h2>Ce mois-ci</h2><a class="link" href="#stats">Toutes les stats</a></div>${tiles}</div>
  <div><div class="shd"><h2>Dernières parties</h2>${last.length?'<a class="link" href="#parties">Tout voir</a>':''}</div>${last.length?`<div class="list">${last.map(playRow).join('')}</div>`:'<p class="hint">Tes parties apparaîtront ici. Touche « Jouer » pour lancer la première.</p>'}</div>
  ${dusty.length?`<div><div class="shd" style="display:block"><h2>À ressortir de l’étagère</h2><p class="hint" style="margin-top:2px">Tes jeux jamais joués ou oubliés depuis plus de 4 mois.</p></div><div class="hs">${dusty.map(g=>`<button class="dcard" data-g="${esc(g.id)}">${thumb(g)}<b>${esc(g.name)}</b><span class="t3">${gs[g.id]?'Dernière partie '+esc(fmtRel(gs[g.id].last)):'Jamais joué'}</span></button>`).join('')}</div></div>`:''}

@@ -46,3 +46,9 @@ export async function setDoc(r, d, opt) { window.FAKELOG && window.FAKELOG.push(
 export async function updateDoc(r, d) { if (!DB.has(r.path)) throw { code: 'not-found' }; let o = clone(DB.get(r.path)); for (const [k, v] of Object.entries(d)) { const ps = k.split('.'); let t = o; for (let i = 0; i < ps.length - 1; i++) t = t[ps[i]] = t[ps[i]] || {}; if (v === DEL) delete t[ps.at(-1)]; else if (v && v.__au) { const c = Array.isArray(t[ps.at(-1)]) ? t[ps.at(-1)] : []; v.__au.forEach(x => { if (!c.some(y => same(x, y))) c.push(clone(x)); }); t[ps.at(-1)] = c; } else if (v && v.__ar) t[ps.at(-1)] = (Array.isArray(t[ps.at(-1)]) ? t[ps.at(-1)] : []).filter(y => !v.__ar.some(x => same(x, y))); else t[ps.at(-1)] = clone(v); } DB.set(r.path, o); fire(); }
 export async function deleteDoc(r) { DB.delete(r.path); fire(); }
 export function writeBatch() { const ops = []; return { set: (r, d) => ops.push(() => DB.set(r.path, clone(d))), update: (r, d) => ops.push(() => updateDoc(r, d)), delete: r => ops.push(() => DB.delete(r.path)), commit: async () => { for (const o of ops) await o(); fire(); } }; }
+// Transaction minimale : lecture puis écriture, sans concurrence réelle.
+export async function runTransaction(db, fn) {
+  const ops = [];
+  const tx = { get: async r => dsnap(r.id, DB.get(r.path)), set: (r, d) => { ops.push(() => DB.set(r.path, clone(d))); return tx; }, update: (r, d) => { ops.push(() => DB.set(r.path, { ...clone(DB.get(r.path)), ...clone(d) })); return tx; }, delete: r => { ops.push(() => DB.delete(r.path)); return tx; } };
+  const res = await fn(tx); ops.forEach(o => o()); if (ops.length) fire(); return res;
+}
