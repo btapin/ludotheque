@@ -692,7 +692,7 @@ async function boot() {
   // ---- notifications sur le téléphone (Firebase Cloud Messaging + relais Cloudflare) ----
   // pushState : où en est l'inscription de ce téléphone (affiché dans le panneau des notifications).
   const pushState = { ok: false, why: 'pas encore essayé' };
-  async function registerPush() {
+  async function registerPush(fresh) {
     const no = why => { pushState.ok = false; pushState.why = why; return false; };
     if (!PUSH.url || !PUSH.vapid) return no('relais non configuré');
     if (!auth.currentUser) return no('pas connecté');
@@ -701,8 +701,10 @@ async function boot() {
     try {
       const M = await import(B + 'firebase-messaging.js');
       if (!(await M.isSupported())) return no('non pris en charge par ce navigateur');
-      const reg = await navigator.serviceWorker.ready;
-      const tok = await M.getToken(M.getMessaging(app), { vapidKey: PUSH.vapid, serviceWorkerRegistration: reg });
+      const reg = await navigator.serviceWorker.ready, msg = M.getMessaging(app);
+      // fresh : on jette le jeton gardé en mémoire par le SDK (il peut être périmé côté Firebase) et on en redemande un.
+      if (fresh) { try { await M.deleteToken(msg); } catch (_) {} try { const sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (_) {} }
+      const tok = await M.getToken(msg, { vapidKey: PUSH.vapid, serviceWorkerRegistration: reg });
       if (!tok) return no('aucun jeton reçu');
       await FS.setDoc(FS.doc(db, 'pushTokens', auth.currentUser.uid), { t: { [tok]: Date.now() } }, { merge: true });
       pushState.ok = true; pushState.why = ''; return true;
