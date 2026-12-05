@@ -105,6 +105,8 @@ const F7E=(()=>{
 })();
 
 /* ---------- Flip 7 : affichage (entraînement et parties en ligne) ---------- */
+// Nom montré aux autres joueurs : prénom du profil, sinon celui du compte Google, sinon le début de l'adresse.
+const f7MyName=()=>{const p=obj(S.config.find(c=>c.id==='profile')).name;return String(p||(user&&(user.displayName||String(user.email||'').split('@')[0]))||'Joueur').trim().slice(0,20)};
 const F7=(()=>{
  const COL=['#EA207D','#8E8884','#D2DB2C','#EA4F6B','#3FB8BA','#3DB251','#B754A1','#D97F7C','#8DC85A','#F59527','#EB2228','#3F77C8','#625A60'];
  const BCOL=['#3F77C8','#B754A1','#3DB251','#F59527','#EB2228'];
@@ -160,8 +162,9 @@ const F7=(()=>{
   const meS=seatOf(V.me),nd=S.need,myTurn=nd&&nd.s===V.me&&nd.t==='turn'&&!V.sending,myPick=nd&&nd.s===V.me&&nd.t==='target'&&!V.sending,turnP=nd&&nd.s&&seatOf(nd.s);
   const sub=V.mode==='local'?'Entraînement · premier à 200 points':`En ligne · ${V.tb.mode==='live'?'direct':'ping-pong'} · premier à 200 points`;
   const stopped=V.tb&&V.tb.status==='stop';
-  const bandT=stopped?'Partie arrêtée':S.phase==='end'?'Partie terminée':myTurn?'À toi de jouer':myPick?'À toi de choisir':nd&&nd.t==='next'?'Manche terminée':turnP?`Au tour de ${esc(sName(turnP.id))}${turnP.bot?'…':''}`:'…';
-  const band=`<div class="f7band${myTurn||myPick?' me':''}"><b>${bandT}</b>${V.msg?`<span>${esc(V.msg)}</span>`:''}</div>`;
+  const mineNd=nd&&nd.s===V.me&&nd.t!=='next';
+  const bandT=stopped?'Partie arrêtée':S.phase==='end'?'Partie terminée':mineNd?(V.sending?'C’est envoyé…':nd.t==='target'?'À toi de choisir':'À toi de jouer'):nd&&nd.t==='next'?'Manche terminée':turnP?`Au tour de ${esc(sName(turnP.id))}${turnP.bot?'…':''}`:'…';
+  const band=`<div class="f7band${mineNd?' me':''}"><b>${bandT}</b>${V.msg?`<span>${esc(V.msg)}</span>`:''}</div>`;
   const lastTo=V.last&&seatOf(V.last.s);
   const center=`<div class="f7mid"><div class="f7pile"><div class="f7deckw">${S.deck.length?backC('lg',S.deck.length):'<div class="f7c f7empty lg"></div>'}</div><span>Pioche</span></div><div class="f7pile"><div class="f7deckw">${V.last?anyC(V.last.c,'lg',V.nw.has(V.last.c.id)):'<div class="f7c f7empty lg"></div>'}</div><span>${lastTo?isMe(lastTo.id)?'Tu viens de tirer':'Pour '+esc(lastTo.name):'&nbsp;'}</span></div></div>`;
   let mine='';
@@ -182,7 +185,7 @@ const F7=(()=>{
     fin||stopped?`<div class="f7btns"><button type="button" class="f7b2" data-f7="close">Fermer</button>${V.mode==='local'?'<button type="button" class="f7b1" data-f7="again">Rejouer</button>':''}</div>`
     :`<div class="f7btns"><button type="button" class="f7b1" data-f7="next">${V.mode==='local'?'Manche suivante':'Continuer'}</button></div>`}</div></div>`}
   const fxh=V.fx?`<div class="f7fx k-${V.fx}">${FX[V.fx]}</div>`:'';
-  const menu=V.mode==='online'&&!stopped&&S.phase!=='end'?`<button type="button" class="f7speed" data-f7="menu" aria-label="Options de la partie">•••</button>`:`<button type="button" class="f7speed" data-f7="fast" aria-pressed="${!!V.fast}">Rapide</button>`;
+  const menu=V.mode==='online'?(!stopped&&S.phase!=='end'?`<button type="button" class="f7speed" data-f7="menu" aria-label="Options de la partie">•••</button>`:''):`<button type="button" class="f7speed" data-f7="fast" aria-pressed="${!!V.fast}">Rapide</button>`;
   el.innerHTML=`<div class="f7in">${head(`Flip 7 · Manche ${S.round||1}`,sub,menu)}${band}<div class="f7opps">${S.seats.filter(p=>p.id!==V.me).map(oppRow).join('')}</div>${center}${mine}${btns}</div>${sheet}${fxh}${V.menu?menuSheet():''}`;
  }
  function menuSheet(){const host=V.tb.hostUid===myUid();return `<div class="f7sheet" data-f7="menuclose"><div class="f7sh"><h2>Options de la partie</h2><div class="f7pick">
@@ -196,7 +199,7 @@ const F7=(()=>{
    if(!V)return;
    if(e.k==='draw'){V.last={c:e.c,s:e.s};V.nw.add(e.c.id)}
    const tx=evText(e);if(tx&&e.k!=='round')V.msg=tx;
-   if(e.k==='round'){V.roundEv=e}
+   if(e.k==='round'){V.roundEv=e;if(V.mode==='online'){const r=e;setTimeout(()=>{if(V&&V.roundEv===r){V.roundEv=null;render()}},7000)}}
    if(FX[e.k]){V.fx=e.k;if(e.k==='bust')V.shake=e.s;render();await sleep(e.k==='f7'?1500:1050);if(!V)return;V.fx=null;V.shake=null}
    else if(e.k==='draw'){render();await sleep(evs.length>1?520:300)}
   }
@@ -287,7 +290,7 @@ const F7=(()=>{
  async function sendInvite(){
   const sh=SHR();if(!sh)return;
   const fl=setup.friends.map(id=>fr(id)).filter(Boolean);
-  const seats=[{pid:'me',name:myName(),col:'#E0875F'},...fl.map((f,i)=>({pid:f.id,uid:f.uid,name:f.name,col:f.color||BCOL[(i+2)%BCOL.length]})),...setup.bots.map((b,i)=>({id:'b'+i,bot:true,name:String(b.name||BNAMES[i]).slice(0,14),style:b.style,col:BCOL[i%BCOL.length]}))];
+  const seats=[{pid:'me',name:f7MyName(),col:'#E0875F'},...fl.map((f,i)=>({pid:f.id,uid:f.uid,name:f.name,col:f.color||BCOL[(i+2)%BCOL.length]})),...setup.bots.map((b,i)=>({id:'b'+i,bot:true,name:String(b.name||BNAMES[i]).slice(0,14),style:b.style,col:BCOL[i%BCOL.length]}))];
   try{const id=await sh.tableCreate({game:'flip7',mode:'pp',seats});
    fl.forEach(f=>notify(f.uid,'f7_inv',`${myName()} te propose une partie de Flip 7`,id));
    toast('Invitation envoyée');setTimeout(()=>openTable(id),300)}catch(e){toast(errMsg(e))}
