@@ -58,6 +58,8 @@ async function init(){applyPal(curPal());
   if(user!==u)return;
   if(st==='onboard'){OB={inv:null,pick:'',err:''};store={shared:true,api:sh,sub(){},set:async()=>{},del:async()=>{}};return renderOnboard(sh)}
   startShared(sh);
+  // Notifications sur ce téléphone même appli fermée (si déjà autorisées) : on enregistre ou rafraîchit son jeton.
+  setTimeout(()=>{try{if(FB.push)FB.push.register()}catch(e){}},3000);
  });
  addEventListener('offline',()=>note('Hors ligne : tu peux continuer, tout sera synchronisé au retour du réseau.'));
  addEventListener('online',()=>note(''));

@@ -114,6 +114,11 @@ service cloud.firestore {
       allow delete: if signed() && resource.data.hostUid == me();
     }
 
+    // Jetons de notification des téléphones d'un compte (lus par le relais avec le compte de service).
+    match /pushTokens/{uid} {
+      allow read, write: if signed() && me() == uid;
+    }
+
     match /notifs/{id} {
       allow create: if signed() && request.resource.data.from == me() && request.resource.data.read == false;
       allow read, delete: if signed() && (resource.data.to == me() || (resource.data.to == 'admin' && isAdmin()));

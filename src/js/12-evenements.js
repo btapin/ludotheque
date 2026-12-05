@@ -110,7 +110,7 @@ document.addEventListener('click',async e=>{
   case 'whatsNew':return whatsNew();
   case 'notifs':return notifPanel();
   case 'notifGo':return notifGo(d.id);
-  case 'notifPerm':{try{await Notification.requestPermission()}catch(e){}return notifPanel()}
+  case 'notifPerm':{try{await Notification.requestPermission()}catch(e){}try{if(FB&&FB.push&&await FB.push.register())toast('Ce téléphone recevra les notifications, même appli fermée')}catch(e){}return notifPanel()}
   case 'icoPick':{const i=+d.i;return iconPicker((ctx.sheet.cats[i]||{}).icon,v=>{const x=ctx.sheet.cats[i];if(x){x.icon=v;renderSE()}})}
   case 'icpClose':return icpClose();
   case 'noRate':{const g=gById(d.id);try{if(g)localStorage.setItem('ludo-norate-'+rKey(g),'1')}catch(e){}return closePk()}

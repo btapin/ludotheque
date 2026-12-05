@@ -3,6 +3,9 @@
 const V = '12.19.0';
 const B = `https://www.gstatic.com/firebasejs/${V}/`;
 const CFG = window.LUDO_FIREBASE || {};
+// Notifications sur le téléphone même appli fermée : relais Cloudflare (worker/push.js) et clé publique Web Push de Firebase.
+// Ces deux valeurs sont publiques. Tant qu'elles sont vides, les notifications restent dans l'appli.
+const PUSH = { url: '', vapid: '' };
 
 
 // ---------- Ludothèques partagées entre amis ----------
@@ -14,7 +17,7 @@ const CFG = window.LUDO_FIREBASE || {};
     // invites/{code}        : une invitation
     // live/{id}             : feuille de score en cours, que les autres joueurs peuvent reprendre
     // tables/{id}           : partie de jeu en ligne (Flip 7) : joueurs, invitations, état complet de la partie
-function makeShared(FS, db, uid, email) {
+function makeShared(FS, db, uid, email, push) {
       const ADMIN = String(email || '').toLowerCase() === 'tapin.baptiste@gmail.com';
       const D = (...p) => FS.doc(db, ...p), C = (...p) => FS.collection(db, ...p);
       const userRef = D('users', uid);
@@ -477,7 +480,8 @@ function makeShared(FS, db, uid, email) {
         },
         notify(to, type, text, ref) {
           const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-          return FS.setDoc(D('notifs', id), { to, from: uid, type, text: String(text || '').slice(0, 200), ref: ref || '', at: Date.now(), read: false }).catch(e => console.warn('notif', e));
+          return FS.setDoc(D('notifs', id), { to, from: uid, type, text: String(text || '').slice(0, 200), ref: ref || '', at: Date.now(), read: false })
+            .then(() => { if (push && to !== 'admin') push(id); }).catch(e => console.warn('notif', e));
         },
         async readNotifs(ids) {
           for (const id of ids) { const n = raw.notifs.get(id); if (n && !n.read) { raw.notifs.set(id, { ...n, read: true }); FS.updateDoc(D('notifs', id), { read: true }).catch(() => {}); } }
@@ -685,6 +689,27 @@ async function boot() {
     return 'upstream_error';
   }
 
+  // ---- notifications sur le téléphone (Firebase Cloud Messaging + relais Cloudflare) ----
+  async function registerPush() {
+    if (!PUSH.url || !PUSH.vapid || !auth.currentUser || !('Notification' in window) || Notification.permission !== 'granted' || !navigator.serviceWorker) return false;
+    try {
+      const M = await import(B + 'firebase-messaging.js');
+      if (!(await M.isSupported())) return false;
+      const reg = await navigator.serviceWorker.ready;
+      const tok = await M.getToken(M.getMessaging(app), { vapidKey: PUSH.vapid, serviceWorkerRegistration: reg });
+      if (!tok) return false;
+      await FS.setDoc(FS.doc(db, 'pushTokens', auth.currentUser.uid), { t: { [tok]: Date.now() } }, { merge: true });
+      return true;
+    } catch (e) { console.warn('notifications téléphone', e); return false; }
+  }
+  async function sendPush(id) {
+    if (!PUSH.url || !auth.currentUser) return;
+    try {
+      const t = await auth.currentUser.getIdToken();
+      await fetch(PUSH.url, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + t }, body: JSON.stringify({ id }) });
+    } catch (e) { console.warn('relais notifications', e); }
+  }
+
   return {
     onAuth: cb => AU.onAuthStateChanged(auth, cb),
     signIn: (e, p) => AU.signInWithEmailAndPassword(auth, e, p),
@@ -707,7 +732,8 @@ async function boot() {
         del: (c, id, onErr) => bg(FS.deleteDoc(FS.doc(col(c), id)), onErr),
       };
     },
-    shared: (uid, email) => makeShared(FS, db, uid, email),
+    shared: (uid, email) => makeShared(FS, db, uid, email, sendPush),
+    push: { ready: !!(PUSH.url && PUSH.vapid), register: registerPush },
     aiEnabled: CFG.ai !== false,
     async askJSON(prompt, opts = {}) {
       if (!navigator.onLine) throw { code: 'offline' };

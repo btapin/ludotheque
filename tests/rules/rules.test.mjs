@@ -105,6 +105,13 @@ test('parties en ligne : réservées aux participants, versions successives', as
   await assertSucceeds(deleteDoc(doc(db('alice'), 'tables/t1')));
 });
 
+test('jetons de notification : chacun les siens', async () => {
+  await assertSucceeds(setDoc(doc(db('alice'), 'pushTokens/alice'), { t: { abc: 1 } }));
+  await assertFails(setDoc(doc(db('eve'), 'pushTokens/alice'), { t: { x: 1 } }));
+  await assertFails(getDoc(doc(db('bob'), 'pushTokens/alice')));
+  await assertSucceeds(getDoc(doc(db('alice'), 'pushTokens/alice')));
+});
+
 test('catalogue : proposé en attente, validé par l’administrateur seulement', async () => {
   await assertSucceeds(setDoc(doc(db('bob'), 'catalog/c2'), { name: 'Brass', createdBy: 'bob', status: 'pending' }));
   await assertFails(setDoc(doc(db('bob'), 'catalog/c3'), { name: 'Brass', createdBy: 'bob', status: 'ok' }));
