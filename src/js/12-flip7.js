@@ -186,9 +186,10 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
    const res=id=>rEv&&!fin?rEv.res.find(x=>x.s===id):null;
    sheet=`<div class="f7sheet"><div class="f7sh"><h2>${t}</h2>${fin?`<p class="f7sub">${plural(S.round,'manche')} · premier à 200 points</p>`:rEv&&rEv.tie?'<p class="f7sub">Égalité en tête au-delà de 200 : une manche de plus pour vous départager.</p>':''}<div class="f7res">${rk.map((p,i)=>{const r=res(p.id)||{pts:p.last,bust:p.st==='bust',f7:p.f7};return `<div class="${fin&&p.total===top?'win':''}"><span class="f7rk">${i+1}</span>${avatar(p)}<b>${isMe(p.id)?'Toi':esc(p.name)}</b><span class="f7rl">${stopped?'':r.bust?'Doublon':r.f7?`+${r.pts} · Flip 7`:'+'+r.pts}</span><b class="f7rt">${p.total}</b></div>`}).join('')}</div>${
     fin||stopped?`<div class="f7btns"><button type="button" class="f7b2" data-f7="close">Fermer</button>${V.mode==='local'?'<button type="button" class="f7b1" data-f7="again">Rejouer</button>':''}</div>`
-    :`<div class="f7btns"><button type="button" class="f7b1" data-f7="next">${V.mode==='local'?'Manche suivante':'Continuer'}</button></div>`}</div></div>`}
+    :`<div class="f7btns"><button type="button" class="f7b1" data-f7="next">${S.need&&S.need.t==='next'?'Manche suivante':'Continuer'}</button></div>`}</div></div>`}
   const fxh=V.fx?`<div class="f7fx k-${V.fx}" style="animation-delay:-${Date.now()-(V.fxAt||Date.now())}ms">${FX[V.fx]}</div>`:'';
   const menu=V.mode==='online'?(!stopped&&S.phase!=='end'?`<button type="button" class="f7speed" data-f7="menu" aria-label="Options de la partie">•••</button>`:''):`<button type="button" class="f7speed" data-f7="fast" aria-pressed="${!!V.fast}">Rapide</button>`;
+  const sk=sheet?(myPick?'p'+nd.c:rEv?'r'+rEv.r:'e'+S.phase+(stopped?'s':'')):'';if(sheet&&sk===V.sheetK)sheet=sheet.replace('class="f7sh"','class="f7sh still"');V.sheetK=sk;
   el.innerHTML=`<div class="f7in">${head(`Flip 7 · Manche ${S.round||1}`,sub,menu)}${band}<div class="f7opps">${S.seats.filter(p=>p.id!==V.me).map(oppRow).join('')}</div>${center}${mine}${btns}</div>${sheet}${fxh}${V.menu?menuSheet():''}`;
  }
  function menuSheet(){const host=V.tb.hostUid===myUid();return `<div class="f7sheet" data-f7="menuclose"><div class="f7sh"><h2>Options de la partie</h2><div class="f7pick">
@@ -202,7 +203,8 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
    if(!V)return;
    if(e.k==='draw'){V.last={c:e.c,s:e.s};V.nw.add(e.c.id)}
    const tx=evText(e);if(tx&&e.k!=='round')V.msg=tx;
-   if(e.k==='round'){V.roundEv=e;if(V.mode==='online'){const r=e;setTimeout(()=>{if(V&&V.roundEv===r){V.roundEv=null;render()}},7000)}}
+   if(e.k==='round'){V.roundEv=e}
+   if(e.k==='deal'&&V.roundEv&&e.r>V.roundEv.r)V.roundEv=null; // quelqu'un a lancé la manche suivante
    if(FX[e.k]){V.fx=e.k;V.fxAt=Date.now();if(e.k==='bust')V.shake=e.s;render();await sleep(e.k==='f7'?1500:1050);if(!V)return;V.fx=null;V.shake=null}
    else if(e.k==='draw'){render();await sleep(evs.length>1?520:300)}
   }
@@ -283,12 +285,12 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
  function drive(tb){
   const st=tb.st;if(tb.status!=='play'||!st||st.phase!=='play'||!st.need)return;
   const nd=st.need,isBot=nd.s&&(st.seats.find(p=>p.id===nd.s)||{}).bot;
-  if(!isBot&&nd.t!=='next')return;
+  if(!isBot)return; // la manche suivante attend qu'un joueur la lance
   const k=tb.id+':'+tb.ver;if(timers[k])return;
   const mine=tb.lastBy===myUid();
   timers[k]=setTimeout(async()=>{
-   try{await SHR().tableMove(tb.id,d=>{if(d.ver!==tb.ver||!d.st)return null;const mv=d.st.need&&d.st.need.t==='next'?{t:'next'}:F7E.botMove(d.st);const n=mv&&F7E.apply(d.st,mv);return n?{st:n}:null})}catch(e){console.warn('flip7 robots',e)}
-  },nd.t==='next'?(mine?2600:9000):(mine?(nd.t==='turn'?1100:700):9000));
+   try{await SHR().tableMove(tb.id,d=>{if(d.ver!==tb.ver||!d.st)return null;const mv=F7E.botMove(d.st);const n=mv&&F7E.apply(d.st,mv);return n?{st:n}:null})}catch(e){console.warn('flip7 robots',e)}
+  },mine?(nd.t==='turn'?1100:700):9000);
  }
  async function sendInvite(){
   const sh=SHR();if(!sh)return;
@@ -334,7 +336,7 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
    if(a==='leave'){V.menu=false;try{await sh.tableMove(tb.id,d=>{const st=d.st&&JSON.parse(JSON.stringify(d.st));if(st){const p=st.seats.find(s=>s.id===tb.mePid);if(p){p.bot=true;p.risk=.32;p.name=p.name+' (robot)'}}return{st,left:[...(d.left||[]),tb.mePid]}});close();toast('Tu as quitté la partie : un robot prend ta place')}catch(x){toast(errMsg(x))}return}
    if(a==='stopall'){V.menu=false;try{await sh.tableMove(tb.id,()=>({status:'stop'}));tb.seats.filter(s=>s.uid&&s.uid!==myUid()).forEach(s=>notify(s.uid,'f7_end','La partie de Flip 7 a été arrêtée',tb.id))}catch(x){toast(errMsg(x))}return}
   }
-  if(a==='next'){V.roundEv=null;if(V.mode==='local')return act({t:'next'});return render()}
+  if(a==='next'){V.roundEv=null;if(V.st&&V.st.need&&V.st.need.t==='next')return act({t:'next'});return render()}
   const nd=V.st&&V.st.need;if(!nd||nd.s!==V.me)return;
   if(a==='hit'||a==='stay')return act({t:'turn',s:V.me,a});
   if(a==='tgt')return act({t:'target',s:V.me,to:b.dataset.id});

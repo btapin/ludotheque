@@ -341,6 +341,7 @@ test('flip7 en ligne', async ({ ok }) => {
   for (let i = 0; i < 25; i++) {
     const t = S.tables.find(x => x.id === id); const nd = t.st && t.st.need;
     if (t.status !== 'play') break;
+    if (nd && nd.t === 'next') { const b = Q('.f7 [data-f7=next]'); if (b) b.click(); }
     if (nd && nd.s === t.mePid) {
       if (nd.t === 'turn') Q(`.f7 [data-f7=${t.st.seats.find(p => p.id === t.mePid).line.length >= 3 ? 'stay' : 'hit'}]`).click();
       else Q('.f7 [data-f7=tgt]').click();

@@ -122,7 +122,7 @@ function f7Info(t){const st=t.st,nd=st&&st.need,me=t.mePid,inv=(t.inv||{})[me],n
  const others=t.seats.filter(s=>(s.pid||s.id)!==me).map(s=>s.name);
  const title=`Flip 7 avec ${joinFr(others.slice(0,3))}${others.length>3?'…':''}`;
  if(t.status==='lobby')return{title,txt:t.hostUid===myUid()?'En attente des réponses':inv==='ok'?'Tu as accepté · en attente du lancement':`${t.hostName||'Quelqu’un'} te propose une partie`,hot:inv==='wait',act:inv==='wait'?'Répondre':'Ouvrir'};
- if(t.status==='play'&&nd){const mine=nd.s===me;return{title,txt:mine?'À toi de jouer':nd.t==='next'?'Manche suivante…':`Au tour de ${nm(nd.s)}`,hot:mine,act:mine?'Jouer':'Voir'}}
+ if(t.status==='play'&&nd){const mine=nd.s===me,nx=nd.t==='next';return{title,txt:mine?'À toi de jouer':nx?'Manche terminée · à toi de lancer la suivante':`Au tour de ${nm(nd.s)}`,hot:mine||nx,act:mine?'Jouer':nx?'Lancer':'Voir'}}
  if(t.status==='end'||(st&&st.phase==='end')){const w=st&&st.seats.slice().sort((a,b)=>b.total-a.total)[0];return{title,txt:w?`Terminée · ${w.id===me?'tu as gagné':w.name+' a gagné'}`:'Terminée',act:'Voir'}}
  if(t.status==='stop')return{title,txt:'Arrêtée, sans gagnant',act:'Voir'};return{title,txt:'',act:'Ouvrir'}}
 const f7Visible=()=>(S.tables||[]).filter(t=>{const me=t.mePid;if(!t.seats.some(s=>s.pid===me))return false;if((t.inv||{})[me]==='no'||(t.left||[]).includes(me))return false;return t.status==='lobby'||t.status==='play'||Date.now()-(t.at||0)<2*864e5});

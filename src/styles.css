@@ -594,3 +594,4 @@ body.f7on{overflow:hidden}
 .f7seg.sm button{height:38px;font-size:14px}.f7seg button:disabled{opacity:.45;cursor:default}.f7bots .f7seg{margin-bottom:8px}
 .f7add{all:unset;cursor:pointer;text-align:center;padding:12px;border-radius:12px;border:1px dashed var(--f7line);font-weight:700;color:var(--f7pri)}
 .f7bot{font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--f7bg);color:var(--f7sub)}
+.f7sh.still{animation:none}
