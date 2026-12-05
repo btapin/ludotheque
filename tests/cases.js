@@ -343,8 +343,9 @@ test('flip7 en ligne', async ({ ok }) => {
     if (t.status !== 'play') break;
     if (nd && nd.t === 'next') { const b = Q('.f7 [data-f7=next]'); if (b) b.click(); }
     if (nd && nd.s === t.mePid) {
-      if (nd.t === 'turn') Q(`.f7 [data-f7=${t.st.seats.find(p => p.id === t.mePid).line.length >= 3 ? 'stay' : 'hit'}]`).click();
-      else Q('.f7 [data-f7=tgt]').click();
+      // Les boutons n'apparaissent qu'une fois les animations finies : on réessaie au tour suivant de la boucle.
+      const b = nd.t === 'turn' ? Q(`.f7 [data-f7=${t.st.seats.find(p => p.id === t.mePid).line.length >= 3 ? 'stay' : 'hit'}]:not([disabled])`) : Q('.f7 [data-f7=tgt]');
+      if (b) b.click();
     }
     await W(1500);
   }
