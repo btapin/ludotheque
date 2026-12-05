@@ -98,7 +98,11 @@ const F7=(()=>{
  const modC=(v,s,nw)=>`<div class="f7c f7m ${s}${nw?' nw':''}"><b>${v==='x2'?'×2':'+'+v}</b></div>`;
  const actC=(v,s,nw)=>`<div class="f7c f7a ${s}${nw?' nw':''}" style="--ac:${ACOL[v]}" role="img" aria-label="${ACT[v]}"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">${AICO[v]}</svg>${s==='xs'?'':`<span>${v==='second'?(s==='lg'?'Seconde Chance':'2e chance'):v==='flip3'&&s!=='lg'?'Trois':ACT[v]}</span>`}</div>`;
  const anyC=(c,s,nw)=>c.t==='n'?numC(c.v,s,nw):c.t==='m'?modC(c.v,s,nw):actC(c.v,s,nw);
- const backC=s=>`<div class="f7c f7back ${s}"><img src="f7-dos.svg" alt=""></div>`;
+ const backC=(s,n)=>{
+  // Épaisseur du paquet : on la voit à l’œil comme sur une vraie table, sans compter les cartes.
+  const k=n==null?0:Math.min(7,Math.ceil(n/14)),sh=[];
+  for(let i=1;i<=k;i++)sh.push(`${i*1.5}px ${i*2}px 0 var(--f7edge)`,`${i*1.5+.5}px ${i*2+.8}px 0 var(--f7edge2)`);
+  return `<div class="f7c f7back ${s}"${k?` style="box-shadow:${sh.join(',')}"`:''}><img src="f7-dos.svg" alt=""></div>`};
  const stTxt=p=>p.f7?'Flip 7 !':p.st==='bust'?'Doublon':p.st==='stay'?'S’arrête':p.st==='frozen'?'Stop':G.turn===p.id?'Joue…':'En jeu';
  const ev=p=>p.st==='bust'?'':`(${p.total+rs(p)})`;
  function oppRow(p){const nw=c=>G.nw===c.id;return `<div class="f7opp${G.turn===p.id?' turn':''}${G.shake===p.id?' shake':''}"><span class="f7av" style="background:${p.col}">${esc(p.name[0])}</span><div class="f7oi"><div><b>${esc(p.name)}</b><span class="st-${p.f7?'f7':p.st}">${stTxt(p)}</span></div><div class="f7mini">${p.line.map(c=>numC(c.v,'xs',nw(c))).join('')}${[...p.mods,...p.acts,...p.pend].map(c=>anyC(c,'xs',nw(c))).join('')}</div></div><div class="f7os"><b>${p.total}</b><span>${ev(p)}</span></div></div>`}
@@ -108,7 +112,7 @@ const F7=(()=>{
   const head=`<header class="f7top"><button type="button" class="f7x" data-f7="quit" aria-label="Quitter la partie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><div class="f7t"><b>Flip 7 · Manche ${G.round||1}</b><span>Entraînement · premier à 200 points</span></div><button type="button" class="f7speed" data-f7="fast" aria-pressed="${G.fast}">Rapide</button></header>`;
   const band=`<div class="f7band${G.ask&&G.ask.kind==='turn'?' me':''}"><b>${G.ask&&G.ask.kind==='turn'?'À toi de jouer':G.ask&&G.ask.kind==='target'?'À toi de choisir':turnP?`Au tour de ${esc(turnP.name)}…`:G.phase==='play'?'Distribution…':'Manche terminée'}</b>${G.msg?`<span>${esc(G.msg)}</span>`:''}</div>`;
   const lastTo=G.last&&G.P.find(p=>p.id===G.last.to);
-  const center=`<div class="f7mid"><div class="f7pile">${backC('lg')}<span>Pioche</span></div><div class="f7pile">${G.last?anyC(G.last.c,'lg',nw(G.last.c)):'<div class="f7c f7empty lg"></div>'}<span>${lastTo?lastTo.bot?'Pour '+esc(lastTo.name):'Tu viens de tirer':'&nbsp;'}</span></div></div>`;
+  const center=`<div class="f7mid"><div class="f7pile"><div class="f7deckw">${G.deck.length?backC('lg',G.deck.length):'<div class="f7c f7empty lg"></div>'}</div><span>Pioche</span></div><div class="f7pile"><div class="f7deckw">${G.last?anyC(G.last.c,'lg',nw(G.last.c)):'<div class="f7c f7empty lg"></div>'}</div><span>${lastTo?lastTo.bot?'Pour '+esc(lastTo.name):'Tu viens de tirer':'&nbsp;'}</span></div></div>`;
   const slots=Array.from({length:7},(_,i)=>me.line[i]?numC(me.line[i].v,'md',nw(me.line[i])):'<div class="f7c f7slot md"></div>').join('');
   const extras=[...me.mods,...me.acts,...me.pend];
   const mine=`<section class="f7me${G.shake==='me'?' shake':''}"><div class="f7mh"><div><b>Ta ligne</b><span class="st-${me.f7?'f7':me.st}">${me.line.length} chiffre${me.line.length>1?'s':''} sur 7 · ${stTxt(me)}</span><div class="f7rs">Manche en cours <b>${rs(me)} pts</b></div></div><div class="f7tot"><b>${me.total} pts</b><span>${me.st==='bust'?'(rien cette manche)':me.st==='in'?`(${me.total+rs(me)} si tu t’arrêtes)`:`(${me.total+rs(me)})`}</span></div></div><div class="f7line">${slots}</div>${extras.length?`<div class="f7line">${extras.map(c=>anyC(c,'md',nw(c))).join('')}</div>`:''}</section>`;
