@@ -255,8 +255,11 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
   return show(st).then(localLoop);
  }
  // ---- préparation : robots et amis ----
+ // Nombre de joueurs autorisé : celui de la fiche du jeu (3 à 18 pour Flip 7 si la fiche ne dit rien).
+ const lim=()=>{const g=[...S.games,...(S.gref||[])].find(x=>/flip\s*7/i.test(x.name||''));const mn=Math.max(2,num(g&&g.minPlayers)||3),mx=Math.max(mn,num(g&&g.maxPlayers)||18);return{mn,mx}};
+ const nbTxt=(n,L)=>`${n} joueur${n>1?'s':''} (toi compris) · de ${L.mn} à ${L.mx} pour ce jeu`;
  const defBots=n=>Array.from({length:n},(_,i)=>({name:BNAMES[i],style:['prudent','temeraire','equilibre','equilibre','temeraire'][i]}));
- function botEditor(){return `<div class="f7bots">${setup.bots.map((b,i)=>`<div class="f7bot-r"><span class="f7av" style="background:${BCOL[i%BCOL.length]}">${esc((b.name||'?')[0].toUpperCase())}</span><input class="f7in-t" data-f7i="bn" data-i="${i}" value="${esc(b.name)}" maxlength="14" aria-label="Nom du robot ${i+1}"><button type="button" class="f7del" data-f7="bdel" data-i="${i}" aria-label="Retirer ${esc(b.name)}">×</button></div><div class="f7seg sm">${Object.entries(F7E.STYLES).map(([k,s])=>`<button type="button" data-f7="bst" data-i="${i}" data-id="${k}" aria-pressed="${b.style===k}">${s.label}</button>`).join('')}</div>`).join('')}</div>${setup.bots.length+setup.friends.length+1<6?`<button type="button" class="f7add" data-f7="badd">+ Ajouter un robot</button>`:''}`}
+ function botEditor(){return `<div class="f7bots">${setup.bots.map((b,i)=>`<div class="f7bot-r"><span class="f7av" style="background:${BCOL[i%BCOL.length]}">${esc((b.name||'?')[0].toUpperCase())}</span><input class="f7in-t" data-f7i="bn" data-i="${i}" value="${esc(b.name)}" maxlength="14" aria-label="Nom du robot ${i+1}"><button type="button" class="f7del" data-f7="bdel" data-i="${i}" aria-label="Retirer ${esc(b.name)}">×</button></div><div class="f7seg sm">${Object.entries(F7E.STYLES).map(([k,s])=>`<button type="button" data-f7="bst" data-i="${i}" data-id="${k}" aria-pressed="${b.style===k}">${s.label}</button>`).join('')}</div>`).join('')}</div>${setup.bots.length+setup.friends.length+1<lim().mx?`<button type="button" class="f7add" data-f7="badd">+ Ajouter un robot</button>`:''}`}
  function renderSetup(){
   const on=setup.online,fl=S.friends.filter(f=>f.linked&&f.uid);
   el.innerHTML=`<div class="f7in f7setup">${head(on?'Flip 7 · Proposer une partie':'Flip 7 · Entraînement',on?'En ligne, avec tes amis':'Contre des robots, sur ce téléphone')}
@@ -264,16 +267,17 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
   <section class="f7me"><b>Mode de jeu</b><div class="f7seg"><button type="button" aria-pressed="true">Ping-pong</button><button type="button" disabled title="Bientôt">Direct · bientôt</button></div><p class="f7sub" style="margin:0">Chacun joue quand il veut : la personne suivante est prévenue quand c’est son tour.</p></section>`:`<div class="f7deck">${numC(7,'lg')}${modC(4,'lg')}${actC('second','lg')}</div>`}
   <section class="f7me"><b>Robots${on?' (facultatif)':''}</b>${botEditor()}</section>
   ${on?'':'<section class="f7me f7rules"><b>Rappel des règles</b><p>À ton tour, pioche une carte ou arrête-toi pour garder tes points. Deux fois le même chiffre : 0 point pour la manche. Sept chiffres différents : Flip 7, +15 points, et la manche s’arrête. Le bonus ×2 double tes chiffres. Premier à 200 points.</p></section>'}
-  <div class="f7btns"><button type="button" class="f7b1" data-f7="go" ${on?(setup.friends.length?'':'disabled'):(setup.bots.length?'':'disabled')}>${on?'Envoyer l’invitation':'Commencer la partie'}</button></div></div>`;
+  ${(()=>{const L=lim(),n=1+setup.friends.length+setup.bots.length,ok=n>=L.mn&&n<=L.mx;return `<p class="f7sub" style="text-align:center;margin:0;${ok?'':'color:light-dark(#B4442F,#FF8A73);font-weight:700'}">${nbTxt(n,L)}${n<L.mn?` : ajoute ${L.mn-n===1?'un joueur ou un robot':(L.mn-n)+' joueurs ou robots'}`:n>L.mx?' : retire des joueurs':''}</p>`})()}
+  <div class="f7btns"><button type="button" class="f7b1" data-f7="go" ${(()=>{const L=lim(),n=1+setup.friends.length+setup.bots.length;return n>=L.mn&&n<=L.mx&&(!on||setup.friends.length)?'':'disabled'})()}>${on?'Envoyer l’invitation':'Commencer la partie'}</button></div></div>`;
  }
  // ---- salle d'attente (partie en ligne pas encore lancée) ----
  function renderLobby(){
   const tb=V.tb,host=tb.hostUid===myUid(),myInv=(tb.inv||{})[tb.mePid];
   const row=s=>{const st=s.bot?'Robot · '+((F7E.STYLES[s.style]||{}).label||''):s.pid===tb.hostPid?'Organise la partie':({wait:'Invitation envoyée',ok:'A accepté',no:'A refusé'}[(tb.inv||{})[s.pid]]||'');return `<div class="f7opp">${s.pid===tb.mePid?av('me','sm'):`<span class="f7av" style="background:${s.col||'#7D8590'}">${esc(dn({...s,id:s.pid||s.id})[0].toUpperCase())}</span>`}<div class="f7oi"><div><b>${s.pid===tb.mePid?'Toi':esc(dn({...s,id:s.pid||s.id}))}</b></div><span class="f7sub" style="margin:0">${st}</span></div></div>`};
-  const okN=tb.seats.filter(s=>s.bot||s.pid===tb.hostPid||(tb.inv||{})[s.pid]==='ok').length;
+  const okN=tb.seats.filter(s=>s.bot||s.pid===tb.hostPid||(tb.inv||{})[s.pid]==='ok').length,L=lim();
   el.innerHTML=`<div class="f7in">${head('Flip 7 · Partie en ligne','Ping-pong · premier à 200 points')}<div class="f7band"><b>${host?'En attente des réponses':myInv==='ok'?'Tu as accepté : en attente du lancement':`${esc((fr(tb.hostPid)||{}).name||tb.hostName||'Quelqu’un')} te propose une partie`}</b></div><div class="f7opps">${tb.seats.map(row).join('')}</div>
-  <div class="f7btns">${host?`<button type="button" class="f7b2" data-f7="cancel">Annuler</button><button type="button" class="f7b1" data-f7="launch" ${okN>=2?'':'disabled'}>Lancer la partie</button>`:myInv==='wait'?`<button type="button" class="f7b2" data-f7="no">Refuser</button><button type="button" class="f7b1" data-f7="yes">Accepter</button>`:''}</div>
-  ${host?`<p class="f7sub" style="text-align:center">Tu peux lancer dès que quelqu’un a accepté. Les invitations sans réponse sont alors retirées.</p>`:''}</div>`;
+  <div class="f7btns">${host?`<button type="button" class="f7b2" data-f7="cancel">Annuler</button><button type="button" class="f7b1" data-f7="launch" ${okN>=L.mn&&okN<=L.mx?'':'disabled'}>Lancer la partie</button>`:myInv==='wait'?`<button type="button" class="f7b2" data-f7="no">Refuser</button><button type="button" class="f7b1" data-f7="yes">Accepter</button>`:''}</div>
+  ${host?`<p class="f7sub" style="text-align:center">${okN<L.mn?`Il faut au moins ${L.mn} joueurs, robots compris : ${okN} pour l’instant. `:''}Au lancement, les invitations sans réponse sont retirées.</p>`:''}</div>`;
  }
  // ---- parties en ligne ----
  function openTable(id){
@@ -311,7 +315,7 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
  }
  async function launch(){
   const tb=V.tb;const keep=tb.seats.filter(s=>s.bot||s.pid===tb.hostPid||(tb.inv||{})[s.pid]==='ok');
-  const ids=keep.map(s=>s.pid||s.id);
+  const L=lim();if(keep.length<L.mn||keep.length>L.mx)return toast(`Il faut entre ${L.mn} et ${L.mx} joueurs pour lancer`);
   try{await SHR().tableMove(tb.id,d=>{if(d.status!=='lobby')return null;const seats=d.seats.filter(s=>keep.some(k=>(k.pid||k.id)===(s.pid||s.id)));return{status:'play',seats,st:F7E.init(seats.map(s=>({id:s.pid||s.id,name:s.name,bot:!!s.bot,style:s.style}))),startedAt:Date.now()}});
    keep.filter(s=>s.uid&&s.uid!==myUid()).forEach(s=>notify(s.uid,'f7_go',`La partie de Flip 7 commence`,tb.id))}catch(e){toast(errMsg(e))}
  }
@@ -325,8 +329,8 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
   if(a==='menuclose'&&e.target!==b&&!e.target.closest('button'))return;
   if(setup&&!V){
    if(a==='quit'||a==='close')return close();
-   if(a==='fr'){const i=setup.friends.indexOf(b.dataset.id);if(i<0){if(setup.friends.length+setup.bots.length+1>=6)return toast('6 joueurs au maximum');setup.friends.push(b.dataset.id)}else setup.friends.splice(i,1);return renderSetup()}
-   if(a==='badd'){setup.bots.push(defBots(5)[setup.bots.length]||{name:'Robot',style:'equilibre'});return renderSetup()}
+   if(a==='fr'){const i=setup.friends.indexOf(b.dataset.id);if(i<0){if(setup.friends.length+setup.bots.length+1>=lim().mx)return toast(`${lim().mx} joueurs au maximum pour ce jeu`);setup.friends.push(b.dataset.id)}else setup.friends.splice(i,1);return renderSetup()}
+   if(a==='badd'){if(setup.friends.length+setup.bots.length+1>=lim().mx)return toast(`${lim().mx} joueurs au maximum pour ce jeu`);setup.bots.push(defBots(5)[setup.bots.length]||{name:'Robot',style:'equilibre'});return renderSetup()}
    if(a==='bdel'){setup.bots.splice(+b.dataset.i,1);return renderSetup()}
    if(a==='bst'){setup.bots[+b.dataset.i].style=b.dataset.id;return renderSetup()}
    if(a==='go'){if(busy)return;busy=true;try{if(setup.online)await sendInvite();else{const bots=setup.bots.map((x,i)=>({...x,name:String(x.name||BNAMES[i]).trim().slice(0,14)||BNAMES[i]}));setup=null;startLocal(bots)}}finally{busy=false}return}
