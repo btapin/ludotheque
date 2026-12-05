@@ -5,7 +5,7 @@ const B = `https://www.gstatic.com/firebasejs/${V}/`;
 const CFG = window.LUDO_FIREBASE || {};
 // Notifications sur le téléphone même appli fermée : relais Cloudflare (worker/push.js) et clé publique Web Push de Firebase.
 // Ces deux valeurs sont publiques. Tant qu'elles sont vides, les notifications restent dans l'appli.
-const PUSH = { url: '', vapid: 'BLOMb5kS8xbOJry7Ce99VbmYbWSVECVzbSQfEPzkDq2OvGzTiTHtcu58tk5-m1jlwPIA_c8GWH1IAks5wdihFhU' };
+const PUSH = { url: 'https://ludo-push.tapin-baptiste.workers.dev', vapid: 'BLOMb5kS8xbOJry7Ce99VbmYbWSVECVzbSQfEPzkDq2OvGzTiTHtcu58tk5-m1jlwPIA_c8GWH1IAks5wdihFhU' };
 
 
 // ---------- Ludothèques partagées entre amis ----------
