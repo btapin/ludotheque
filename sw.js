@@ -1,6 +1,6 @@
 // Service worker : l'appli s'ouvre même sans réseau.
 // Version de l'appli (même numéro que version.json et index.html, voir LISEZMOI).
-const VERSION = 'ludo-1.11.1';
+const VERSION = 'ludo-1.11.2';
 const SHELL = ['./', './index.html', './config.js', './fb.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './icon.svg', './icon-maskable-512.png', './emo-fr.js', './ico.js', './ico-pre.js', './f7-dos.svg'];
 const CDN = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'upload.wikimedia.org', 'cdn.jsdelivr.net'];
 
@@ -39,7 +39,7 @@ self.addEventListener('push', e => {
   let j = {}; try { j = e.data ? e.data.json() : {}; } catch (_) {}
   const d = j.data || j.notification || j;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-    if (list.some(c => c.visibilityState === 'visible')) return;
+    if (list.some(c => c.visibilityState === 'visible') && !String(d.tag || '').startsWith('test')) return;
     return self.registration.showNotification(d.title || 'Ma ludothèque', { body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || undefined, renotify: !!d.tag, data: { hash: d.hash || '#accueil' } });
   }));
 });

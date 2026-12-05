@@ -110,6 +110,7 @@ document.addEventListener('click',async e=>{
   case 'whatsNew':return whatsNew();
   case 'notifs':return notifPanel();
   case 'notifGo':return notifGo(d.id);
+  case 'pushTest':{const st=$('#pushst');if(st)st.textContent='Inscription du téléphone…';const ok=await FB.push.register();if(st)st.textContent=ok?'Envoi d’une notification de test…':'Inactives : '+FB.push.state.why;if(!ok)return;const r=await FB.push.test();if(st)st.textContent=/^200 .*"sent":[1-9]/.test(r)?'Test envoyé : la notification doit arriver dans quelques secondes':'Réponse du relais : '+r;return}
   case 'notifPerm':{try{await Notification.requestPermission()}catch(e){}try{if(FB&&FB.push&&await FB.push.register())toast('Ce téléphone recevra les notifications, même appli fermée')}catch(e){}return notifPanel()}
   case 'icoPick':{const i=+d.i;return iconPicker((ctx.sheet.cats[i]||{}).icon,v=>{const x=ctx.sheet.cats[i];if(x){x.icon=v;renderSE()}})}
   case 'icpClose':return icpClose();

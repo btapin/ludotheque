@@ -690,17 +690,35 @@ async function boot() {
   }
 
   // ---- notifications sur le téléphone (Firebase Cloud Messaging + relais Cloudflare) ----
+  // pushState : où en est l'inscription de ce téléphone (affiché dans le panneau des notifications).
+  const pushState = { ok: false, why: 'pas encore essayé' };
   async function registerPush() {
-    if (!PUSH.url || !PUSH.vapid || !auth.currentUser || !('Notification' in window) || Notification.permission !== 'granted' || !navigator.serviceWorker) return false;
+    const no = why => { pushState.ok = false; pushState.why = why; return false; };
+    if (!PUSH.url || !PUSH.vapid) return no('relais non configuré');
+    if (!auth.currentUser) return no('pas connecté');
+    if (!('Notification' in window) || !navigator.serviceWorker) return no('non pris en charge par ce navigateur');
+    if (Notification.permission !== 'granted') return no(Notification.permission === 'denied' ? 'notifications refusées dans les réglages du téléphone' : 'notifications pas encore autorisées');
     try {
       const M = await import(B + 'firebase-messaging.js');
-      if (!(await M.isSupported())) return false;
+      if (!(await M.isSupported())) return no('non pris en charge par ce navigateur');
       const reg = await navigator.serviceWorker.ready;
       const tok = await M.getToken(M.getMessaging(app), { vapidKey: PUSH.vapid, serviceWorkerRegistration: reg });
-      if (!tok) return false;
+      if (!tok) return no('aucun jeton reçu');
       await FS.setDoc(FS.doc(db, 'pushTokens', auth.currentUser.uid), { t: { [tok]: Date.now() } }, { merge: true });
-      return true;
-    } catch (e) { console.warn('notifications téléphone', e); return false; }
+      pushState.ok = true; pushState.why = ''; return true;
+    } catch (e) { console.warn('notifications téléphone', e); return no(String(e && (e.code || e.message) || e).slice(0, 140)); }
+  }
+  // Envoie une notification de test à soi-même, et renvoie la réponse du relais.
+  async function testPush() {
+    if (!auth.currentUser) return 'pas connecté';
+    const id = 'test' + Date.now().toString(36);
+    try { await FS.setDoc(FS.doc(db, 'notifs', id), { to: auth.currentUser.uid, from: auth.currentUser.uid, type: 'test', text: 'Les notifications arrivent bien sur ce téléphone.', ref: '', at: Date.now(), read: false }); }
+    catch (e) { return 'notification non créée : ' + (e.code || e.message); }
+    try {
+      const t = await auth.currentUser.getIdToken();
+      const r = await fetch(PUSH.url, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + t }, body: JSON.stringify({ id }) });
+      return r.status + ' ' + (await r.text()).slice(0, 200);
+    } catch (e) { return 'relais injoignable : ' + (e.message || e); }
   }
   async function sendPush(id) {
     if (!PUSH.url || !auth.currentUser) return;
@@ -733,7 +751,7 @@ async function boot() {
       };
     },
     shared: (uid, email) => makeShared(FS, db, uid, email, sendPush),
-    push: { ready: !!(PUSH.url && PUSH.vapid), register: registerPush },
+    push: { ready: !!(PUSH.url && PUSH.vapid), register: registerPush, state: pushState, test: testPush },
     aiEnabled: CFG.ai !== false,
     async askJSON(prompt, opts = {}) {
       if (!navigator.onLine) throw { code: 'offline' };
