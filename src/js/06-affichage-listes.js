@@ -118,12 +118,12 @@ function renderFriends(){
 /* ---------- accueil ---------- */
 // Feuilles tenues par un autre joueur : on peut les reprendre (téléphone éteint, batterie vide…).
 const othersLive=()=>S.live.filter(x=>!x.mine&&!(SH&&SH.lid===x.id)&&gById(x.sheet.gameId));
-function f7Info(t){const st=t.st,nd=st&&st.need,me=t.mePid,inv=(t.inv||{})[me],nm=id=>{const s=t.seats.find(x=>(x.pid||x.id)===id);return s?(id===me?'toi':s.name):'?'};
- const others=t.seats.filter(s=>(s.pid||s.id)!==me).map(s=>s.name);
+function f7Info(t){const st=t.st,nd=st&&st.need,me=t.mePid,inv=(t.inv||{})[me],sn=s=>!s.bot&&fr(s.pid)&&fr(s.pid).name||s.name,nm=id=>{const s=t.seats.find(x=>(x.pid||x.id)===id);return s?(id===me?'toi':sn(s)):'?'};
+ const others=t.seats.filter(s=>(s.pid||s.id)!==me).map(sn);
  const title=`Flip 7 avec ${joinFr(others.slice(0,3))}${others.length>3?'…':''}`;
- if(t.status==='lobby')return{title,txt:t.hostUid===myUid()?'En attente des réponses':inv==='ok'?'Tu as accepté · en attente du lancement':`${t.hostName||'Quelqu’un'} te propose une partie`,hot:inv==='wait',act:inv==='wait'?'Répondre':'Ouvrir'};
+ if(t.status==='lobby')return{title,txt:t.hostUid===myUid()?'En attente des réponses':inv==='ok'?'Tu as accepté · en attente du lancement':`${(fr(t.hostPid)||{}).name||t.hostName||'Quelqu’un'} te propose une partie`,hot:inv==='wait',act:inv==='wait'?'Répondre':'Ouvrir'};
  if(t.status==='play'&&nd){const mine=nd.s===me,nx=nd.t==='next';return{title,txt:mine?'À toi de jouer':nx?'Manche terminée · à toi de lancer la suivante':`Au tour de ${nm(nd.s)}`,hot:mine||nx,act:mine?'Jouer':nx?'Lancer':'Voir'}}
- if(t.status==='end'||(st&&st.phase==='end')){const w=st&&st.seats.slice().sort((a,b)=>b.total-a.total)[0];return{title,txt:w?`Terminée · ${w.id===me?'tu as gagné':w.name+' a gagné'}`:'Terminée',act:'Voir'}}
+ if(t.status==='end'||(st&&st.phase==='end')){const w=st&&st.seats.slice().sort((a,b)=>b.total-a.total)[0];return{title,txt:w?`Terminée · ${w.id===me?'tu as gagné':nm(w.id)+' a gagné'}`:'Terminée',act:'Voir'}}
  if(t.status==='stop')return{title,txt:'Arrêtée, sans gagnant',act:'Voir'};return{title,txt:'',act:'Ouvrir'}}
 const f7Visible=()=>(S.tables||[]).filter(t=>{const me=t.mePid;if(!t.seats.some(s=>s.pid===me))return false;if((t.inv||{})[me]==='no'||(t.left||[]).includes(me))return false;return t.status==='lobby'||t.status==='play'||Date.now()-(t.at||0)<2*864e5});
 function f7Banners(){return f7Visible().filter(t=>t.status==='lobby'||t.status==='play').map(t=>{const i=f7Info(t),g=S.games.find(x=>/flip\s*7/i.test(x.name));return `<button class="banner" data-act="f7Table" data-id="${esc(t.id)}">${thumb(g||{name:'Flip 7'},'sm')}<span class="lt"><b class="t1">${esc(i.title)}</b><span class="t3" style="color:${i.hot?'var(--acc)':'var(--sub)'}">${esc(i.txt)}</span></span><b style="color:var(--acc);font-size:14px">${i.act}</b></button>`}).join('')}

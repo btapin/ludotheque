@@ -123,10 +123,12 @@ const F7=(()=>{
  const S_=()=>V&&V.st;
  const seatOf=id=>S_()&&S_().seats.find(p=>p.id===id);
  const isMe=id=>V&&id===V.me;
- const sName=id=>{const p=seatOf(id);return isMe(id)?'Toi':p?p.name:'?'};
+ // Nom affiché : pour un ami, le prénom tel qu'il est enregistré chez moi (pas celui choisi à la création de la partie).
+ const dn=p=>{if(!p)return '?';if(V&&V.mode==='online'&&!p.bot){const f=typeof fr==='function'&&fr(p.id||p.pid);if(f&&f.name)return String(f.name)}return String(p.name||'?')};
+ const sName=id=>{const p=seatOf(id);return isMe(id)?'Toi':p?dn(p):'?'};
  const subj=id=>isMe(id)?'Tu':sName(id);
  const colOf=p=>p.col||(V.cols&&V.cols[p.id])||'#7D8590';
- const avatar=p=>isMe(p.id)?av('me','sm'):`<span class="f7av" style="background:${colOf(p)}">${esc(String(p.name||'?')[0].toUpperCase())}</span>`;
+ const avatar=p=>isMe(p.id)?av('me','sm'):`<span class="f7av" style="background:${colOf(p)}">${esc(dn(p)[0].toUpperCase())}</span>`;
  function evText(e){const S=S_(),me=isMe(e.s),T=e.t&&(isMe(e.t)?'toi':sName(e.t));
   switch(e.k){
    case 'deal':return `Manche ${e.r} : ${me?'tu distribues':sName(e.s)+' distribue'}`;
@@ -155,7 +157,7 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
  const stTxt=p=>p.f7?'Flip 7 !':p.st==='bust'?'Doublon':p.st==='stay'?'S’arrête':p.st==='frozen'?'Stop':S_().need&&S_().need.s===p.id?'Joue…':'En jeu';
  const playing=()=>S_().phase==='play'&&!(S_().need&&S_().need.t==='next');
  const ev=p=>p.st==='bust'||!playing()?'':`(${p.total+F7E.rs(p)})`;
- function oppRow(p){const nw=nwOf,nd=S_().need;return `<div class="f7opp${nd&&nd.s===p.id?' turn':''}${V.shake===p.id?' shake':''}">${avatar(p)}<div class="f7oi"><div><b>${esc(p.name)}</b>${p.bot&&V.mode==='online'?'<span class="f7bot">robot</span>':''}<span class="st-${p.f7?'f7':p.st}">${stTxt(p)}</span></div><div class="f7mini">${p.line.map(c=>numC(c.v,'xs',nw(c))).join('')}${[...p.mods,...p.acts,...p.pend].map(c=>anyC(c,'xs',nw(c))).join('')}</div></div><div class="f7os"><b>${p.total}</b><span>${ev(p)}</span></div></div>`}
+ function oppRow(p){const nw=nwOf,nd=S_().need;return `<div class="f7opp${nd&&nd.s===p.id?' turn':''}${V.shake===p.id?' shake':''}">${avatar(p)}<div class="f7oi"><div><b>${esc(dn(p))}</b>${p.bot&&V.mode==='online'?'<span class="f7bot">robot</span>':''}<span class="st-${p.f7?'f7':p.st}">${stTxt(p)}</span></div><div class="f7mini">${p.line.map(c=>numC(c.v,'xs',nw(c))).join('')}${[...p.mods,...p.acts,...p.pend].map(c=>anyC(c,'xs',nw(c))).join('')}</div></div><div class="f7os"><b>${p.total}</b><span>${ev(p)}</span></div></div>`}
  const head=(t,sub,extra)=>`<header class="f7top"><button type="button" class="f7x" data-f7="quit" aria-label="Fermer">${ARROW}</button><div class="f7t"><b>${t}</b><span>${sub}</span></div>${extra||''}</header>`;
  // ---- écran de jeu ----
  function render(){
@@ -169,7 +171,7 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
   const bandT=stopped?'Partie arrêtée':S.phase==='end'?'Partie terminée':mineNd?(V.sending?'C’est envoyé…':nd.t==='target'?'À toi de choisir':'À toi de jouer'):nd&&nd.t==='next'?'Manche terminée':turnP?`Au tour de ${esc(sName(turnP.id))}${turnP.bot?'…':''}`:'…';
   const band=`<div class="f7band${mineNd?' me':''}"><b>${bandT}</b>${V.msg?`<span>${esc(V.msg)}</span>`:''}</div>`;
   const lastTo=V.last&&seatOf(V.last.s);
-  const center=`<div class="f7mid"><div class="f7pile"><div class="f7deckw">${S.deck.length?backC('lg',S.deck.length):'<div class="f7c f7empty lg"></div>'}</div><span>Pioche</span></div><div class="f7pile"><div class="f7deckw">${V.last?anyC(V.last.c,'lg',nwOf(V.last.c)):'<div class="f7c f7empty lg"></div>'}</div><span>${lastTo?isMe(lastTo.id)?'Tu viens de tirer':'Pour '+esc(lastTo.name):'&nbsp;'}</span></div></div>`;
+  const center=`<div class="f7mid"><div class="f7pile"><div class="f7deckw">${S.deck.length?backC('lg',S.deck.length):'<div class="f7c f7empty lg"></div>'}</div><span>Pioche</span></div><div class="f7pile"><div class="f7deckw">${V.last?anyC(V.last.c,'lg',nwOf(V.last.c)):'<div class="f7c f7empty lg"></div>'}</div><span>${lastTo?isMe(lastTo.id)?'Tu viens de tirer':'Pour '+esc(dn(lastTo)):'&nbsp;'}</span></div></div>`;
   let mine='';
   if(meS){const nw=nwOf,rsm=F7E.rs(meS);
    const slots=Array.from({length:7},(_,i)=>meS.line[i]?numC(meS.line[i].v,'md',nw(meS.line[i])):'<div class="f7c f7slot md"></div>').join('');
@@ -177,14 +179,14 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
    mine=`<section class="f7me${V.shake===V.me?' shake':''}"><div class="f7mh"><div><b>Ta ligne</b><span class="st-${meS.f7?'f7':meS.st}">${meS.line.length} chiffre${meS.line.length>1?'s':''} sur 7 · ${stTxt(meS)}</span><div class="f7rs">Manche en cours <b>${rsm} pts</b></div></div><div class="f7tot"><b>${meS.total} pts</b><span>${!playing()?'':meS.st==='bust'?'(rien cette manche)':meS.st==='in'?`(${meS.total+rsm} si tu t’arrêtes)`:`(${meS.total+rsm})`}</span></div></div><div class="f7line">${slots}</div>${extras.length?`<div class="f7line">${extras.map(c=>anyC(c,'md',nw(c))).join('')}</div>`:''}</section>`}
   const btns=meS&&!stopped&&S.phase!=='end'?`<div class="f7btns"><button type="button" class="f7b2" data-f7="stay" ${myTurn&&meS.line.length?'':'disabled'}>Je m’arrête</button><button type="button" class="f7b1" data-f7="hit" ${myTurn?'':'disabled'}>Encore une</button></div>`:'';
   let sheet='';
-  if(myPick){const c=nd.cands.map(seatOf);sheet=`<div class="f7sheet"><div class="f7sh"><h2>${ASK[nd.ak]}</h2><div class="f7pick">${c.map(p=>`<button type="button" data-f7="tgt" data-id="${esc(p.id)}">${avatar(p)}<span class="lt"><b>${isMe(p.id)?'Moi':esc(p.name)}</b><span>${p.line.length} chiffre${p.line.length>1?'s':''} · manche ${F7E.rs(p)} pts · total ${p.total}</span></span></button>`).join('')}</div></div></div>`}
+  if(myPick){const c=nd.cands.map(seatOf);sheet=`<div class="f7sheet"><div class="f7sh"><h2>${ASK[nd.ak]}</h2><div class="f7pick">${c.map(p=>`<button type="button" data-f7="tgt" data-id="${esc(p.id)}">${avatar(p)}<span class="lt"><b>${isMe(p.id)?'Moi':esc(dn(p))}</b><span>${p.line.length} chiffre${p.line.length>1?'s':''} · manche ${F7E.rs(p)} pts · total ${p.total}</span></span></button>`).join('')}</div></div></div>`}
   const rEv=V.roundEv;
   if(!myPick&&(S.phase==='end'||stopped||rEv)){
    const rk=S.seats.slice().sort((a,b)=>b.total-a.total),top=rk[0].total,fin=S.phase==='end';
    const w=fin&&rk[0];
-   const t=stopped?'Partie arrêtée, sans gagnant':fin?(isMe(w.id)?'Tu gagnes la partie !':`${esc(w.name)} gagne la partie`):`Fin de la manche ${rEv?rEv.r:S.round}`;
+   const t=stopped?'Partie arrêtée, sans gagnant':fin?(isMe(w.id)?'Tu gagnes la partie !':`${esc(dn(w))} gagne la partie`):`Fin de la manche ${rEv?rEv.r:S.round}`;
    const res=id=>rEv&&!fin?rEv.res.find(x=>x.s===id):null;
-   sheet=`<div class="f7sheet"><div class="f7sh"><h2>${t}</h2>${fin?`<p class="f7sub">${plural(S.round,'manche')} · premier à 200 points</p>`:rEv&&rEv.tie?'<p class="f7sub">Égalité en tête au-delà de 200 : une manche de plus pour vous départager.</p>':''}<div class="f7res">${rk.map((p,i)=>{const r=res(p.id)||{pts:p.last,bust:p.st==='bust',f7:p.f7};return `<div class="${fin&&p.total===top?'win':''}"><span class="f7rk">${i+1}</span>${avatar(p)}<b>${isMe(p.id)?'Toi':esc(p.name)}</b><span class="f7rl">${stopped?'':r.bust?'Doublon':r.f7?`+${r.pts} · Flip 7`:'+'+r.pts}</span><b class="f7rt">${p.total}</b></div>`}).join('')}</div>${
+   sheet=`<div class="f7sheet"><div class="f7sh"><h2>${t}</h2>${fin?`<p class="f7sub">${plural(S.round,'manche')} · premier à 200 points</p>`:rEv&&rEv.tie?'<p class="f7sub">Égalité en tête au-delà de 200 : une manche de plus pour vous départager.</p>':''}<div class="f7res">${rk.map((p,i)=>{const r=res(p.id)||{pts:p.last,bust:p.st==='bust',f7:p.f7};return `<div class="${fin&&p.total===top?'win':''}"><span class="f7rk">${i+1}</span>${avatar(p)}<b>${isMe(p.id)?'Toi':esc(dn(p))}</b><span class="f7rl">${stopped?'':r.bust?'Doublon':r.f7?`+${r.pts} · Flip 7`:'+'+r.pts}</span><b class="f7rt">${p.total}</b></div>`}).join('')}</div>${
     fin||stopped?`<div class="f7btns"><button type="button" class="f7b2" data-f7="close">Fermer</button>${V.mode==='local'?'<button type="button" class="f7b1" data-f7="again">Rejouer</button>':''}</div>`
     :`<div class="f7btns"><button type="button" class="f7b1" data-f7="next">${S.need&&S.need.t==='next'?'Manche suivante':'Continuer'}</button></div>`}</div></div>`}
   const fxh=V.fx?`<div class="f7fx k-${V.fx}" style="animation-delay:-${Date.now()-(V.fxAt||Date.now())}ms">${FX[V.fx]}</div>`:'';
@@ -260,9 +262,9 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
  // ---- salle d'attente (partie en ligne pas encore lancée) ----
  function renderLobby(){
   const tb=V.tb,host=tb.hostUid===myUid(),myInv=(tb.inv||{})[tb.mePid];
-  const row=s=>{const st=s.bot?'Robot · '+((F7E.STYLES[s.style]||{}).label||''):s.pid===tb.hostPid?'Organise la partie':({wait:'Invitation envoyée',ok:'A accepté',no:'A refusé'}[(tb.inv||{})[s.pid]]||'');return `<div class="f7opp">${s.pid===tb.mePid?av('me','sm'):`<span class="f7av" style="background:${s.col||'#7D8590'}">${esc((s.name||'?')[0].toUpperCase())}</span>`}<div class="f7oi"><div><b>${s.pid===tb.mePid?'Toi':esc(s.name)}</b></div><span class="f7sub" style="margin:0">${st}</span></div></div>`};
+  const row=s=>{const st=s.bot?'Robot · '+((F7E.STYLES[s.style]||{}).label||''):s.pid===tb.hostPid?'Organise la partie':({wait:'Invitation envoyée',ok:'A accepté',no:'A refusé'}[(tb.inv||{})[s.pid]]||'');return `<div class="f7opp">${s.pid===tb.mePid?av('me','sm'):`<span class="f7av" style="background:${s.col||'#7D8590'}">${esc(dn({...s,id:s.pid||s.id})[0].toUpperCase())}</span>`}<div class="f7oi"><div><b>${s.pid===tb.mePid?'Toi':esc(dn({...s,id:s.pid||s.id}))}</b></div><span class="f7sub" style="margin:0">${st}</span></div></div>`};
   const okN=tb.seats.filter(s=>s.bot||s.pid===tb.hostPid||(tb.inv||{})[s.pid]==='ok').length;
-  el.innerHTML=`<div class="f7in">${head('Flip 7 · Partie en ligne','Ping-pong · premier à 200 points')}<div class="f7band"><b>${host?'En attente des réponses':myInv==='ok'?'Tu as accepté : en attente du lancement':`${esc(tb.hostName||'Quelqu’un')} te propose une partie`}</b></div><div class="f7opps">${tb.seats.map(row).join('')}</div>
+  el.innerHTML=`<div class="f7in">${head('Flip 7 · Partie en ligne','Ping-pong · premier à 200 points')}<div class="f7band"><b>${host?'En attente des réponses':myInv==='ok'?'Tu as accepté : en attente du lancement':`${esc((fr(tb.hostPid)||{}).name||tb.hostName||'Quelqu’un')} te propose une partie`}</b></div><div class="f7opps">${tb.seats.map(row).join('')}</div>
   <div class="f7btns">${host?`<button type="button" class="f7b2" data-f7="cancel">Annuler</button><button type="button" class="f7b1" data-f7="launch" ${okN>=2?'':'disabled'}>Lancer la partie</button>`:myInv==='wait'?`<button type="button" class="f7b2" data-f7="no">Refuser</button><button type="button" class="f7b1" data-f7="yes">Accepter</button>`:''}</div>
   ${host?`<p class="f7sub" style="text-align:center">Tu peux lancer dès que quelqu’un a accepté. Les invitations sans réponse sont alors retirées.</p>`:''}</div>`;
  }
