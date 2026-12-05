@@ -243,7 +243,8 @@ function makeShared(FS, db, uid, email, push) {
       // Copie partagée de ma feuille en cours, si un autre joueur de la partie a un compte.
       // Prévient le joueur dont c'est le tour (mode ping-pong) et tout le monde en fin de partie.
       function tableNotes(id, a, b) {
-        const seatUid = p => (b.seats.find(s => s.pid === p) || {}).uid;
+        // L'organisateur n'avait pas d'uid dans sa place (parties créées avant 1.11.5) : on le retrouve par hostUid.
+        const seatUid = p => (b.seats.find(s => s.pid === p) || {}).uid || (p === b.hostPid ? b.hostUid : '');
         const left = b.left || [];
         if (b.status === 'play' && b.mode === 'pp' && b.st && b.st.need && b.st.need.s) {
           const now = b.st.need.s, was = a && a.st && a.st.need && a.st.need.s, u = seatUid(now);
@@ -251,7 +252,7 @@ function makeShared(FS, db, uid, email, push) {
         }
         if (b.status === 'end' && a && a.status !== 'end') {
           const w = b.st.seats.slice().sort((x, y) => y.total - x.total)[0];
-          for (const s of b.seats) if (s.uid && s.uid !== uid && !left.includes(s.pid)) api.notify(s.uid, 'f7_end', `Partie de Flip 7 terminée : ${s.pid === w.id ? 'tu as gagné' : w.name + ' a gagné'}`, id);
+          for (const s of b.seats) if (!s.bot && seatUid(s.pid) && seatUid(s.pid) !== uid && !left.includes(s.pid)) api.notify(seatUid(s.pid), 'f7_end', `Partie de Flip 7 terminée : ${s.pid === w.id ? 'tu as gagné' : w.name + ' a gagné'}`, id);
         }
       }
       function liveSync(d, force) {
@@ -388,7 +389,7 @@ function makeShared(FS, db, uid, email, push) {
         // ---------- parties en ligne ----------
         async tableCreate(t) {
           const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-          const seats = t.seats.map(s => ({ ...s, pid: s.pid === 'me' ? pid : s.pid }));
+          const seats = t.seats.map(s => (s.pid === 'me' ? { ...s, pid, uid } : s));
           const humans = seats.filter(s => !s.bot);
           const d = clean({ game: t.game, mode: t.mode || 'pp', hostUid: uid, hostPid: pid, hostName: (raw.people.get(pid) || {}).name || '',
             uids: [uid, ...humans.filter(s => s.uid && s.uid !== uid).map(s => s.uid)], players: humans.map(s => s.pid), seats,
