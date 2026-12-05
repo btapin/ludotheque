@@ -595,3 +595,5 @@ body.f7on{overflow:hidden}
 .f7add{all:unset;cursor:pointer;text-align:center;padding:12px;border-radius:12px;border:1px dashed var(--f7line);font-weight:700;color:var(--f7pri)}
 .f7bot{font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--f7bg);color:var(--f7sub)}
 .f7sh.still{animation:none}
+.f7gw{display:flex;flex:none}.f7gw.dup>.f7c{box-shadow:0 0 0 3px #D8302C,0 2px 0 rgba(0,0,0,.16);animation:f7in .45s cubic-bezier(.2,.8,.2,1)}
+.f7gw.gone{animation:f7gone .7s ease-in .15s forwards}@keyframes f7gone{to{transform:translateY(-14px) scale(.5) rotate(-10deg);opacity:0}}

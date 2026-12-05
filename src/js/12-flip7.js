@@ -125,8 +125,9 @@ const F7=(()=>{
  function view(S){const rem=V.rem||[];if(!rem.length)return S;
   const hide=new Set(rem.filter(e=>e.k==='draw').map(e=>e.c.id)),stE=new Set(rem.filter(e=>e.k==='bust'||e.k==='f7'||e.k==='stay').map(e=>e.s)),rnd=rem.find(e=>e.k==='round');
   rem.filter(e=>e.k==='freeze').forEach(e=>stE.add(e.t));
+  const sav=new Set(rem.filter(e=>e.k==='saved').map(e=>e.s));
   const keep=a=>a.filter(c=>!hide.has(c.id));
-  return {...S,seats:S.seats.map(p=>{const q={...p,line:keep(p.line),mods:keep(p.mods),acts:keep(p.acts),pend:keep(p.pend)};if(stE.has(p.id)){q.st='in';q.f7=false}if(rnd){const r=rnd.res.find(x=>x.s===p.id);if(r)q.total=r.tot-r.pts}return q})}}
+  return {...S,seats:S.seats.map(p=>{const q={...p,line:keep(p.line),mods:keep(p.mods),acts:keep(p.acts),pend:keep(p.pend)};if(sav.has(p.id)&&!q.acts.some(c=>c.v==='second'))q.acts=[...q.acts,{t:'a',v:'second',id:'sv-'+p.id}];if(stE.has(p.id)){q.st='in';q.f7=false}if(rnd){const r=rnd.res.find(x=>x.s===p.id);if(r)q.total=r.tot-r.pts}return q})}}
  const S_=()=>V&&V.st&&view(V.st);
  const seatOf=id=>S_()&&S_().seats.find(p=>p.id===id);
  const isMe=id=>V&&id===V.me;
@@ -161,10 +162,13 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
  const anyC=(c,s,nw)=>c.t==='n'?numC(c.v,s,nw):c.t==='m'?modC(c.v,s,nw):actC(c.v,s,nw);
  const backC=(s,n)=>{const k=n==null?0:Math.min(7,Math.ceil(n/14)),sh=[];for(let i=1;i<=k;i++)sh.push(`${i*1.5}px ${i*2}px 0 var(--f7edge)`,`${i*1.5+.5}px ${i*2+.8}px 0 var(--f7edge2)`);return `<div class="f7c f7back ${s}"${k?` style="box-shadow:${sh.join(',')}"`:''}><img src="f7-dos.svg" alt=""></div>`};
  const nwOf=c=>{if(!V.nw.has(c.id))return null;V.anAt=V.anAt||new Map();if(!V.anAt.has(c.id))V.anAt.set(c.id,Date.now());const e=Date.now()-V.anAt.get(c.id);return e>500?null:e};
+ // Doublon sauvé par une Seconde Chance : le doublon s'affiche dans la ligne, puis la Seconde Chance vient l'emporter.
+ const ghostNum=(p,sz)=>V.ghost&&V.ghost.s===p.id?`<div class="f7gw ${V.ghost.out?'gone':'dup'}">${numC(V.ghost.c.v,sz)}</div>`:'';
+ const ghostSec=(p,sz)=>V.ghost&&V.ghost.s===p.id&&V.ghost.out?`<div class="f7gw gone">${actC('second',sz)}</div>`:'';
  const stTxt=p=>p.f7?'Flip 7 !':p.st==='bust'?'Doublon':p.st==='stay'?'S’arrête':p.st==='frozen'?'Stop':S_().need&&S_().need.s===p.id?'Joue…':'En jeu';
  const playing=()=>S_().phase==='play'&&!(S_().need&&S_().need.t==='next');
  const ev=p=>p.st==='bust'||!playing()?'':`(${p.total+F7E.rs(p)})`;
- function oppRow(p){const nw=nwOf,nd=S_().need;return `<div class="f7opp${nd&&nd.s===p.id?' turn':''}${V.shake===p.id?' shake':''}">${avatar(p)}<div class="f7oi"><div><b>${esc(dn(p))}</b>${p.bot&&V.mode==='online'?'<span class="f7bot">robot</span>':''}<span class="st-${p.f7?'f7':p.st}">${stTxt(p)}</span></div><div class="f7mini">${p.line.map(c=>numC(c.v,'xs',nw(c))).join('')}${[...p.mods,...p.acts,...p.pend].map(c=>anyC(c,'xs',nw(c))).join('')}</div></div><div class="f7os"><b>${p.total}</b><span>${ev(p)}</span></div></div>`}
+ function oppRow(p){const nw=nwOf,nd=S_().need;return `<div class="f7opp${nd&&nd.s===p.id?' turn':''}${V.shake===p.id?' shake':''}">${avatar(p)}<div class="f7oi"><div><b>${esc(dn(p))}</b>${p.bot&&V.mode==='online'?'<span class="f7bot">robot</span>':''}<span class="st-${p.f7?'f7':p.st}">${stTxt(p)}</span></div><div class="f7mini">${p.line.map(c=>numC(c.v,'xs',nw(c))).join('')}${ghostNum(p,'xs')}${[...p.mods,...p.acts,...p.pend].map(c=>anyC(c,'xs',nw(c))).join('')}${ghostSec(p,'xs')}</div></div><div class="f7os"><b>${p.total}</b><span>${ev(p)}</span></div></div>`}
  const head=(t,sub,extra)=>`<header class="f7top"><button type="button" class="f7x" data-f7="quit" aria-label="Fermer">${ARROW}</button><div class="f7t"><b>${t}</b><span>${sub}</span></div>${extra||''}</header>`;
  // ---- écran de jeu ----
  function render(){
@@ -181,9 +185,9 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
   const center=`<div class="f7mid"><div class="f7pile"><div class="f7deckw">${S.deck.length?backC('lg',S.deck.length):'<div class="f7c f7empty lg"></div>'}</div><span>Pioche</span></div><div class="f7pile"><div class="f7deckw">${V.last?anyC(V.last.c,'lg',nwOf(V.last.c)):'<div class="f7c f7empty lg"></div>'}</div><span>${lastTo?isMe(lastTo.id)?'Tu viens de tirer':'Pour '+esc(dn(lastTo)):'&nbsp;'}</span></div></div>`;
   let mine='';
   if(meS){const nw=nwOf,rsm=F7E.rs(meS);
-   const slots=Array.from({length:7},(_,i)=>meS.line[i]?numC(meS.line[i].v,'md',nw(meS.line[i])):'<div class="f7c f7slot md"></div>').join('');
+   const gh=ghostNum(meS,'md'),slots=Array.from({length:7},(_,i)=>meS.line[i]?numC(meS.line[i].v,'md',nw(meS.line[i])):i===meS.line.length&&gh?gh:'<div class="f7c f7slot md"></div>').join('');
    const extras=[...meS.mods,...meS.acts,...meS.pend];
-   mine=`<section class="f7me${V.shake===V.me?' shake':''}"><div class="f7mh"><div><b>Ta ligne</b><span class="st-${meS.f7?'f7':meS.st}">${meS.line.length} chiffre${meS.line.length>1?'s':''} sur 7 · ${stTxt(meS)}</span><div class="f7rs">Manche en cours <b>${rsm} pts</b></div></div><div class="f7tot"><b>${meS.total} pts</b><span>${!playing()?'':meS.st==='bust'?'(rien cette manche)':meS.st==='in'?`(${meS.total+rsm} si tu t’arrêtes)`:`(${meS.total+rsm})`}</span></div></div><div class="f7line">${slots}</div>${extras.length?`<div class="f7line">${extras.map(c=>anyC(c,'md',nw(c))).join('')}</div>`:''}</section>`}
+   mine=`<section class="f7me${V.shake===V.me?' shake':''}"><div class="f7mh"><div><b>Ta ligne</b><span class="st-${meS.f7?'f7':meS.st}">${meS.line.length} chiffre${meS.line.length>1?'s':''} sur 7 · ${stTxt(meS)}</span><div class="f7rs">Manche en cours <b>${rsm} pts</b></div></div><div class="f7tot"><b>${meS.total} pts</b><span>${!playing()?'':meS.st==='bust'?'(rien cette manche)':meS.st==='in'?`(${meS.total+rsm} si tu t’arrêtes)`:`(${meS.total+rsm})`}</span></div></div><div class="f7line">${slots}</div>${extras.length||ghostSec(meS,'md')?`<div class="f7line">${extras.map(c=>anyC(c,'md',nw(c))).join('')}${ghostSec(meS,'md')}</div>`:''}</section>`}
   const btns=meS&&!stopped&&S.phase!=='end'?`<div class="f7btns"><button type="button" class="f7b2" data-f7="stay" ${myTurn&&meS.line.length?'':'disabled'}>Je m’arrête</button><button type="button" class="f7b1" data-f7="hit" ${myTurn?'':'disabled'}>Encore une</button></div>`:'';
   let sheet='';
   if(myPick){const c=nd.cands.map(seatOf);sheet=`<div class="f7sheet"><div class="f7sh"><h2>${ASK[nd.ak]}</h2><div class="f7pick">${c.map(p=>`<button type="button" data-f7="tgt" data-id="${esc(p.id)}">${avatar(p)}<span class="lt"><b>${isMe(p.id)?'Moi':esc(dn(p))}</b><span>${p.line.length} chiffre${p.line.length>1?'s':''} · manche ${F7E.rs(p)} pts · total ${p.total}</span></span></button>`).join('')}</div></div></div>`}
@@ -208,8 +212,10 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
  // ---- animation des événements reçus ----
  async function play(evs){
   V.rem=evs.slice();
-  for(const e of evs){
+  for(let i=0;i<evs.length;i++){const e=evs[i];
    if(!V)return;V.rem.shift();
+   if(e.k==='draw'&&evs[i+1]&&evs[i+1].k==='saved'&&evs[i+1].s===e.s){V.last={c:e.c,s:e.s};V.ghost={s:e.s,c:e.c,out:false};V.msg=isMe(e.s)?'Doublon… mais tu as une Seconde Chance':`Doublon pour ${sName(e.s)}… mais une Seconde Chance`;V.shake=e.s;render();await sleep(1100);if(!V)return;V.shake=null;continue}
+   if(e.k==='saved'){V.msg=evText(e);if(V.ghost)V.ghost.out=true;V.fx='saved';V.fxAt=Date.now();render();await sleep(1100);if(!V)return;V.fx=null;V.ghost=null;render();continue}
    if(e.k==='draw'){V.last={c:e.c,s:e.s};V.nw.add(e.c.id)}
    const tx=evText(e);if(tx&&e.k!=='round')V.msg=tx;
    if(e.k==='round'){V.roundEv=e}
