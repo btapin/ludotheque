@@ -77,11 +77,11 @@ export default {
       const tokens = Object.keys((t && t.fields) || {});
       const type = str(n.type), title = TITLES[type] || 'Ma ludothèque', body = str(n.text).slice(0, 180);
       const link = type.startsWith('f7_') ? '#accueil' : type === 'comment' ? '#parties' : '#accueil';
-      let sent = 0; const bad = [];
+      let sent = 0; const bad = [], errs = [];
       for (const token of tokens) {
         const r = await fetch(`https://fcm.googleapis.com/v1/projects/${env.PROJECT}/messages:send`, { method: 'POST', headers: { ...auth, 'content-type': 'application/json' },
           body: JSON.stringify({ message: { token, data: { title, body, hash: link, tag: type + ':' + str(n.ref) }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } } }) });
-        if (r.ok) sent++; else if (r.status === 404 || r.status === 400) bad.push(token);
+        if (r.ok) sent++; else { const t2 = await r.text(); errs.push(r.status + ' ' + t2.slice(0, 160)); if (r.status === 404 || (r.status === 400 && /INVALID_ARGUMENT|UNREGISTERED|registration/i.test(t2))) bad.push(token); }
       }
       // Jetons périmés retirés ; notification marquée comme envoyée (pas de double envoi).
       if (bad.length) {
@@ -89,7 +89,7 @@ export default {
         await fetch(fsUrl(env, 'pushTokens/' + to) + '?updateMask.fieldPaths=t', { method: 'PATCH', headers: { ...auth, 'content-type': 'application/json' }, body: JSON.stringify({ fields: { t: { mapValue: { fields: keep } } } }) });
       }
       await fetch(fsUrl(env, 'notifs/' + id) + '?updateMask.fieldPaths=pushed', { method: 'PATCH', headers: { ...auth, 'content-type': 'application/json' }, body: JSON.stringify({ fields: { pushed: { booleanValue: true } } }) });
-      return out({ ok: true, sent });
+      return out({ ok: true, sent, tokens: tokens.length, readTokens: tr.status, errors: errs.slice(0, 3) });
     } catch (e) {
       return out({ error: 'server', detail: String(e && e.message || e).slice(0, 120) }, 500);
     }
