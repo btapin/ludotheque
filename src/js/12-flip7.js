@@ -104,7 +104,7 @@ const F7=(()=>{
   for(let i=1;i<=k;i++)sh.push(`${i*1.5}px ${i*2}px 0 var(--f7edge)`,`${i*1.5+.5}px ${i*2+.8}px 0 var(--f7edge2)`);
   return `<div class="f7c f7back ${s}"${k?` style="box-shadow:${sh.join(',')}"`:''}><img src="f7-dos.svg" alt=""></div>`};
  const stTxt=p=>p.f7?'Flip 7 !':p.st==='bust'?'Doublon':p.st==='stay'?'S’arrête':p.st==='frozen'?'Stop':G.turn===p.id?'Joue…':'En jeu';
- const ev=p=>p.st==='bust'?'':`(${p.total+rs(p)})`;
+ const ev=p=>p.st==='bust'||G.phase!=='play'?'':`(${p.total+rs(p)})`; // en fin de manche, les points sont déjà comptés dans le total
  function oppRow(p){const nw=c=>G.nw===c.id;return `<div class="f7opp${G.turn===p.id?' turn':''}${G.shake===p.id?' shake':''}"><span class="f7av" style="background:${p.col}">${esc(p.name[0])}</span><div class="f7oi"><div><b>${esc(p.name)}</b><span class="st-${p.f7?'f7':p.st}">${stTxt(p)}</span></div><div class="f7mini">${p.line.map(c=>numC(c.v,'xs',nw(c))).join('')}${[...p.mods,...p.acts,...p.pend].map(c=>anyC(c,'xs',nw(c))).join('')}</div></div><div class="f7os"><b>${p.total}</b><span>${ev(p)}</span></div></div>`}
  function render(){
   if(!el||!G)return;
@@ -115,7 +115,7 @@ const F7=(()=>{
   const center=`<div class="f7mid"><div class="f7pile"><div class="f7deckw">${G.deck.length?backC('lg',G.deck.length):'<div class="f7c f7empty lg"></div>'}</div><span>Pioche</span></div><div class="f7pile"><div class="f7deckw">${G.last?anyC(G.last.c,'lg',nw(G.last.c)):'<div class="f7c f7empty lg"></div>'}</div><span>${lastTo?lastTo.bot?'Pour '+esc(lastTo.name):'Tu viens de tirer':'&nbsp;'}</span></div></div>`;
   const slots=Array.from({length:7},(_,i)=>me.line[i]?numC(me.line[i].v,'md',nw(me.line[i])):'<div class="f7c f7slot md"></div>').join('');
   const extras=[...me.mods,...me.acts,...me.pend];
-  const mine=`<section class="f7me${G.shake==='me'?' shake':''}"><div class="f7mh"><div><b>Ta ligne</b><span class="st-${me.f7?'f7':me.st}">${me.line.length} chiffre${me.line.length>1?'s':''} sur 7 · ${stTxt(me)}</span><div class="f7rs">Manche en cours <b>${rs(me)} pts</b></div></div><div class="f7tot"><b>${me.total} pts</b><span>${me.st==='bust'?'(rien cette manche)':me.st==='in'?`(${me.total+rs(me)} si tu t’arrêtes)`:`(${me.total+rs(me)})`}</span></div></div><div class="f7line">${slots}</div>${extras.length?`<div class="f7line">${extras.map(c=>anyC(c,'md',nw(c))).join('')}</div>`:''}</section>`;
+  const mine=`<section class="f7me${G.shake==='me'?' shake':''}"><div class="f7mh"><div><b>Ta ligne</b><span class="st-${me.f7?'f7':me.st}">${me.line.length} chiffre${me.line.length>1?'s':''} sur 7 · ${stTxt(me)}</span><div class="f7rs">Manche en cours <b>${rs(me)} pts</b></div></div><div class="f7tot"><b>${me.total} pts</b><span>${G.phase!=='play'?'':me.st==='bust'?'(rien cette manche)':me.st==='in'?`(${me.total+rs(me)} si tu t’arrêtes)`:`(${me.total+rs(me)})`}</span></div></div><div class="f7line">${slots}</div>${extras.length?`<div class="f7line">${extras.map(c=>anyC(c,'md',nw(c))).join('')}</div>`:''}</section>`;
   const my=G.ask&&G.ask.kind==='turn';
   const btns=`<div class="f7btns"><button type="button" class="f7b2" data-f7="stay" ${my&&me.line.length?'':'disabled'}>Je m’arrête</button><button type="button" class="f7b1" data-f7="hit" ${my?'':'disabled'}>Encore une</button></div>`;
   let sheet='';
