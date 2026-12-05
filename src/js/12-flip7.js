@@ -201,7 +201,9 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
    sheet=`<div class="f7sheet"><div class="f7sh"><h2>${t}</h2>${fin?`<p class="f7sub">${plural(S.round,'manche')} · premier à 200 points</p>`:rEv&&rEv.tie?'<p class="f7sub">Égalité en tête au-delà de 200 : une manche de plus pour vous départager.</p>':''}<div class="f7res">${rk.map((p,i)=>{const r=res(p.id)||{pts:p.last,bust:p.st==='bust',f7:p.f7};return `<div class="${fin&&p.total===top?'win':''}"><span class="f7rk">${i+1}</span>${avatar(p)}<b>${isMe(p.id)?'Toi':esc(dn(p))}</b><span class="f7rl">${stopped?'':r.bust?'Doublon':r.f7?`+${r.pts} · Flip 7`:'+'+r.pts}</span><b class="f7rt">${p.total}</b></div>`}).join('')}</div>${
     fin||stopped?`<div class="f7btns"><button type="button" class="f7b2" data-f7="close">Fermer</button>${V.mode==='local'?'<button type="button" class="f7b1" data-f7="again">Rejouer</button>':''}</div>`
     :`<div class="f7btns"><button type="button" class="f7b1" data-f7="next">${S.need&&S.need.t==='next'?'Manche suivante':'Continuer'}</button></div>`}</div></div>`}
-  const fxh=V.fx?`<div class="f7fx k-${V.fx}" style="animation-delay:-${Date.now()-(V.fxAt||Date.now())}ms">${FX[V.fx]}</div>`:'';
+  const fxd=`style="animation-delay:-${Date.now()-(V.fxAt||Date.now())}ms"`;
+  // Seconde Chance : « Doublon ! » reste affiché, puis « Seconde Chance ! » arrive et le fait voler hors de l'écran.
+  const fxh=V.fx==='dup'?`<div class="f7fx k-bust hold" ${fxd}>${FX.bust}</div>`:V.fx==='combo'?`<div class="f7fx k-bust knock" ${fxd}>${FX.bust}</div><div class="f7fx k-saved slam" ${fxd}>${FX.saved}</div>`:V.fx?`<div class="f7fx k-${V.fx}" ${fxd}>${FX[V.fx]}</div>`:'';
   const menu=V.mode==='online'?(!stopped&&S.phase!=='end'?`<button type="button" class="f7speed" data-f7="menu" aria-label="Options de la partie">•••</button>`:''):`<button type="button" class="f7speed" data-f7="fast" aria-pressed="${!!V.fast}">Rapide</button>`;
   const sk=sheet?(myPick?'p'+nd.c:rEv?'r'+rEv.r:'e'+S.phase+(stopped?'s':'')):'';if(sheet&&sk===V.sheetK)sheet=sheet.replace('class="f7sh"','class="f7sh still"');V.sheetK=sk;
   el.innerHTML=`<div class="f7in">${head(`Flip 7 · Manche ${S.round||1}`,sub,menu)}${band}<div class="f7opps">${S.seats.filter(p=>p.id!==V.me).map(oppRow).join('')}</div>${center}${mine}${btns}</div>${sheet}${fxh}${V.menu?menuSheet():''}`;
@@ -215,8 +217,8 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
   V.rem=evs.slice();
   for(let i=0;i<evs.length;i++){const e=evs[i];
    if(!V)return;V.rem.shift();
-   if(e.k==='draw'&&evs[i+1]&&evs[i+1].k==='saved'&&evs[i+1].s===e.s){V.last={c:e.c,s:e.s};V.ghost={s:e.s,c:e.c,out:false};V.msg=isMe(e.s)?'Doublon… mais tu as une Seconde Chance':`Doublon pour ${sName(e.s)}… mais une Seconde Chance`;V.shake=e.s;render();await sleep(1100);if(!V)return;V.shake=null;continue}
-   if(e.k==='saved'){V.msg=evText(e);if(V.ghost)V.ghost.out=true;V.fx='saved';V.fxAt=Date.now();render();await sleep(1100);if(!V)return;V.fx=null;V.ghost=null;render();continue}
+   if(e.k==='draw'&&evs[i+1]&&evs[i+1].k==='saved'&&evs[i+1].s===e.s){V.last={c:e.c,s:e.s};V.ghost={s:e.s,c:e.c,out:false};V.fx='dup';V.fxAt=Date.now();V.msg=isMe(e.s)?'Doublon… mais tu as une Seconde Chance':`Doublon pour ${sName(e.s)}… mais une Seconde Chance`;V.shake=e.s;render();await sleep(1100);if(!V)return;V.shake=null;continue}
+   if(e.k==='saved'){V.msg=evText(e);if(V.ghost)V.ghost.out=true;V.fx='combo';V.fxAt=Date.now();render();await sleep(1500);if(!V)return;V.fx=null;V.ghost=null;render();continue}
    if(e.k==='draw'){V.last={c:e.c,s:e.s};V.nw.add(e.c.id)}
    const tx=evText(e);if(tx&&e.k!=='round')V.msg=tx;
    if(e.k==='round'){render();await sleep(700);if(!V)return;V.roundEv=e} // on laisse voir la dernière carte avant le résumé

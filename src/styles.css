@@ -597,3 +597,9 @@ body.f7on{overflow:hidden}
 .f7sh.still{animation:none}
 .f7gw{display:flex;flex:none}.f7gw.dup>.f7c{box-shadow:0 0 0 3px #D8302C,0 2px 0 rgba(0,0,0,.16);animation:f7in .45s cubic-bezier(.2,.8,.2,1)}
 .f7gw.gone{animation:f7gone .7s ease-in .15s forwards}@keyframes f7gone{to{transform:translateY(-14px) scale(.5) rotate(-10deg);opacity:0}}
+.f7fx.hold{animation:f7hold .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes f7hold{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.f7fx.knock{animation:f7knock 1.5s both}
+@keyframes f7knock{0%,24%{transform:translate(-50%,-50%);opacity:1}30%{transform:translate(-42%,-54%) rotate(6deg)}70%{opacity:1}100%{transform:translate(70%,-160%) rotate(38deg);opacity:0}}
+.f7fx.slam{animation:f7slam 1.5s both;z-index:4}
+@keyframes f7slam{0%{transform:translate(-190%,-50%) rotate(-10deg)}25%{transform:translate(-50%,-50%) rotate(3deg)}33%{transform:translate(-55%,-50%) rotate(-1deg)}42%{transform:translate(-50%,-50%) rotate(0)}85%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-62%)}}
