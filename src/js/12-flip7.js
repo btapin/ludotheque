@@ -180,7 +180,9 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
   const sub=V.mode==='local'?'Entraînement · premier à 200 points':`En ligne · ${V.tb.mode==='live'?'direct':'ping-pong'} · premier à 200 points`;
   const stopped=V.tb&&V.tb.status==='stop';
   const mineNd=nd&&nd.s===V.me&&nd.t!=='next';
-  const bandT=stopped?'Partie arrêtée':S.phase==='end'?'Partie terminée':mineNd?(V.sending?'C’est envoyé…':nd.t==='target'?'À toi de choisir':'À toi de jouer'):nd&&nd.t==='next'?'Manche terminée':turnP?`Au tour de ${esc(sName(turnP.id))}${turnP.bot?'…':''}`:'…';
+  // Pendant l'animation, le bandeau suit la carte en cours plutôt que l'état final (« Manche terminée » trop tôt).
+  const aS=anim&&V.last&&seatOf(V.last.s);
+  const bandT=aS?(isMe(aS.id)?'À toi de jouer':`Au tour de ${esc(sName(aS.id))}`):stopped?'Partie arrêtée':S.phase==='end'?'Partie terminée':mineNd?(V.sending?'C’est envoyé…':nd.t==='target'?'À toi de choisir':'À toi de jouer'):nd&&nd.t==='next'?'Manche terminée':turnP?`Au tour de ${esc(sName(turnP.id))}${turnP.bot?'…':''}`:'…';
   const band=`<div class="f7band${mineNd?' me':''}"><b>${bandT}</b>${V.msg?`<span>${esc(V.msg)}</span>`:''}</div>`;
   const lastTo=V.last&&seatOf(V.last.s);
   const center=`<div class="f7mid"><div class="f7pile"><div class="f7deckw">${S.deck.length?backC('lg',S.deck.length):'<div class="f7c f7empty lg"></div>'}</div><span>Pioche</span></div><div class="f7pile"><div class="f7deckw">${V.last?anyC(V.last.c,'lg',nwOf(V.last.c)):'<div class="f7c f7empty lg"></div>'}</div><span>${lastTo?isMe(lastTo.id)?'Tu viens de tirer':'Pour '+esc(dn(lastTo)):'&nbsp;'}</span></div></div>`;
