@@ -127,7 +127,8 @@ const F7=(()=>{
   rem.filter(e=>e.k==='freeze').forEach(e=>stE.add(e.t));
   const sav=new Set(rem.filter(e=>e.k==='saved').map(e=>e.s));
   const keep=a=>a.filter(c=>!hide.has(c.id));
-  return {...S,seats:S.seats.map(p=>{const q={...p,line:keep(p.line),mods:keep(p.mods),acts:keep(p.acts),pend:keep(p.pend)};if(sav.has(p.id)&&!q.acts.some(c=>c.v==='second'))q.acts=[...q.acts,{t:'a',v:'second',id:'sv-'+p.id}];if(stE.has(p.id)){q.st='in';q.f7=false}if(rnd){const r=rnd.res.find(x=>x.s===p.id);if(r)q.total=r.tot-r.pts}return q})}}
+  const endLater=rem.some(e=>e.k==='end'||e.k==='round');
+  return {...S,...(endLater?{phase:'play'}:{}),seats:S.seats.map(p=>{const q={...p,line:keep(p.line),mods:keep(p.mods),acts:keep(p.acts),pend:keep(p.pend)};if(sav.has(p.id)&&!q.acts.some(c=>c.v==='second'))q.acts=[...q.acts,{t:'a',v:'second',id:'sv-'+p.id}];if(stE.has(p.id)){q.st='in';q.f7=false}if(rnd){const r=rnd.res.find(x=>x.s===p.id);if(r)q.total=r.tot-r.pts}return q})}}
  const S_=()=>V&&V.st&&view(V.st);
  const seatOf=id=>S_()&&S_().seats.find(p=>p.id===id);
  const isMe=id=>V&&id===V.me;
@@ -192,7 +193,7 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
   let sheet='';
   if(myPick){const c=nd.cands.map(seatOf);sheet=`<div class="f7sheet"><div class="f7sh"><h2>${ASK[nd.ak]}</h2><div class="f7pick">${c.map(p=>`<button type="button" data-f7="tgt" data-id="${esc(p.id)}">${avatar(p)}<span class="lt"><b>${isMe(p.id)?'Moi':esc(dn(p))}</b><span>${p.line.length} chiffre${p.line.length>1?'s':''} · manche ${F7E.rs(p)} pts · total ${p.total}</span></span></button>`).join('')}</div></div></div>`}
   const rEv=V.roundEv;
-  if(!myPick&&(S.phase==='end'||stopped||rEv)){
+  if(!myPick&&!anim&&(S.phase==='end'||stopped||rEv)){
    const rk=S.seats.slice().sort((a,b)=>b.total-a.total),top=rk[0].total,fin=S.phase==='end';
    const w=fin&&rk[0];
    const t=stopped?'Partie arrêtée, sans gagnant':fin?(isMe(w.id)?'Tu gagnes la partie !':`${esc(dn(w))} gagne la partie`):`Fin de la manche ${rEv?rEv.r:S.round}`;
@@ -218,7 +219,7 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
    if(e.k==='saved'){V.msg=evText(e);if(V.ghost)V.ghost.out=true;V.fx='saved';V.fxAt=Date.now();render();await sleep(1100);if(!V)return;V.fx=null;V.ghost=null;render();continue}
    if(e.k==='draw'){V.last={c:e.c,s:e.s};V.nw.add(e.c.id)}
    const tx=evText(e);if(tx&&e.k!=='round')V.msg=tx;
-   if(e.k==='round'){V.roundEv=e}
+   if(e.k==='round'){render();await sleep(700);if(!V)return;V.roundEv=e} // on laisse voir la dernière carte avant le résumé
    if(e.k==='deal'&&V.roundEv&&e.r>V.roundEv.r)V.roundEv=null; // quelqu'un a lancé la manche suivante
    if(FX[e.k]){V.fx=e.k;V.fxAt=Date.now();if(e.k==='bust')V.shake=e.s;render();await sleep(e.k==='f7'?1500:1050);if(!V)return;V.fx=null;V.shake=null}
    else if(e.k==='draw'){render();await sleep(evs.length>1?520:300)}
