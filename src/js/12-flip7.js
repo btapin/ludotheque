@@ -120,7 +120,14 @@ const F7=(()=>{
  // V : ce qui est à l'écran. mode 'local' (entraînement) ou 'online' (table Firestore).
  let el=null,V=null,quitAt=0,setup=null,busy=false;
  const sleep=ms=>new Promise(r=>setTimeout(r,V&&V.fast?ms*.35:ms));
- const S_=()=>V&&V.st;
+ // Pendant l'animation, on montre l'état « au fil des événements » : les cartes pas encore tirées à l'écran
+ // sont masquées, et les statuts (doublon, stop…) ou totaux de fin de manche n'apparaissent qu'à leur tour.
+ function view(S){const rem=V.rem||[];if(!rem.length)return S;
+  const hide=new Set(rem.filter(e=>e.k==='draw').map(e=>e.c.id)),stE=new Set(rem.filter(e=>e.k==='bust'||e.k==='f7'||e.k==='stay').map(e=>e.s)),rnd=rem.find(e=>e.k==='round');
+  rem.filter(e=>e.k==='freeze').forEach(e=>stE.add(e.t));
+  const keep=a=>a.filter(c=>!hide.has(c.id));
+  return {...S,seats:S.seats.map(p=>{const q={...p,line:keep(p.line),mods:keep(p.mods),acts:keep(p.acts),pend:keep(p.pend)};if(stE.has(p.id)){q.st='in';q.f7=false}if(rnd){const r=rnd.res.find(x=>x.s===p.id);if(r)q.total=r.tot-r.pts}return q})}}
+ const S_=()=>V&&V.st&&view(V.st);
  const seatOf=id=>S_()&&S_().seats.find(p=>p.id===id);
  const isMe=id=>V&&id===V.me;
  // Nom affiché : pour un ami, le prénom tel qu'il est enregistré chez moi (pas celui choisi à la création de la partie).
@@ -164,7 +171,7 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
   if(!el||!V)return;
   if(V.mode==='online'&&V.tb&&V.tb.status==='lobby')return renderLobby();
   const S=S_();if(!S){el.innerHTML=`<div class="f7in">${head('Flip 7','Chargement…')}</div>`;return}
-  const meS=seatOf(V.me),nd=S.need,myTurn=nd&&nd.s===V.me&&nd.t==='turn'&&!V.sending,myPick=nd&&nd.s===V.me&&nd.t==='target'&&!V.sending,turnP=nd&&nd.s&&seatOf(nd.s);
+  const anim=!!(V.rem&&V.rem.length),meS=seatOf(V.me),nd=S.need,myTurn=nd&&nd.s===V.me&&nd.t==='turn'&&!V.sending&&!anim,myPick=nd&&nd.s===V.me&&nd.t==='target'&&!V.sending&&!anim,turnP=nd&&nd.s&&seatOf(nd.s);
   const sub=V.mode==='local'?'Entraînement · premier à 200 points':`En ligne · ${V.tb.mode==='live'?'direct':'ping-pong'} · premier à 200 points`;
   const stopped=V.tb&&V.tb.status==='stop';
   const mineNd=nd&&nd.s===V.me&&nd.t!=='next';
@@ -200,9 +207,9 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
   <button type="button" data-f7="menuclose"><span class="lt"><b>Revenir au jeu</b></span></button></div></div></div>`}
  // ---- animation des événements reçus ----
  async function play(evs){
-  const S=S_();
+  V.rem=evs.slice();
   for(const e of evs){
-   if(!V)return;
+   if(!V)return;V.rem.shift();
    if(e.k==='draw'){V.last={c:e.c,s:e.s};V.nw.add(e.c.id)}
    const tx=evText(e);if(tx&&e.k!=='round')V.msg=tx;
    if(e.k==='round'){V.roundEv=e}
@@ -210,7 +217,7 @@ const isNw=nw=>nw!=null&&nw!==false;const nwD=nw=>typeof nw==='number'&&nw>0?`an
    if(FX[e.k]){V.fx=e.k;V.fxAt=Date.now();if(e.k==='bust')V.shake=e.s;render();await sleep(e.k==='f7'?1500:1050);if(!V)return;V.fx=null;V.shake=null}
    else if(e.k==='draw'){render();await sleep(evs.length>1?520:300)}
   }
-  if(V){V.nw.clear();if(V.anAt)V.anAt.clear();render()}
+  if(V){V.rem=[];V.nw.clear();if(V.anAt)V.anAt.clear();render()}
  }
  // Nouvel état : on joue les événements jamais vus puis on affiche.
  async function show(st){
