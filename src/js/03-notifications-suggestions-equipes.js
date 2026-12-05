@@ -9,7 +9,7 @@ let NSEEN=null;
 function notifHook(rows){
  const ids=new Set(rows.map(n=>n.id));if(NSEEN===null){NSEEN=ids;return}
  const fresh=rows.filter(n=>!n.read&&!NSEEN.has(n.id));NSEEN=ids;if(!fresh.length)return;
- if(document.hidden){if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>fresh.slice(0,3).forEach(n=>r.showNotification((NTY[n.type]||['Ludothèque'])[0],{body:n.text,icon:'icon-192.png',badge:'icon-192.png',tag:n.id,data:{hash:n.to==='admin'?'#admin':'#jeux'}}))).catch(()=>{})}
+ if(document.hidden){if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>fresh.slice(0,3).forEach(n=>r.showNotification((NTY[n.type]||['Ludothèque'])[0],{body:n.text,icon:'icon-192.png',badge:'badge-96.png',tag:n.id,data:{hash:n.to==='admin'?'#admin':'#jeux'}}))).catch(()=>{})}
  else toast((NTY[fresh[0].type]||['Notification'])[0]+' : '+fresh[0].text)}
 function whatsNew(){const ks=Object.keys(CHANGES);openDlg('Quoi de neuf ?',`<div class="db">${ks.map(v=>`<section class="card"><div class="ch"><h3>Version ${esc(v)}</h3></div><ul class="wn">${CHANGES[v].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}</div>`)}
 function whatsNewOnce(){try{const k='ludo-ver',prev=localStorage.getItem(k);localStorage.setItem(k,APPV);if(prev&&prev!==APPV&&CHANGES[APPV])setTimeout(()=>{if(!dlg.open&&!pkd.open)whatsNew()},1200)}catch(e){}}

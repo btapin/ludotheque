@@ -1,7 +1,7 @@
 // Service worker : l'appli s'ouvre même sans réseau.
 // Version de l'appli (même numéro que version.json et index.html, voir LISEZMOI).
-const VERSION = 'ludo-1.11.3';
-const SHELL = ['./', './index.html', './config.js', './fb.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './icon.svg', './icon-maskable-512.png', './emo-fr.js', './ico.js', './ico-pre.js', './f7-dos.svg'];
+const VERSION = 'ludo-1.11.4';
+const SHELL = ['./', './index.html', './config.js', './fb.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './icon.svg', './icon-maskable-512.png', './emo-fr.js', './ico.js', './ico-pre.js', './f7-dos.svg', './badge-96.png'];
 const CDN = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'upload.wikimedia.org', 'cdn.jsdelivr.net'];
 
 self.addEventListener('install', e => {
@@ -40,7 +40,7 @@ self.addEventListener('push', e => {
   const d = j.data || j.notification || j;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     if (list.some(c => c.visibilityState === 'visible') && !String(d.tag || '').startsWith('test')) return;
-    return self.registration.showNotification(d.title || 'Ma ludothèque', { body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || undefined, renotify: !!d.tag, data: { hash: d.hash || '#accueil' } });
+    return self.registration.showNotification(d.title || 'Ma ludothèque', { body: d.body || '', icon: 'icon-192.png', badge: 'badge-96.png', tag: d.tag || undefined, renotify: !!d.tag, data: { hash: d.hash || '#accueil' } });
   }));
 });
 
